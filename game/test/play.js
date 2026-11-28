@@ -9575,7 +9575,20 @@ What was measured before any of this was fixed, over 180 frames of walking
     const each = frogs.map((c, i) => ({ c, a0: c.orbit ? c.orbit.a : 0, px: c.x, pz: c.z, path: 0,
       lane: lanes[i] || null, wet: 0, dry: 0, dryRun: 0, dryMax: 0,
       land: 0, landRun: 0, landMax: 0, dryAt: [],
-      spd: 0, spdN: 0, blocked: 0, blockAt: null }));
+      spd: 0, spdN: 0, spdTop: 0, blocked: 0, blockAt: null,
+      /* Four more questions, asked of the same sample, for the run in which a
+         body of the five made ground at a third the rate the other four did with
+         nothing in the payload to say why. They are asked with the game's own
+         answers and its own numbers, not with arithmetic written beside them:
+         `waterColumn` (the one test that decides whether a column may hold a
+         swimming body), the 0.8 m the ask path uses to decide a body has arrived,
+         the 1 m the ring's own patrol uses to retire an errand, the target the
+         body is holding and the way to it, and the top of its own speed field
+         beside its mean -- a body held to a low speed all window and a body
+         that stops now and then are not the same failure. */
+      holdNo: 0, holdAt: [], atErrand: 0, atErrandMax: 0, errandHold: 0,
+      dErrMin: 1e9, dErrMax: 0, errandNear: 0,
+      ltX: c.tx, ltZ: c.tz }));
     /* The pace each of these five bodies spends the window at is set here rather
        than taken from the draw it was born with. The window is what asks whether
        a pace is worth anything -- that a body given a bigger one covers the ring
@@ -9658,12 +9671,60 @@ What was measured before any of this was fixed, over 180 frames of walking
            and the same body keeps covering ground at 1.7-2.3 m/s through it. */
         if (i % 5 === 0) {
           e.spd += c.speed; e.spdN++;
+          if (c.speed > e.spdTop) e.spdTop = c.speed;
           const fx = Math.floor(c.x + Math.cos(c.yaw) * 1.0);
           const fz = Math.floor(c.z + Math.sin(c.yaw) * 1.0);
           if (W.solidAt(fx, Math.floor(c.y), fz)) {
             e.blocked++;
             if (!e.blockAt) e.blockAt = [fx, Math.floor(c.y), fz, W.get(fx, Math.floor(c.y), fz)];
           }
+          /* Is the water of the column it is standing in holding it up? Not the
+             lane this rig put it in -- the column it is at this frame, asked
+             with the same predicate the game uses to decide where a swimming
+             body may be put, where it may be sent and which way it may swim. A
+             body in water over a column that answers no is a body with its feet
+             on the bottom of the lake, and the row answers it a walk instead of
+             a swim; that is not an error of the game (the shallows are this
+             kind's niche) but it is the one state in which a body of this kind
+             is in the water for every frame of a window and still makes half the
+             ground, so a red that names it is a different red from one that does
+             not, and it is named with the depth of the column it was in. */
+          const hx = Math.floor(c.x), hz = Math.floor(c.z);
+          if (c.inWater && N.waterColumn(W, c.x, c.z) < 0) {
+            e.holdNo++;
+            if (e.holdAt.length < 3) {
+              const wt = N.waterTop(W, hx, hz, W.h - 1);
+              e.holdAt.push({ frame: i, at: [hx, Math.round(c.y * 10) / 10, hz],
+                film: wt < 0 ? null : wt + 1, bed: wt < 0 ? null : N.groundY(W, hx, hz, wt),
+                state: c.state, held: c.held });
+            }
+          }
+          /* Three questions about the errand, asked with the ring's own numbers.
+             Inside 0.8 m and not in an arc the ask path is not entered at all:
+             the body is standing at the place it was sent to. Inside 1 m the
+             patrol wants a new arc of the ring; if the target did not move
+             between two samples while the body was inside that line, the pick
+             was refused -- the water there answers dry, or a body of the world
+             stands in it -- and the body is held at a place it has already
+             arrived at, where the turn it cannot hold takes its speed out. And
+             between those two lines, outside the patrol's retirement and close
+             enough for the turn to be the bound on its speed: a body chasing a
+             place it cannot arrive at at the speed it is travelling spends the
+             window coming about, which makes ground and no progress. Out in the
+             ring's open water the errand is 11-22 m off by construction, so a
+             body swimming it reads none of the three and its distance to the
+             errand runs from a metre or so on arrival out to the far side of the
+             arc it was just sent to. */
+          const dE = Math.hypot(c.tx - c.x, c.tz - c.z);
+          if (dE < e.dErrMin) e.dErrMin = dE;
+          if (dE > e.dErrMax) e.dErrMax = dE;
+          if (dE > 1 && dE <= 3) e.errandNear++;
+          if (dE <= 0.8 && !(c.arcV > 0)) e.atErrand++;
+          if (dE <= 1) {
+            e.atErrandMax++;
+            if (Math.abs(c.tx - e.ltX) < 1e-9 && Math.abs(c.tz - e.ltZ) < 1e-9) e.errandHold++;
+          }
+          e.ltX = c.tx; e.ltZ = c.tz;
         }
         const de = dist(c.tx, c.tz), db = dist(c.x, c.z);
         if (de >= 23 && de <= 32) errIn++;
@@ -9683,11 +9744,36 @@ What was measured before any of this was fixed, over 180 frames of walking
       /* and where each body stood when the window ended, in whose lane it was
          put, and how many of its frames the water was holding it: so that a red
          here names what happened rather than leaving the next reader to guess
-         whether a body that made no ground was on land or stuck in it */
-      lane: e.lane, wetFrames: e.wet, dryFrames: e.dry, dryMax: e.dryMax,
+         whether a body that made no ground was on land or stuck in it. `bornR`
+         rides beside the lane this rig chose because they are not the same
+         number and the patrol does not know the second one: the errands of a
+         body that names a ring are placed at the radius that body's own record
+         drew at birth, plus or minus a twentieth of it, wherever this rig chose
+         to set the body down. When the two radii differ by metres a body can be
+         standing in water this rig checked and still be sent to arcs it cannot
+         be given, which is the difference between a slow body and a slow lake. */
+      lane: e.lane, bornR: e.c.orbit ? +e.c.orbit.r.toFixed(1) : null,
+      wetFrames: e.wet, dryFrames: e.dry, dryMax: e.dryMax,
       landFrames: e.land, landMax: e.landMax, frames: n, dryAt: e.dryAt,
       selfSpeed: +(e.spd / Math.max(1, e.spdN)).toFixed(2),
+      selfSpeedTop: +e.spdTop.toFixed(2),
       pressedFrames: e.blocked, pressedAgainst: e.blockAt,
+      /* and the four states a slow body can be in, counted apart, of the same
+         120 samples: in water over a column that does not hold a body up
+         (`noHoldFrames`, with the first three of them and the water of each),
+         standing inside the 0.8 m the ask path calls arrived (`atErrandFrames`),
+         inside the 1 m the patrol calls reached while holding the errand it
+         was already on (`errandHeldFrames`), and outside that line but within 3 m
+         of the place it was sent to, where the turn it cannot hold is the bound
+         on its speed (`errandNearFrames`) -- with the range of the way to its own
+         errand beside them, so the shape of the errand is visible and not only
+         its count. A body swimming the ring at its own pace reads nothing in the
+         first three, and which of them a red body filled is the difference
+         between the water's answer, the errand's and the turn's. */
+      noHoldFrames: e.holdNo, noHoldAt: e.holdAt,
+      atErrandFrames: e.atErrand, reachedFrames: e.atErrandMax,
+      errandHeldFrames: e.errandHold, errandNearFrames: e.errandNear,
+      errandRange: [e.dErrMin === 1e9 ? -1 : +e.dErrMin.toFixed(1), +e.dErrMax.toFixed(1)],
       end: [Math.round(e.c.x), Math.round(e.c.y), Math.round(e.c.z)] }));
     const paces = frogs.map(c => +c.pace.toFixed(2));
     const rates = each.map((e, i) => e.path / (n * 0.05) / frogs[i].pace);
@@ -15526,7 +15612,7 @@ What was measured before any of this was fixed, over 180 frames of walking
        that becomes the nearer one the moment the face stops it. The draw is
        seeded for the same reason that step seeds it: which errand an animal picks
        when a face stops it is a draw, and this window is read to the frame. */
-    const wild = (x0, y0, z0, tx, tz, secs) => {
+    const wild = (x0, y0, z0, tx, tz, secs, meet) => {
       const c = new N.Creature(ROW, x0, y0, z0);
       c.state = 'wander'; c.pause = 9999; c.orbit = null; c.pace = 1; c.sleeping = false;
       c.tx = tx; c.tz = tz;
@@ -15553,6 +15639,25 @@ What was measured before any of this was fixed, over 180 frames of walking
          world under its own feet -- which is the same reading the day soak of the
          valley takes, so the two are the same measurement. */
       let surfMax = -9, dryGroundFrames = 0;
+      /* When the rig names a trunk to be walked at, the body is asked with the
+         measure the suite already owns: the rectangle its model is drawn with --
+         `hl`/`hw` about the centre those boxes sit at, turned by the heading the
+         body holds -- handed over by the bank rig as `__bodyFaceDepth`, which is
+         stated there once for exactly this reason (`aBodyWalkedIntoABankStandsOnItsFeet`;
+         stating it twice is what cost a sitting there). `met` counts the frames a
+         corner of that rectangle was inside this palm's wood at the height the body
+         is at -- that column and that material only, since the sand a trunk stands
+         on is not the tree -- and `deep` is how far past the face of that cell the
+         deepest corner got, in metres: under a centimetre is a body standing at a
+         face, over it is a body through the wood. The same two numbers asked of
+         every solid the world has (`wood`/`woodDeep`) are what tell the two apart
+         -- on a beach a body takes steps, and a corner of it is inside the riser of
+         the step it is taking. That is the ground's doing and not the tree's: this
+         is ground the row names, so the lift answers here as it answers at a bar. */
+      const depthOf = window.__bodyFaceDepth;
+      const woodAt = (bx, by, bz) => W.solidAt(bx, by, bz) && !N.FOLIAGE[W.get(bx, by, bz)];
+      const trunkAt = (bx, by, bz) => bx === meet.x && bz === meet.z && W.get(bx, by, bz) === N.BLOCK_ID.trunk;
+      let met = 0, deep = 0, wood = 0, woodDeep = 0, past = 0, crossed = 0, crossAt = -1;
       const rnd = Math.random;
       let sd = 20240921;
       Math.random = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
@@ -15568,6 +15673,16 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (c.grounded && surf > N.WORLD.sea) onDryGround = true;
         if (surf > N.WORLD.sea && W.get(Math.floor(c.x), Math.floor(c.y) - 1, Math.floor(c.z))) dryGroundFrames++;
         if (W.solidAt(Math.floor(c.x), Math.floor(c.y + 0.2), Math.floor(c.z))) inRock++;
+        if (meet) {
+          if (depthOf) {
+            const fc = depthOf(c, woodAt);
+            if (fc.any) { wood++; if (fc.pen > woodDeep) woodDeep = fc.pen; }
+            const tc = depthOf(c, trunkAt);
+            if (tc.any) { met++; if (tc.pen > deep) deep = tc.pen; }
+          }
+          if (!crossed && c.x > meet.x + 0.6) { crossed = 1; crossAt = +((i + 1) / 60).toFixed(1); }
+          past = Math.max(past, c.x - meet.x);
+        }
         top = Math.max(top, surf - y1);
         surfMax = Math.max(surfMax, surf);
       }
@@ -15578,7 +15693,12 @@ What was measured before any of this was fixed, over 180 frames of walking
       return { secs, speed: +(walked / secs).toFixed(2), risen: +(hi - y1).toFixed(3),
         groundGained: +top.toFixed(3), surfMax, dryGroundFrames,
         climbFrames: climb, arcs, wet, dry, inRock,
-        onDryGround, end: [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)] };
+        onDryGround, end: [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)],
+        trunk: !meet ? null : !depthOf
+          ? { error: 'the bank rig has not handed its body rectangle over' }
+          : { at: [meet.x, meet.z], box: [+c.hw.toFixed(3), +c.hl.toFixed(3), +c.tall.toFixed(3)],
+            met, deep: +deep.toFixed(3), wood, woodDeep: +woodDeep.toFixed(3),
+            past: +past.toFixed(2), crossed, crossAt } };
     };
     out.bank = { spot: [spot.x, spot.gy, spot.z] };
     for (const h of [0, 1, 2]) {
@@ -15640,6 +15760,64 @@ What was measured before any of this was fixed, over 180 frames of walking
         out.bar.worn.startFrom = at.d;
       }
     } else out.bar = { error: 'the bar step found no bar' };
+    /* ---- the other kind of sand this record names, and the trees on it ----
+       A bar is the sea's small sand and it is bare. A cay is the same sand laid
+       wide enough to keep a beach, and a palm grows on that beach and nowhere
+       else in this world (02 s1.2). Nothing is built for what follows: the
+       ground, the trunk and the crown are the world's own, and the address is
+       read from the records, in the order the spiral lays them out -- the first
+       island along it, of a kind this row names, that carries a trunk with a run
+       of its own strand clear enough to be walked at. Two things are asked, and
+       they are the two the claim "a palm is a tree to everything that already
+       knows what a tree is" has to survive. First: is this second kind of sand
+       ground to this animal at all, or does the lift stop at the word "bar"?
+       Second: when the way it wants to go runs into a trunk, is it stopped by it
+       and taken round it the way every other wall in this world is taken round,
+       with no new rule written anywhere in the game? */
+    let cayIsle = null, meet = null;
+    for (let n = 1; n <= 20 && !meet; n++) {
+      const q = N.isleRecord(n);
+      if (q.r <= 0 || (ROW.habitat || []).indexOf(q.type) < 0) continue;
+      const qx = Math.floor(q.x), qz = Math.floor(q.z), span = Math.ceil(q.r);
+      for (let dz = -span; dz <= span && !meet; dz++) for (let dx = -span; dx <= span && !meet; dx++) {
+        const x = qx + dx, z = qz + dz;
+        if (Math.hypot(x + 0.5 - q.x, z + 0.5 - q.z) >= q.r) continue;
+        const h = N.landHeight(x, z);
+        if (h <= N.WORLD.sea || h > N.WORLD.sea + 1) continue;      // the strand, the only ground a palm grows on
+        if (W.get(x, h + 1, z) !== N.BLOCK_ID.trunk) continue;      // and a trunk standing on it
+        let clear = true;
+        for (let d = -3; d <= 3 && clear; d++) {
+          if (d === 0) continue;
+          if (N.landHeight(x + d, z) !== h) { clear = false; break; }
+          for (let y = h + 1; y <= h + 2 && clear; y++) if (W.solidAt(x + d, y, z)) clear = false;
+        }
+        if (clear) { cayIsle = q; meet = { x, z, h }; }
+      }
+    }
+    if (!meet) {
+      out.cay = { error: 'no trunk stands on ground this row names with a run of its own strand clear enough to walk at' };
+    } else {
+      out.cay = { ordinal: cayIsle.id, kind: cayIsle.type, at: [Math.floor(cayIsle.x), Math.floor(cayIsle.z)],
+        foot: +cayIsle.r.toFixed(1), crest: +cayIsle.crest.toFixed(2),
+        fromCentre: Math.round(Math.hypot(cayIsle.x - W.w / 2, cayIsle.z - W.d / 2)),
+        trunk: [meet.x, meet.z], strandY: meet.h };
+      /* the landing, asked exactly as the bar is asked: open water on the side
+         that faces this island, an errand inland past the middle of that ground */
+      const cb = Math.atan2(cayIsle.z - N.COAST.cz, cayIsle.x - N.COAST.cz);
+      let at2 = null;
+      for (let d = Math.round(cayIsle.r) + 4; d < Math.round(cayIsle.r) + 60 && !at2; d++) {
+        const x = Math.floor(cayIsle.x - Math.cos(cb) * d), z = Math.floor(cayIsle.z - Math.sin(cb) * d);
+        const film = W.liquidSurfaceAt(x, z);
+        if (N.landHeight(x, z) < N.WORLD.sea && film >= N.WORLD.sea) at2 = { x: x + 0.5, z: z + 0.5, film, d };
+      }
+      out.cay.land = at2
+        ? wild(at2.x, at2.film - 0.5, at2.z, cayIsle.x + Math.cos(cb) * 5, cayIsle.z + Math.sin(cb) * 5, 30)
+        : { error: 'no water off this cay to start the animal in' };
+      out.cay.land.startFrom = at2 ? at2.d : null;
+      /* and the trunk: stood on the same strand the trunk itself stands on, 2.5 m
+         off it, and sent straight at it, with the far side of it as the errand */
+      out.cay.palm = wild(meet.x - 2.5, meet.h + 1.0005, meet.z + 0.5, meet.x + 3.5, meet.z + 0.5, 20, meet);
+    }
     /* the same question at the shore this game stands on, at every bearing that
        has open water four metres off the land and dry ground 25 m inland */
     out.shore = [];
@@ -15994,6 +16172,29 @@ What was measured before any of this was fixed, over 180 frames of walking
     !drag.bar.error && drag.bar.dryGroundFrames > 0 && drag.bar.surfMax > drag.sea &&
     drag.bar.climbFrames > 0 && drag.bar.arcs.length === 0 && drag.bar.inRock === 0,
     drag.bar);
+  /* The habitat of this row names two kinds now, and only one of them was ever
+     walked: the check above is the small bare sand. This one is the wide sand,
+     the kind with a beach -- asked at the same start and the same window as its
+     twin above, so the only difference between the two readings is the ground. */
+  check('and the other kind of sand its record names is ground to it too: put in the sea off a cay it comes up onto that ground, on a lift and never an arc, with the world under its feet',
+    !drag.cay.error && !drag.cay.land.error && drag.cay.land.surfMax > drag.sea &&
+    drag.cay.land.dryGroundFrames > 0 && drag.cay.land.climbFrames > 0 &&
+    drag.cay.land.arcs.length === 0 && drag.cay.land.inRock === 0, drag.cay);
+  /* and the tree standing on that ground. Nothing was built for this: it is the
+     palm the world grew, and the reads are the ones a bank already costs -- a
+     corner of the body's own rectangle inside the wood, and how far past the face
+     of the cell that corner got. A body stood at a face is under a centimetre
+     through it; a body walked through the wood is over it. What a body with no
+     launch in its record does at a tree it does at any other wall: it goes round.
+     What the beach costs is recorded beside it and not asked here (`wood`,
+     `woodDeep`, and the lift's frames): this is ground the row names, so the lift
+     answers at its steps exactly as it answers at a bar, and a palm standing on
+     that ground does not turn the ground into a wall. */
+  check('a palm is a tree to it: the trunk standing on its own beach is met and never walked through -- no corner of the body a centimetre past the face of the wood -- and it is gone round and past it by the end of the window, on a lift where the beach steps and never on an arc',
+    !drag.cay.error && !!drag.cay.palm && !drag.cay.palm.trunk.error &&
+    drag.cay.palm.trunk.met > 0 && drag.cay.palm.trunk.deep < 0.01 &&
+    drag.cay.palm.trunk.crossed === 1 && drag.cay.palm.trunk.past > 1 &&
+    drag.cay.palm.arcs.length === 0 && drag.cay.palm.climbFrames > 0, drag.cay.palm);
   check('and the beaches of ground it does not name are the wall they are: at every shore it was put in the sea and sent inland it never once came ashore',
     drag.shore.length > 0 && !drag.shore[0].error &&
     drag.shore.every(r => r.dryGroundFrames === 0 && r.surfMax <= drag.sea &&

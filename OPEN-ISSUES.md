@@ -795,6 +795,83 @@ and the five bodies of a run within 2% of the one cruise rate that run prints
 too shallow to dive in swims the ring at its own pace now, and that is the fix
 showing up in the game rather than in a rig.
 
+**Reopened by a third flake, and left open -- with the eyes that will name it if
+it comes again.** A third full run of the suite, on a tree two other full runs of
+this suite had already passed, went red on the same two checks of this window. One
+body of the five: put in **4 m** of water at **29.3 m** out, **600** of its 600
+frames wet, **0** of its 120 samples with anything in front of its nose, **0**
+frames out of the film, a steady **0.64 m/s** of ground for thirty seconds
+(**19.2 m**), its errand marching **2.19 rad** round the ring, while the other
+four ran at their own paces times the one cruise (**1.90-1.93**), which is what
+made the run's own `rateSpread` **0.655** and the check red. Two of the things
+this item closed are not it: the mechanism found above read **2.17 m/s** in the
+body's own speed field while it made **0.6 m/s** of ground, and here the rate the
+body was asking for was itself low; and the water of this lake does not move
+-- there is no tide and no current anywhere in the code, and the lane was read at
+the depth the column answered at the time. Two readings of the arithmetic fit
+**0.64**: the row's *walking* cruise at that body's pace (`1.8 x 0.42 x 1.13` =
+**0.854**, with the chord bound taking it the rest of the way), which is a body
+whose column stopped holding it up; or the swim cruise bound by the turn it cannot
+hold at the distance it was at (its record gives **0.9 rad/s**, so the bound is
+`0.9 d / 2` for a place behind it, and **0.64** is that at **d ~ 1.4 m** -- a
+body circling a place it cannot arrive at at the speed it is travelling). That is
+exactly the pair this window has now been given the eyes to tell apart, and it is
+written out in 07 s4 where the probe is described: `noHoldFrames` asks the column
+the body is standing in with `waterColumn`, `atErrandFrames`/`errandHeldFrames`/
+`errandNearFrames` ask the errand with the patrol's own **0.8 m** and **1 m**
+lines and the target the body is holding, `errandRange` prints the way to that
+target, and `selfSpeedTop` beside the mean separates a body held to one rate from
+one that stops now and then. No bound was put on any of them and none of the
+window's bounds were loosened: a ceiling on a state that has been seen once, with
+no number derived from a body to set it at, is the guess that cost this item a
+round already. The window has not red since, standing alone, in **60** further
+watchings (two sweeps of it in one page); of the five full runs of this suite made
+across this round four passed and one did not, and what the fifth depends on -- the
+state the steps that run before it leave the valley in, or where the clock had got
+to -- is not known.
+
+**Neither of those readings is what happened, and the eyes settled it.** The next
+run that went red had the counts in it and named itself. One body of the five:
+**28** of its **120** samples inside the **0.8 m** the ask path calls arrived, and
+the errand it had already reached unmoved between samples in all **29** of the
+samples in which it stood inside the patrol's **1 m** line -- a body standing at a
+place it has got to because the next arc of its ring is refused and the law keeps
+the errand it is on. It made **42.7 m** of ground in thirty seconds where its own
+pace (**0.97**) times that run's cruise (**1.86**) would have carried it **56 m**,
+and that one body took the window's `rateSpread` to **0.192** and the check red.
+Its record is otherwise clean: wet in **600** of **600** frames, out of the water's
+hold in **0** samples, pressed against nothing in **0**, no arc anywhere.
+
+So the reading is the errand's, not the water's and not the turn's. The water half
+of the patrol's pick test was measured out before it was blamed: a probe asked
+`waterColumn` over every angle of the five circles these five frogs were born
+holding, at the lane radius and a twentieth either side of it, for each of 40 arcs
+per angle (315 angles), and found **0** columns refused and **0** angles at which
+the patrol has nowhere to send a body. What refuses the pick is therefore the other
+half of that one line -- a solid of the world standing where the next arc would be.
+The candidate already known in this lake is the lakebed's own stone outcrop at
+24-26 m, and the probe that found bodies touching it says they pass straight on
+through it, which is not the same thing as a pick placed in it being refused: the
+solid has not been named, and naming it is the next step.
+
+The shelf state is real and it is separate. Two runs of this window showed bodies
+standing in one cell of water over ground -- **4** and **3** samples of 120 at
+**(52,86)** and **(88,75)**, and **7** at **(50,123)**, all **32.6-32.8 m** out, just
+outside the band the errands run, with `held` at **0** and those bodies' own speed
+fields falling from **2.32** to **2.26** and from **2.17** to **2.10**; a third run
+showed **10** samples of it at **(88,75)** in a run that passed. It is the animal in
+the shallows, which both 03 s3 and this item call legitimate, and no run it
+appeared in is the run that went red.
+
+What is open is a law question and not a rig one: what a body should do at an end
+of a ring it cannot continue. Waiting is what it does now, and a body that waits a
+few seconds of a thirty second window is enough to break a claim about five paces
+and one cruise. Fixing that without first naming the solid would be the third guess
+this item has paid for, so nothing was fixed; the counts stay in the record and the
+next red one says in its own numbers what it was.
+
+Status: open, not acted on. The rig is longer, the game is unchanged.
+
 ## 32. A body that swims is never asked what it is swimming round (left standing by 24; closed -- it is asked, and the reading is the body's own box)
 
 **Closed, and the item's premise was wrong.** It asked whether a body hanging under
@@ -962,7 +1039,7 @@ put on, and `game/test/docs-sync.js` measures the chapter's numbers itself):
 | the nearest of them | centre **389 m** from (80,80), **169 m** of open water past this island's water's edge (the measure, and this number, moved with the shore rule: it is taken to where the sea stands now, not to the shore line -- see the body of commit fe8ee39) |
 | how far open sea is from land | **5,088** points sampled on rings to 1.5 km: median **169 m** from a foot, furthest **472 m** -- against the **966 m** one fruit buys out and back |
 | what stands on it | **palms and melons**, on the one kind of it that keeps a beach. Over the **15,421** columns of the nearest footprint big enough to stand on (ordinal **4**, a sand cay, **603 m** out, foot **70.1 m**): **271** cells of tree, **92** of fruit and **92** of plant, which are **10** palms standing on its **645** columns of beach and **92** melons on its sand; its ground is the material table's own -- sand from the sea floor it was raised out of up to its own crown, and no soil and no grass, because a cay is sand and not a meadow. Out over all 70 ordinals: **173** palms over **8,497** beach columns on the **12** cays, and **1,680** cells of the sea's one crop fruit (**1,564** on the cays' sand, **116** on the bars' crowns, **0** on the three kinds no fruit names) |
-| what a body does there | stands on it with its feet down in **100%** of 120 frames, walks **13 m** of it outside the authored array with **0** frames falling, and the ground comes back cell for cell the same after **813** chunks were let go |
+| what a body does there | stands on it with its feet down in **100%** of 120 frames, walks **13 m** of it outside the authored array with **0** frames falling, and the ground comes back cell for cell the same after **813** chunks were let go; and the animal whose own row names this kind of sand is put in the sea off it, comes up onto it, and is stopped by one of its palms the way it is stopped by any wall (the figures, and what the beach costs beside a tree, are in 03 §3) |
 | what it costs | measured warm on the tree this round closed on, straight out of `fillChunk`: **1.50 µs** a column in open water (400 chunks) and **1.63 µs** where a cay's ground stands (200 chunks of the 12 cays), no chunk over **1.0 ms** -- the palm walk is under a tenth of the work on the ground that carries it. Those two figures are an ad-hoc probe and not a committed test; the figure a committed test holds and fails on is the in-game one, `usPerColumn` in `test/play.js`, bounded at **4** and read at **1.56**, with a chunk of rule and geometry together at **2.2 ms** and **5.0 ms** with the ground rule run through it, against the **16 ms** a frame is. It was **2.7-4.1 µs** before the positions and records were cached, before each island's floor was asked once rather than per column, and before the neighbour window was cut from eight turns of the spiral to the three that can reach a point |
 
 Three findings that belong to the codebase rather than to the map, recorded because
@@ -1003,9 +1080,13 @@ each one would otherwise be rediscovered:
   with the cays' **27,040** dry columns -- whether that is too abundant a sea is a
   judgement about the game and not a failed test; the palms are straight trunks with one
   row of crown, on cays and nowhere else, because a cay's beach is the only ground the
-  rule can answer today; and the turtle's own rigs are still measured on a **bar** and not
-  on a cay's beach -- `habitat` names the bar first exactly so those figures do not move
-  -- so nobody has yet walked that animal across the sand its palms grow on.
+  rule can answer today. What has closed since that was written: the animal of that row is
+  no longer measured on a **bar** alone -- it is now walked up onto a cay's beach and stood
+  at a palm growing on it, and both readings are asked out of the map's own records and the
+  bank rigs' own rectangle rather than out of anything the test builds (03 s3). The order
+  `habitat` lists its two kinds in is unchanged -- bar first -- so every figure above reads
+  as it did; the cay rig finds its ground and its trunk by address instead, which is the
+  only way anything out there can be found at all.
 - A home island for a player's own id is derivable and is **not** built. An id does
   exist -- `game.js` makes it in `init()` (`p-` + `IDEN.idBytes` random base-36
   characters), the save stores it and `load()` restores it, and `stashes[].owner` already

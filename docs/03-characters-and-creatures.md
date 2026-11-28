@@ -110,6 +110,32 @@ ever answered for is the sea line itself (**14**), and it stood on dry ground fo
 **0** frames of the eight windows. Sent from open water **31 m** out at the bar its
 own fruit grows on, it walks up **2.5 m** onto the crown over **447** frames of
 lift, with the world under its feet for **1,033** of them, and never once an arc.
+The row names a second kind of that sand, and the same two questions are now put to
+it at the same start and the same window, so the only thing different between the two
+readings is the ground. The ground is read off the map's own records rather than
+built: the first island along the spiral, of a kind this row names, carrying a trunk
+with a run of its own strand clear enough to be walked at is ordinal **4** — the
+nearest ground out there with a foot worth standing on, a cay **603 m** out, foot
+**70.1 m** (02 §1.2). Stood in open water **74 m** from its centre and sent inland
+past that centre, it comes up **1.5 m** onto beach standing **2 m** over the sea line,
+with a block of the world under its feet for **378** of that window's **1,800**
+frames, on **310** frames of lift, **0** frames inside rock and no arc. The tree
+standing on that beach is then asked with the rectangle the bank rigs measure a wall
+with — `__bodyFaceDepth`, stated once in `aBodyWalkedIntoABankStandsOnItsFeet` and
+handed to this step for the asking, since stating it twice is what that rig's own
+note warns about — aimed at the palm the world grew, the body stood on the strand at
+the height that trunk stands at, **2.5 m** off it, and sent straight at it. The palm
+is met: a corner of that rectangle is inside its wood in **249** of the window's
+**1,200** frames. It is never walked through: the deepest any corner of the body got
+past the face of the trunk's cell is **0.007 m**, under the centimetre those rigs call
+standing at a face. And the body is not stopped dead at it — by **15.7 s** it has gone
+round and is clear of it: **2.45 m** from the face it was stopped at, its own centre
+**1.45 m** beyond the far side of the trunk. It takes **71** frames of the lift at that
+beach's own steps, which is the same lift the bar asks on the same kind of ground, and
+no arc anywhere: a palm standing on ground this row names does not turn the ground into
+a wall. What the beach costs beside the tree is recorded and not asked — **422**
+frames with a corner of the body inside some solid of it, deepest **0.335 m** —
+risers being stepped over, not wood being walked through.
 That is the animal: it goes along, and the only ground it gets up onto is the sand
 its own record names. It is also why its `speed` is under the frog's — measured at
 **1.44 m/s** against the frog row's **1.8** — flippers over sand being dragging,
