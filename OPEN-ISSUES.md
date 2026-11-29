@@ -1006,8 +1006,92 @@ The counts of the states a slow body can be in stay unbounded, as they were: wha
 would bound them is a ceiling on a state, and the only numbers in hand are the ones
 these watchings happened to read, which is how this item spent a round already.
 
-Status: open, not acted on. The game is unchanged; the window carries the census and
-counts the three states apart, so the next red body names itself.
+**The ring's guard now asks the water's own question, and the ground it was hiding is
+the rest of this entry.** The guard that decides whether a body runs its ring was
+`this.orbit && this.inWater`; it is now `this.orbit && this.inWater && waterColumn(world,
+this.x, this.z) >= 0` -- the same ask every other reader of that law uses. Measured on
+the ten runs of that window taken before it (50 bodies, five to a run, kept at
+`/tmp/ringH1..10.json`): one of those bodies spent **92** of its **120** samples in water
+over a column that will not hold a body of this kind up -- (52,14,86), film 15, bed 14,
+`held` 0 -- while the ring drew arcs at it and the ask path retired them at its feet in
+**3** frames; it covered **17.1 m** of a 600-frame window at **0.57 m/s** against the
+**1.93 m/s** per unit of pace its four shipmates agreed on, and that run went red for
+exactly two claims: that every body covers ground at a few metres a second, and that each
+swims at its own pace times one cruise. Four of those fifty bodies carry any of that
+count at all (the rest of them at **1**, **2**, **5**). Measured on the **42** runs taken
+since (210 bodies): that count never exceeds **13** of 120 and **0** in the ten runs taken
+last; no body covers less than **47.8 m** or **1.59 m/s**; the widest rate spread of any
+of those runs is **0.084** where the ten before reached **0.69**. That envelope
+supersedes every figure above this paragraph, which is the set the term is on top of.
+Getting it measured took a second fix: the window keeps its own copy of the guard to
+count the frames a body in ring position drew no arc, and that copy had to be given the
+same term -- without it the copy counted **40** refused frames in a body where the game
+never tried those frames at all. With both copies asking the same thing the count runs up
+to **18** frames of 600 in the 110 bodies of the twenty-two runs just after, **10** of 600
+before the term, and **8** in the fifty bodies of the ten runs taken last; it is not the
+number the term moves, and the number it does move is the standing count above.
+
+**A body swimming a ring is crossing it.** The window now keeps the signed distance from
+the lane circle the body's own record draws at birth, and the frames spent outside the
+plus-or-minus-5% band the patrol draws when it sends its next arc. On the 42 runs since
+the term, **192** of **210** bodies spend frames outside that band -- up to **458** of
+their 600 -- and the distance reaches **+4.9 m** outside and **-13.5 m** inside. That is
+not what the term let happen: the ten runs before it read **47** of **50** bodies off
+their band and **+4.1 m** outside. The reason is in the law, not in the animal: the next
+arc is placed at the ring's angle, not at the body, so a body whose errand stands 13 m
+off is steered across the lane it nominally holds. Eleven of those 210 bodies stood at
+some frame with the errand they hold **more than 30 m** off, one of them **70.2 m** --
+every one of them 89-plus frames off its own lane, ten of them standing in 1-13 of their
+samples. The body that set the widest rate spread (**0.084**) is one of those: 13 standing
+samples and 401 frames off its band. What the term forbids is the ring *running* on a
+body the ground is holding up; it does not forbid the body walking.
+
+**Out of the water is three states and the window names them; the frame above the ground
+is asked whether the game is doing it.** The three are ashore with no water in the column
+(`landFrames`), feet at the height the game is raising them onto -- the column's `standY`,
+or `climbTo` when a climb is in progress, which is exactly `gyH0` in the creature file
+(`groundFrames`) -- and above that height (`dryFrames`). A body in the third of those used
+to be bounded at four frames in a row; that bound is not true of this lake and has been
+replaced by asking, of each such frame, whether the game is moving the body (`arcV`, `vy`,
+`climbTo`), with the whole longest stretch kept frame by frame (`dryTrace`,
+`groundTrace`). What it found at (51,125) -- a bed at 14, a film at 15, and the bank 1 m
+above that film one cell inland: **eight frames** of `climbTo` 16 at `climbRate` 2.63 m/s
+with `vy` exactly 0 raise the feet 0.13 m a frame in place; the frame the lift reaches 16.0
+the target is spent and the next frame reads `climbTo` null with `vy` -1.15, then -2.30,
+-3.45, -4.60, -5.75, -6.90 -- the field's 23 m/s^2 dropping the body two metres back
+through the film into the water it is standing over. The animal never crossed the edge.
+Fourteen frames and two metres of height for nothing, and the old bound fired on exactly
+this, three times in the 62 runs of this window taken since the term; it has never fired
+on a frame the game was not doing, and across the 70 bodies of the 14 runs taken with the
+new ask the count of frames above that ground with no arc, no fall and no lift set is
+**0**. **The open question is a game law, not a test bound:** the step is read from the
+look-ahead ahead of the body's nose and the ground a body rests on is read from the column
+under its middle, so a body can be lifted onto a step it is not standing against and then
+treated as airborne above its own column. Naming those two reads as one -- the standing
+ground being the ground the body's own box reaches, which is what `groundUnder` already
+says for a wide body at a trough, and what `waterHoldsUp` and `bedFloor` already ask -- is
+the shape of a fix; it is not attempted here because the same law is measured by the wall
+and shelf benches in 03 s3 (crossings at 6.28, 7.05 and 9.50 s, 0 frames of 2400 with the
+body inside the wall), and those would have to be re-run before it could be written down.
+
+Two things this round saw and did not act on. Once, in 24 sequential post-term runs, the
+day's height check went red on a frog mid-arc: `worst 0.88` m in one frame at 1/60, with
+`vy 6.924, arcV 7.307, arcLeft 4.506` in the frame before and `y 15, vy 0` after -- a body
+launched from 14.115 and set at the top of its arc in the same frame; the bound is 0.4 and
+it was not changed on one sighting. (That check's own payload computes `gy` as
+`standY(W, floor(x), floor(y), y)`, passing height as z, so the `gy` figures it prints name
+the wrong column.) And the chord anomaly this item already carried is wider on these runs:
+the largest angle any body closed is now **6.33 rad** of a lane **27.3 m** out while
+covering **51.3 m**, with **447** of its frames outside its own band -- the reading of a
+ring whose kept angle and body have parted, still unexplained.
+
+Status: open, partly acted on. The game gained one term in the ring's guard; the window
+counts the three states apart, keeps the longest stretch of each with the gait beside it,
+asks of every frame above the ground whether the game is doing it, and keeps where a body
+stands against the lane its own record draws. What stays open: the lift/stand read above,
+the pick's second test asking the cell at the height the body is at rather than the level it
+would settle to, what a body should do at an end of a ring it genuinely cannot continue, and
+the chord bodies described two paragraphs back.
 
 ## 32. A body that swims is never asked what it is swimming round (left standing by 24; closed -- it is asked, and the reading is the body's own box)
 

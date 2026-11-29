@@ -2345,7 +2345,25 @@
       } else if (this.state !== 'wander') { this.state = 'wander'; }
 
       if (this.state === 'wander') {
-        const patrol = this.orbit && this.inWater;
+        /* The ring is run by a body that is swimming. `inWater` is the film test:
+           it says the body is under the surface, and it says nothing about whether
+           this column could hold a body of this kind up at all -- that is the ask
+           every other reader of this law uses (`waterColumn`, and `held` beside
+           it), and it is what decides the row: under the film of a column that
+           will not hold it up an animal of this kind is standing on the lake's
+           floor with its crown in the water, and its legs are doing the moving.
+           Measured before this line was changed: one of the five spent 92 of its
+           120 samples in exactly that state at (52,14,86) -- film 15, bed 14, one
+           cell of water -- covered 17 m of a thirty second window at 0.57 m/s
+           while its ring drew arcs at it, retired them, and advanced its angle a
+           rad from the ones it "reached"; the window went red for exactly the two
+           claims that say a body of this kind swims the ring it is put in. A ring
+           that keeps drawing arcs for an animal that is standing is bookkeeping
+           running ahead of the animal, and the animal is on ground: it is sent by
+           the branch below, which is the branch a body that stepped onto a shore
+           is already sent by, and it walks toward water until the water will hold
+           it again, at which point the ring takes it back where its angle stands. */
+        const patrol = this.orbit && this.inWater && waterColumn(world, this.x, this.z) >= 0;
         if (patrol) {
           /* In the water the errands of a body that names a ring run the ring:
              the body is sent to the next arc of it, and to the arc after that

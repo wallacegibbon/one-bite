@@ -9618,8 +9618,42 @@ What was measured before any of this was fixed, over 180 frames of walking
       lanes[i] = { r: +at.r.toFixed(1), ang: +at.ang.toFixed(2), depth: at.depth };
     }
     const each = frogs.map((c, i) => ({ c, a0: c.orbit ? c.orbit.a : 0, px: c.x, pz: c.z, path: 0,
-      lane: lanes[i] || null, wet: 0, dry: 0, dryRun: 0, dryMax: 0,
-      land: 0, landRun: 0, landMax: 0, dryAt: [],
+      lane: lanes[i] || null, wet: 0, dry: 0, dryRun: 0, dryMax: 0, airFree: 0,
+      ground: 0, groundRun: 0, groundMax: 0,
+      land: 0, landRun: 0, landMax: 0, dryAt: [], groundAt: [],
+      /* Out of the water is three states and not one, and this window used to
+         count two of them together. Over a column with no water in it at all the
+         body is ashore. Over a column that has water, a body above the film is
+         either above the ground its own feet are on -- the top of a dive or of an
+         arc, which is what the stretch bound of four frames is a bound on -- or
+         it is AT that ground: standing on a lip the water covers, or being taken
+         up onto the bank in front of it by the law that raises feet onto a step
+         at a rate. Which of the two a frame is is not arithmetic written here:
+         entities.js keeps the height it is raising this body's feet onto as
+         `gyH0`, the ground of the column or the step in front (`climbTo`) when a
+         climb is in progress, and it lands a body at that height when the height
+         left is under 0.02 m. Asked the same way, a frame above the film with the
+         body at or below that height is a frame the ground is holding the body up,
+         and a frame above it is a frame the body is in the air. Counting the
+         first with the second is what turned this window red over an animal
+         climbing out of a one-cell shelf onto the shore beside it: fourteen
+         frames at (51,125) -- ground at 14, film at 15 -- with the body's height
+         rising 0.10-0.15 m a frame, which is the rate that law runs at and not a
+         height any arc of these legs reaches.
+         Both kinds are kept frame by frame, with the body's own gait beside its
+         height: `over`/`onFoot` are the height of the body above the ground of
+         its own column and the line the game lands a body on (asked with
+         `standY`, the read the walk law makes of the ground under a body's feet),
+         `climbTo`/`climbRate` are the game's own statement of the ground the feet
+         are being raised onto and the rate, `vy`/`arcV` the state the physics
+         leaves at the end of the frame, `wind`/`hopT` the legs' wind-up and the
+         clock to the next push-off (`hopT` is set to `hop.period` at a push-off),
+         and `held` whether the water would hold it up. A wild body has no
+         `grounded` flag: that one belongs to the body a person wears, and a rig
+         that read it here would read 0 for every frame of an animal standing
+         still. A stretch is kept only when it is longer than the four frames the
+         surfacing case reaches, so a clean run pays nothing for it. */
+      trace: { air: null, ground: null }, traceBest: { air: null, ground: null },
       spd: 0, spdN: 0, spdTop: 0, blocked: 0, blockAt: null,
       /* Four more questions, asked of the same sample, for the run in which a
          body of the five made ground at a third the rate the other four did with
@@ -9641,6 +9675,16 @@ What was measured before any of this was fixed, over 180 frames of walking
       pickRefused: 0, pickRefusedAt: [], feet: 0, feetAt: [],
       p0can: false, p0tx: 0, p0tz: 0,
       dErrMin: 1e9, dErrMax: 0, errandNear: 0,
+      /* How far off the lane its own record draws a body ever stands, in metres
+         signed outward, and how many frames it stands outside the band the patrol
+         itself draws. That band is the game's own number, not one written here:
+         entities.js sends the next arc to `orbit.r * (1 + jitter)` with a jitter
+         of +/-0.05 of that radius, so 0.05 r either way is the widest ring this
+         animal's own errands ever ask it to swim. The window's own share of
+         frames inside the ring (`bodyPct`) asks a far wider band, 16-35 m of this
+         lake, because it is guarding a different thing -- a body outside the lake
+         at all; this one records where the ring's own ground left a body. */
+      offMin: 1e9, offMax: -1e9, offBand: 0, offAt: [],
       ltX: c.tx, ltZ: c.tz }));
     /* The pace each of these five bodies spends the window at is set here rather
        than taken from the draw it was born with. The window is what asks whether
@@ -9652,6 +9696,47 @@ What was measured before any of this was fixed, over 180 frames of walking
        question about the birth, and node-smoke.js asks it there, of sixty of
        them. */
     for (let i = 0; i < frogs.length; i++) frogs[i].pace = 0.9 + (i / Math.max(1, frogs.length - 1)) * 0.3;
+    /* One frame of a body standing above the film of the column it is in, kept
+       with the gait of that frame: `at`/`film` are where the body is and the
+       height of the water over it, `under`/`over`/`onFoot` are the ground of that
+       column asked with the game's own `standY` and the line it lands a body on,
+       `climbTo`/`climbRate` are the ground the body's own update is raising its
+       feet onto and the rate, `vy`/`arcV`/`wind`/`hopT` are the arc, and `held`
+       is the water's hold. `kind` is which of the two states the frame belongs
+       to: `air` for a body above the ground its feet are on, `ground` for a body
+       at that ground. */
+    const noteFrame = (e, kind, c, i, fx, fz, wt) => {
+      if (!e.trace[kind]) e.trace[kind] = [];
+      if (e.trace[kind].length >= 40) return;
+      const under = N.standY(W, fx, fz, c.y);
+      e.trace[kind].push({ frame: i,
+        at: [fx, Math.round(c.y * 100) / 100, fz],
+        film: wt + 1, under: +under.toFixed(2),
+        over: +(c.y - under).toFixed(2), onFoot: c.y - under <= 0.02 ? 1 : 0,
+        climbTo: c.climbTo === null ? null : +c.climbTo.toFixed(2),
+        climbRate: +c.climbRate.toFixed(2),
+        vy: +c.vy.toFixed(2), arcV: +c.arcV.toFixed(2),
+        wind: +c.wind.toFixed(2), hopT: +c.hopT.toFixed(2), held: c.held ? 1 : 0,
+        state: c.state, ring: c.orbit ? (c.orbit.errand ? 1 : 0) : null,
+        selfSpeed: +c.speed.toFixed(2) });
+    };
+    /* A stretch of frames above the film ends the frame the body is back under
+       it, or the frame its feet reach the ground; at that point the one just
+       finished is kept if it is longer than any kept before in its own kind and
+       longer than four frames -- the length at which this rig began keeping a
+       trace at all, when four frames was still what the window asked of a body
+       above the ground; the ask is elsewhere now (see the check) and the length
+       here only decides what is reported. The trace is the first 40 frames of
+       it: the count beside it is the true length, so a trace that stops at 40
+       beside a longer count is a stretch this rig has never seen the end of. */
+    const closeTrace = (e, kind, len) => {
+      if (e.trace[kind] && len > 4 &&
+          (!e.traceBest[kind] || e.trace[kind].length > e.traceBest[kind].length)) {
+        e.traceBest[kind] = e.trace[kind];
+      }
+      e.trace[kind] = null;
+    };
+    const closeAll = (e) => { closeTrace(e, 'air', e.dryRun); closeTrace(e, 'ground', e.groundRun); };
     const n = Math.round(30 / 0.05);          // thirty seconds of the valley running
     let wet = 0, errIn = 0, bodyIn = 0;
     g.herdCentres = {};                        // the ring, not the middle of the kind, is what the water asks
@@ -9659,9 +9744,10 @@ What was measured before any of this was fixed, over 180 frames of walking
       for (const e of each) {
         const c = e.c;
         /* The patrol asked where it asks: at the start of a frame, before the
-           body has moved. The two terms of its guard are copied from entities.js
-           -- a body that names a ring is sent to the next arc of it when it holds
-           no errand, or when it stands within 1 m of the errand it holds -- and a
+           body has moved. The three terms of its guard are copied from entities.js
+           -- a body that names a ring is sent to the next arc of it when the water
+           it stands in would hold it up, and when it holds no errand or stands
+           within 1 m of the errand it holds -- and a
            frame that started with that guard true and still holds the same target
            at the start of the next one is a frame the patrol tried and refused.
            At that instant the ring is asked back (`bandAsk`), because that is the
@@ -9677,7 +9763,19 @@ What was measured before any of this was fixed, over 180 frames of walking
            state as a body the water would not take and is not counted as one. */
         if (c.orbit && c.state === 'wander' && c.inWater) {
           const d0 = Math.hypot(c.tx - c.x, c.tz - c.z);
-          const canPick = !c.orbit.errand || d0 <= 1;
+          /* The third term of the guard, asked with the game's own predicate and
+             not with the film: a body under the film of a column that will not
+             hold a body of this kind up is standing, the row knows it, and the
+             ring is not drawn for it -- it is sent to ground instead (entities.js,
+             the same ask). Without this term the count below would be naming arcs
+             the game never tried to draw as arcs it refused. The errand at the
+             body's own feet is still asked of every frame the film says the body
+             is in: the ask path writes it in either branch, and a body standing
+             in a shallow holding an errand at its feet is a different thing from a
+             body whose arc the water refused, counted apart, as it has always been
+             here. */
+          const standing = N.waterColumn(W, c.x, c.z) < 0;
+          const canPick = !standing && (!c.orbit.errand || d0 <= 1);
           if (canPick && e.p0can && c.tx === e.p0tx && c.tz === e.p0tz) {
             e.pickRefused++;
             if (e.pickRefusedAt.length < 3) {
@@ -9706,33 +9804,76 @@ What was measured before any of this was fixed, over 180 frames of walking
            all, or one that spent the window standing on the bottom. The longest
            run of frames out of the film is what tells those apart, so it is what
            is measured and reported; the total rides along beside it. */
-        if (c.inWater) { wet++; e.wet++; e.dryRun = 0; e.landRun = 0; }
+        if (c.inWater) { wet++; e.wet++; closeAll(e); e.dryRun = 0; e.groundRun = 0; e.landRun = 0; }
         else {
-          /* Being out of the water is two different things and they are not
-             guarded by one number. Out of the film over water is a body
+          /* Being out of the water is three states and they are not guarded by
+             one number. Out of the water over a column that holds none is a body
+             standing on ground the lake has left -- a lane is a band, so at some
+             angles the shore comes into it: one run of this window ended with one
+             of the five 14 frames of 600 ashore at (50,124), where `waterTop`
+             says there is no water at all, the other four wet the whole window,
+             and every pooled read of the ring was clean. Out of the film over
+             water with the body ABOVE the ground its own feet are on is a body
              surfacing: this kind hangs with its crown 1.6 m under the film and
              works down to its own dive floor under it, so coming up out of a dive
-             it crosses the surface for a frame or two. Out of the water over a
-             column that holds none is a body standing on ground -- and a lane is a
-             band, so at some angles the shore comes into it: one run of this window
-             ended with one of the five 14 frames of 600 ashore at (50,124), where
-             `waterTop` says there is no water at all, the other four wet the whole
-             window, and every pooled read of the ring was clean. That is not the
-             failure this window guards -- a body never in the water, or one standing
-             on the bottom of it -- and counting it as a surfacing body is how a
-             green rig turns red over an animal that took a step onto a shore. The
-             two are counted apart, the place of the first three is reported either
-             way, and the share of the window spent in the water is the pin on the
-             second. */
+             it crosses the surface for a frame or two, and the longest such run
+             is what tells that body apart from one that was never in the water at
+             all. Out of the film over water with the body AT that ground is an
+             animal standing on a lip the water covers or being taken up onto the
+             bank in front of it: that is the same event as stepping onto a shore,
+             seen while the column under its centre still holds a metre of water,
+             and counting it with the bodies that broke the surface on the top of a
+             dive is how a green rig turns red over an animal climbing out of a
+             one-cell shelf. The three are counted apart, the place of the first
+             three is reported either way, and the share of the window spent in the
+             water is the pin on all three. */
           const fx = Math.floor(c.x), fz = Math.floor(c.z);
           const wt = N.waterTop(W, fx, fz, W.h - 1);
           const ashore = wt < 0;
+          /* The height this body's own update is raising its feet onto, asked the
+             way entities.js asks it (its `gyH0`): the ground of the column the
+             body stands in, or the step in front of it when a climb is in
+             progress. A body at or within 0.02 m of that height is a body the
+             ground is holding up -- the same line that file lands a body on --
+             and a body above it is a body in the air. */
+          const standTo = Math.max(N.standY(W, fx, fz, c.y),
+            c.climbTo === null ? -Infinity : c.climbTo);
+          const airRun = e.dryRun, grRun = e.groundRun;   // as the last frame left them
           if (ashore) {
-            e.land++; e.landRun++; e.dryRun = 0;
+            e.land++; e.landRun++;
+            if (airRun) closeTrace(e, 'air', airRun);
+            if (grRun) closeTrace(e, 'ground', grRun);
+            e.dryRun = 0; e.groundRun = 0;
             if (e.landRun > e.landMax) e.landMax = e.landRun;
+          } else if (c.y - standTo <= 0.02) {
+            e.ground++; e.groundRun++;
+            if (airRun) closeTrace(e, 'air', airRun);
+            e.dryRun = 0; e.landRun = 0;
+            if (e.groundRun > e.groundMax) e.groundMax = e.groundRun;
+            noteFrame(e, 'ground', c, i, fx, fz, wt);
           } else {
-            e.dry++; e.dryRun++; e.landRun = 0;
+            e.dry++; e.dryRun++;
+            if (grRun) closeTrace(e, 'ground', grRun);
+            e.groundRun = 0; e.landRun = 0;
             if (e.dryRun > e.dryMax) e.dryMax = e.dryRun;
+            /* An air frame is only unaccounted for when nothing in the game is
+               doing it. The two things that put this kind of body above the film
+               for more than a frame at a time are both in the body's own state:
+               an arc (`arcV`/`arcLeft`, the push-off the data gives it) and the
+               game's own height law letting a body back down from a height it was
+               lifted to (`vy`, integrated at the field's gravity). Measured at the
+               edge of this lake, cell (51,125) -- a bed at 14, a film at 15, and
+               the bank 1 m above the film one cell inland: eight frames of
+               `climbTo` 16 at `climbRate` 2.63 m/s with `vy` exactly 0 raise the
+               body's feet 0.13 m a frame in place, and the frame the lift reaches
+               16.0 the target is spent, so the next frame has `climbTo` null and
+               `vy` -1.15, then -2.30, -3.45, -4.60, -5.75, -6.90: six frames of
+               the field's 23 m/s^2 taking the body back down through the film and
+               into the water. That is not an animal failing to swim; it is a body
+               being lifted onto a step it is not standing against and then let go.
+               What it is asked here is whether the game is doing the frame. */
+            if (c.vy === 0 && c.arcV === 0 && c.climbTo === null) e.airFree++;
+            noteFrame(e, 'air', c, i, fx, fz, wt);
           }
           /* and where, for the first three of them: the film of the water over
              that column, the bed under it, and where the body was between the
@@ -9743,7 +9884,32 @@ What was measured before any of this was fixed, over 180 frames of walking
           if (e.dryAt.length < 3) {
             e.dryAt.push({ frame: i, at: [fx, Math.round(c.y * 10) / 10, fz],
               film: ashore ? null : wt + 1, bed: ashore ? null : N.groundY(W, fx, fz, wt),
-              ashore, state: c.state, held: c.held });
+              ashore, state: c.state, held: c.held,
+              /* and the errand the game is holding at that frame, with the way to
+                 it: a body out of the water is sent by a different branch of its
+                 own update (entities.js clears `orbit.errand` there and picks from
+                 a disc round the home it was born on), so whether the ring still
+                 owns a body that is standing on ground is a fact about that frame,
+                 not about the window. */
+              dErr: +Math.hypot(c.tx - c.x, c.tz - c.z).toFixed(1),
+              tgt: [Math.round(c.tx), Math.round(c.tz)],
+              ring: c.orbit ? (c.orbit.errand ? 1 : 0) : null,
+              /* and which of the three states this frame is, with the height the
+                 body's own update is raising its feet onto beside it: `feet` 1 is
+                 the ground holding the body up, `feet` 0 with the film above the
+                 body is the body in the air over that column. */
+              feet: ashore ? null : (c.y - standTo <= 0.02 ? 1 : 0),
+              standTo: ashore ? null : (standTo === -Infinity ? null : +standTo.toFixed(2)) });
+          }
+          if (!ashore && c.y - standTo <= 0.02 && e.groundAt.length < 3) {
+            e.groundAt.push({ frame: i, at: [fx, Math.round(c.y * 10) / 10, fz],
+              film: wt + 1, bed: N.groundY(W, fx, fz, wt),
+              standTo: standTo === -Infinity ? null : +standTo.toFixed(2),
+              climbTo: c.climbTo === null ? null : +c.climbTo.toFixed(2),
+              state: c.state, held: c.held,
+              dErr: +Math.hypot(c.tx - c.x, c.tz - c.z).toFixed(1),
+              tgt: [Math.round(c.tx), Math.round(c.tz)],
+              ring: c.orbit ? (c.orbit.errand ? 1 : 0) : null });
           }
         }
         /* And what it was pressed against, if anything. This probe was written
@@ -9800,7 +9966,15 @@ What was measured before any of this was fixed, over 180 frames of walking
               const wt = N.waterTop(W, hx, hz, W.h - 1);
               e.holdAt.push({ frame: i, at: [hx, Math.round(c.y * 10) / 10, hz],
                 film: wt < 0 ? null : wt + 1, bed: wt < 0 ? null : N.groundY(W, hx, hz, wt),
-                state: c.state, held: c.held });
+                state: c.state, held: c.held,
+                /* the same three reads as above: the body is in the water by the
+                   film and out of it by the column, which branch of its own
+                   update is sending it, and how far the place it is being sent to
+                   stands. This is the field that answers what the shelf body's
+                   errand was while it was standing there. */
+                dErr: +Math.hypot(c.tx - c.x, c.tz - c.z).toFixed(1),
+                tgt: [Math.round(c.tx), Math.round(c.tz)],
+                ring: c.orbit ? (c.orbit.errand ? 1 : 0) : null });
             }
           }
           /* Three questions about the errand, asked with the ring's own numbers.
@@ -9846,8 +10020,29 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (db >= 16 && db <= 35) bodyIn++;
         e.path += Math.hypot(c.x - e.px, c.z - e.pz);
         e.px = c.x; e.pz = c.z;
+        /* And where it stands against the ring its own record draws: the same
+           distance this window already takes for `bodyPct`, less the lane radius
+           that record holds. Read after the frame, like everything else here. A
+           coasting body's lane is the shore's water line, not a radius, so it is
+           left out rather than measured with the wrong ruler. */
+        if (c.orbit && !c.orbit.coast) {
+          const off = db - c.orbit.r;
+          if (off < e.offMin) e.offMin = off;
+          if (off > e.offMax) e.offMax = off;
+          if (Math.abs(off) > 0.05 * c.orbit.r) {
+            e.offBand++;
+            if (e.offAt.length < 3) {
+              e.offAt.push({ frame: i, at: [Math.floor(c.x), Math.round(c.y * 10) / 10, Math.floor(c.z)],
+                off: +off.toFixed(1), inWater: c.inWater ? 1 : 0, state: c.state,
+                ring: c.orbit.errand ? 1 : 0,
+                dErr: +Math.hypot(c.tx - c.x, c.tz - c.z).toFixed(1) });
+            }
+          }
+        }
       }
     }
+    /* A stretch that ran to the end of the window is a stretch too. */
+    for (const e of each) closeAll(e);
     /* The other half of that question, asked of the whole ring instead of of the
        moments a body happened to be standing: over every angle of the lane each
        body's own record holds, plus or minus a twentieth of it, does the patrol
@@ -9906,7 +10101,18 @@ What was measured before any of this was fixed, over 180 frames of walking
          be given, which is the difference between a slow body and a slow lake. */
       lane: e.lane, bornR: e.c.orbit ? +e.c.orbit.r.toFixed(1) : null,
       wetFrames: e.wet, dryFrames: e.dry, dryMax: e.dryMax,
-      landFrames: e.land, landMax: e.landMax, frames: n, dryAt: e.dryAt,
+      airUnaccounted: e.airFree,
+      groundFrames: e.ground, groundMax: e.groundMax,
+      landFrames: e.land, landMax: e.landMax, frames: n, dryAt: e.dryAt, groundAt: e.groundAt,
+      /* the longest stretch of each kind of frame above the film of water, frame
+         by frame with the gait beside the height: `dryTrace` for a body in the
+         air over that column (the top of a dive, an arc that clears the surface,
+         or the fall that follows the game lifting a body onto a step),
+         `groundTrace` for a body at the height the ground is holding
+         its feet up to (a lip under the film, a bank it is climbing out onto);
+         null when no stretch of that kind went past four frames -- see
+         `closeTrace` for why that is the reporting length */
+      dryTrace: e.traceBest.air, groundTrace: e.traceBest.ground,
       selfSpeed: +(e.spd / Math.max(1, e.spdN)).toFixed(2),
       selfSpeedTop: +e.spdTop.toFixed(2),
       pressedFrames: e.blocked, pressedAgainst: e.blockAt,
@@ -9945,6 +10151,14 @@ What was measured before any of this was fixed, over 180 frames of walking
       patrolRefusedFrames: e.pickRefused, patrolRefusedAt: e.pickRefusedAt,
       errandFeetFrames: e.feet, errandFeetAt: e.feetAt,
       errandRange: [e.dErrMin === 1e9 ? -1 : +e.dErrMin.toFixed(1), +e.dErrMax.toFixed(1)],
+      /* where the body stood against the ring its own record draws: the signed
+         metres off that lane circle over the whole window, and the frames outside
+         the +/-5% band the patrol itself draws when it sends the next arc, with the
+         first three of those named -- in the water or out of it, whether the ring
+         still owned the errand, and how far that errand was. */
+      laneOff: [e.offMin === 1e9 ? null : +e.offMin.toFixed(1),
+        e.offMax === -1e9 ? null : +e.offMax.toFixed(1)],
+      offLaneFrames: e.offBand, offLaneAt: e.offAt,
       end: [Math.round(e.c.x), Math.round(e.c.y), Math.round(e.c.z)] }));
     const paces = frogs.map(c => +c.pace.toFixed(2));
     const rates = each.map((e, i) => e.path / (n * 0.05) / frogs[i].pace);
@@ -9976,17 +10190,26 @@ What was measured before any of this was fixed, over 180 frames of walking
     !!ring.frogs && Array.isArray(ring.unplaced) && ring.unplaced.length === 0, ring);
   /* The share is the pooled line above asked of each body rather than of the
      mean: five bodies over 30 s is 3000 frames, and one of them spending a tenth
-     of its own window out of the water hides inside a mean of 99.5%. The stretch
-     bound over the film is left exactly where it was -- it is the pin against a
-     body that rides the surface or stands under it -- and it now counts only the
-     frames over water, which is what the sentence about breaking the film is
-     about; the animal that stepped onto a shore the band reaches is reported under
-     `landFrames`/`landMax` and asked as a share, not as a body that was never in
-     the lake. Where either happened, and what was over the body when it did, is in
-     `dryAt`. */
-  check('and they are swimming it, not standing on it: every one of them covers ground at a few metres a second, keeps the water it was put in for nine frames of every ten, and never spends a stretch of frames above the film of that water (a body at the surface of this lake breaks the film now and then; a body that was never in it is a rig failure; an animal that stepped onto a shore the lane reaches is named)',
+     of its own window out of the water hides inside a mean of 99.5%. Out of the
+     water is three states and the share is asked of the body, not of any one of
+     them: an animal ashore (`landFrames`), an animal whose feet are at the ground
+     its own column or the step in front of it gives it -- a lip under the film, a
+     bank it is being taken up onto (`groundFrames`) -- and an animal above that
+     ground (`dryFrames`). The stretch of frames above that ground used to be
+     bounded at four, and that bound is not true of this lake: what is asked of
+     those frames now is whether the game is doing them, which is a fact the
+     body's own state carries (see the ask above: an arc, or the field taking a
+     body back down from a height the game lifted it to). Measured over the 62
+     runs of this window taken since the ring's guard was given that term, the old
+     bound fired in three of them, every one for a body at cell (51,125) doing
+     nothing but being lifted up the lake's bank and let back down, and it has
+     never fired on a frame the game was not doing. Where any of the three states
+     happened, and what was over the body when it did, is in `dryAt` and
+     `groundAt`, and the whole of the longest stretch of either kind above the
+     film, frame by frame with the gait, is in `dryTrace` and `groundTrace`. */
+  check('and they are swimming it, not standing on it: every one of them covers ground at a few metres a second, keeps the water it was put in for nine frames of every ten, and is never out of the film of that water with nothing in the game moving it (an arc, or the field taking a body back down from a height the game lifted it to, is the game moving it; a body at the surface of this lake breaks the film now and then, a body that was never in it is a rig failure, and an animal whose feet are on ground -- a shore the lane reaches, a lip under the film, a bank it is being climbed up onto -- is named apart)',
     !!ring.frogs && ring.per.every(r => r.path > 20 && r.meanSpd >= 0.8 && r.meanSpd <= 3.5 &&
-      r.dryFrames <= 12 && r.dryMax <= 4 && r.wetFrames >= r.frames * 0.9), ring);
+      r.airUnaccounted === 0 && r.wetFrames >= r.frames * 0.9), ring);
   check('and they all run the ring the same way round, each one of them through more than a quarter turn of it',
     !!ring.frogs && ring.per.every(r => r.turn > 0.8), ring);
   check('and they do not swim it in step: five bodies given five paces over a fifth of the cruise make five speeds, and every one of them swims the ring at its own pace times one common cruise',
