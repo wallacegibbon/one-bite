@@ -4177,6 +4177,16 @@
      collision are one law, and a rig that wants to know which ground a body is
      being told about has to ask the body, not a column. */
   N.groundUnder = groundUnder;
+  /* And the cell a body would be standing in at a place, asked of the body's own
+     height rather than of the top of the column: the second half of the one test
+     that decides where a body that swims may be sent (the first is `waterColumn`).
+     Exported for the same reason that one is: a reader that wants to know which
+     arc a patrol refused has to ask *this* question, and a restatement over
+     `solidAt` and the ground column asks a different one -- the column's floor,
+     not the cell the body is in -- which is the difference that makes a column
+     answer wet and hold a body up while the cell this body, at the depth it is
+     really at, would be sent into is the lake's own sand. */
+  N.bodyInSolid = bodyInSolid;
   /* and the rate that ground is raised out of, because the bound a rig asks of a
      body's frame is this number times the frame plus the animal's own stroke, and
      a rig that guessed it would be checking its own guess. */

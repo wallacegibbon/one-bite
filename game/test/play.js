@@ -9510,6 +9510,51 @@ What was measured before any of this was fixed, over 180 frames of walking
       const room = hang - N.bedFloor(bed, c.tall);
       return { film: wt + 1, bed, depth, hang, room, swims: room > 0 };
     };
+    /* What the patrol would answer if it drew an arc of the ring from where this
+       body stands, at the height this body is really at: its own two tests in its
+       own order -- `waterColumn` on the place, then the cell the body's own
+       height would stand in -- over the whole band of arcs the pick draws (0.35
+       to 0.8 rad ahead of the arc the body has covered, the lane plus or minus a
+       twentieth of it) rather than one random draw. This is the only way the claim
+       "the water closed this ring on this body" can be tested: the claim needs
+       *no* place in the band to be open, and one random draw can never answer a
+       claim about none. The place that was refused is named with the block the
+       world answers in that cell, and the water of the place is set beside the
+       water the body stands in, because the two differ by the depth the body is
+       at, not by the column. */
+    const bandAsk = (c) => {
+      let ok = 0, dry = 0, solid = 0, why = null;
+      if (!c.orbit) return { asked: 0, ok, dry, solid, why: null };
+      const own = colFor(c, c.x, c.z);
+      for (let k = 0; k <= 12; k++) {
+        const a2 = c.orbit.a + 0.35 + (k / 12) * 0.45;
+        for (const j of [-0.05, 0, 0.05]) {
+          const rr = c.orbit.r * (1 + j);
+          const wx = c.orbit.cx + Math.cos(a2) * rr, wz = c.orbit.cz + Math.sin(a2) * rr;
+          if (N.waterColumn(W, wx, wz) < 0) {
+            dry++;
+            if (!why) why = { place: [Math.floor(wx), Math.floor(wz)], dry: true };
+            continue;
+          }
+          if (N.bodyInSolid(W, c, wx, wz)) {
+            solid++;
+            if (!why) {
+              const q = colFor(c, wx, wz);
+              why = { place: [Math.floor(wx), Math.floor(c.y), Math.floor(wz)],
+                block: W.get(Math.floor(wx), Math.floor(c.y), Math.floor(wz)), dry: false,
+                placeWater: q ? { film: q.film, bed: q.bed, depth: q.depth,
+                  hang: q.hang, room: +q.room.toFixed(2) } : null,
+                ownWater: own ? { film: own.film, bed: own.bed, depth: own.depth,
+                  hang: own.hang, room: +own.room.toFixed(2) } : null,
+                bodyY: +c.y.toFixed(2) };
+            }
+            continue;
+          }
+          ok++;
+        }
+      }
+      return { asked: 39, ok, dry, solid, why };
+    };
     const dist = (x, z) => Math.hypot(x - lake[0], z - lake[1]);
     const keep = frogs.map(c => ({ c, x: c.x, y: c.y, z: c.z, yaw: c.yaw, vy: c.vy, t: c.t,
       state: c.state, pause: c.pause, tx: c.tx, tz: c.tz, homeX: c.homeX, homeZ: c.homeZ,
@@ -9587,6 +9632,14 @@ What was measured before any of this was fixed, over 180 frames of walking
          beside its mean -- a body held to a low speed all window and a body
          that stops now and then are not the same failure. */
       holdNo: 0, holdAt: [], atErrand: 0, atErrandMax: 0, errandHold: 0,
+      /* The patrol asked at the instant it asks: the frames it was in a position
+         to draw an arc and did not, with the ring asked back at each of those
+         frames (`pickRefusedAt`), and the frames it is holding an errand that is
+         its own feet -- the state the ask path writes when it retires one
+         (`errandFeetFrames`). `p0can`/`p0tx`/`p0tz` are the guard and the target
+         as they stood at the start of the frame before this one. */
+      pickRefused: 0, pickRefusedAt: [], feet: 0, feetAt: [],
+      p0can: false, p0tx: 0, p0tz: 0,
       dErrMin: 1e9, dErrMax: 0, errandNear: 0,
       ltX: c.tx, ltZ: c.tz }));
     /* The pace each of these five bodies spends the window at is set here rather
@@ -9605,6 +9658,45 @@ What was measured before any of this was fixed, over 180 frames of walking
     for (let i = 0; i < n; i++) {
       for (const e of each) {
         const c = e.c;
+        /* The patrol asked where it asks: at the start of a frame, before the
+           body has moved. The two terms of its guard are copied from entities.js
+           -- a body that names a ring is sent to the next arc of it when it holds
+           no errand, or when it stands within 1 m of the errand it holds -- and a
+           frame that started with that guard true and still holds the same target
+           at the start of the next one is a frame the patrol tried and refused.
+           At that instant the ring is asked back (`bandAsk`), because that is the
+           only instant the claim that the water closed this ring on this body
+           could be true at: if any place in the band of arcs it draws would take
+           this body, the arc it refused is a draw that fell on ground, and the
+           ring is open; if none would, the ring is shut on the body and the stop
+           is the water's doing. And asked apart, the errand at the body's own
+           feet: the ask path writes an errand to the body's own position when it
+           retires one -- the contour when none of its eight ways is open, the
+           backstop when the body has made no ground in 120 of its frames -- and a
+           body holding that is a body the ground stopped. That is not the same
+           state as a body the water would not take and is not counted as one. */
+        if (c.orbit && c.state === 'wander' && c.inWater) {
+          const d0 = Math.hypot(c.tx - c.x, c.tz - c.z);
+          const canPick = !c.orbit.errand || d0 <= 1;
+          if (canPick && e.p0can && c.tx === e.p0tx && c.tz === e.p0tz) {
+            e.pickRefused++;
+            if (e.pickRefusedAt.length < 3) {
+              e.pickRefusedAt.push(Object.assign({ frame: i,
+                at: [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.z * 10) / 10],
+                arc: +c.orbit.a.toFixed(2), laneR: +c.orbit.r.toFixed(1), dErr: +d0.toFixed(2) },
+                bandAsk(c)));
+            }
+          }
+          if (d0 <= 0.05) {
+            e.feet++;
+            if (e.feetAt.length < 3) {
+              e.feetAt.push({ frame: i, state: c.state,
+                at: [Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, Math.round(c.z * 10) / 10],
+                arc: +c.orbit.a.toFixed(2), laneR: +c.orbit.r.toFixed(1) });
+            }
+          }
+          e.p0can = canPick; e.p0tx = c.tx; e.p0tz = c.tz;
+        } else { e.p0can = false; e.p0tx = c.tx; e.p0tz = c.tz; }
         c.update(0.05, p, W, g);
         /* Counted as a run, not only as a total. A body of this kind hangs with
            its crown 1.6 m under the film and works down to its own dive floor
@@ -9666,9 +9758,12 @@ What was measured before any of this was fixed, over 180 frames of walking
            is above, next to `colFor`: neither. It was a body born in two metres
            of water with a four metre dive, pushing its legs against the bed. The
            probe stays as a diagnostic, and what it reports in green runs is that
-           a body touches a solid in 0-13 of its 120 samples and passes on --
-           always that stone outcrop, which stands across no part of the ring --
-           and the same body keeps covering ground at 1.7-2.3 m/s through it. */
+           a body touches a solid in 0-11 of its 120 samples and passes on -- the
+           cells named are the lakebed's own stone (block 3) and bone (22) at
+           25-27 m out, which is inside the band the errands run -- and the same
+           body keeps covering ground at 1.7-2.3 m/s through it. So a body that
+           swims into that ground slides past it; what the ground stops there is
+           the *pick*, not the swim. */
         if (i % 5 === 0) {
           e.spd += c.speed; e.spdN++;
           if (c.speed > e.spdTop) e.spdTop = c.speed;
@@ -9688,7 +9783,16 @@ What was measured before any of this was fixed, over 180 frames of walking
              kind's niche) but it is the one state in which a body of this kind
              is in the water for every frame of a window and still makes half the
              ground, so a red that names it is a different red from one that does
-             not, and it is named with the depth of the column it was in. */
+             not, and it is named with the depth of the column it was in. It has
+             now been seen in a run of this window: from frame 54 of one, one of
+             the five stood at (88,75) -- 32.6 m out, outside the 25-30 m band its
+             own record draws -- on a bed at 14 under a film at 15, one cell of
+             water, with held reading 0 and its own speed field reading 3.45 m/s at
+             a sample: 1 frame of its 600 out of the film, 10 of its 120 samples
+             unheld, and its window 5.4% off the cruise rate its own run printed.
+             The bounds below (12 dry frames of 600, a nine-tenths wet share) are
+             what let that body through, and letting it through is deliberate: the
+             shallows are this kind's niche. */
           const hx = Math.floor(c.x), hz = Math.floor(c.z);
           if (c.inWater && N.waterColumn(W, c.x, c.z) < 0) {
             e.holdNo++;
@@ -9700,21 +9804,32 @@ What was measured before any of this was fixed, over 180 frames of walking
             }
           }
           /* Three questions about the errand, asked with the ring's own numbers.
-             Inside 0.8 m and not in an arc the ask path is not entered at all:
-             the body is standing at the place it was sent to. Inside 1 m the
-             patrol wants a new arc of the ring; if the target did not move
-             between two samples while the body was inside that line, the pick
-             was refused -- the water there answers dry, or a body of the world
-             stands in it -- and the body is held at a place it has already
-             arrived at, where the turn it cannot hold takes its speed out. And
-             between those two lines, outside the patrol's retirement and close
-             enough for the turn to be the bound on its speed: a body chasing a
-             place it cannot arrive at at the speed it is travelling spends the
-             window coming about, which makes ground and no progress. Out in the
-             ring's open water the errand is 11-22 m off by construction, so a
-             body swimming it reads none of the three and its distance to the
-             errand runs from a metre or so on arrival out to the far side of the
-             arc it was just sent to. */
+             Inside 0.8 m and not in an arc the ask path is not entered at all.
+             Between 1 m and 3 m, outside the patrol's retirement and close enough
+             for the turn to be the bound on its speed: a body chasing a place it
+             cannot arrive at at the speed it is travelling spends the window
+             coming about, which makes ground and no progress. Out in the ring's
+             open water the errand is 13.9-23.7 m off by construction (the far
+             side of the arc it was just sent to; once, in a run whose body had
+             left the ring's ground, 50.7 m), so a body swimming it reads none
+             of these, and its distance to the errand runs
+             from under a metre on arrival out to that far side.
+             `errandHeld` -- the target unchanged between two samples while the
+             body stands inside the patrol's 1 m line -- was read here, when it
+             was written, as an arc the patrol refused. It is not one, and the
+             reading of it was the reason the ring was looked at for two rounds
+             with the wrong question. The pick is drawn at the start of a frame,
+             before the body has moved, and everything in this loop is read after
+             the frame: a sample that lands on the frame in which the body crossed
+             that line still holds the errand the body was sent on, and the next
+             arc is drawn one frame later. Counted this way the field is the
+             number of arrivals a sample happened to land on -- at most five
+             samples of 120 in any run the suite ships, at most six in a page that
+             runs this step body back to back -- spread over two or three of the
+             five bodies, in a run where every one of them runs the ring. The same
+             question asked at the instant the game asks it is asked above, at the
+             start of the frame; that one answers whether an arc of this ring was
+             refused at all. */
           const dE = Math.hypot(c.tx - c.x, c.tz - c.z);
           if (dE < e.dErrMin) e.dErrMin = dE;
           if (dE > e.dErrMax) e.dErrMax = dE;
@@ -9733,6 +9848,43 @@ What was measured before any of this was fixed, over 180 frames of walking
         e.px = c.x; e.pz = c.z;
       }
     }
+    /* The other half of that question, asked of the whole ring instead of of the
+       moments a body happened to be standing: over every angle of the lane each
+       body's own record holds, plus or minus a twentieth of it, does the patrol
+       have anywhere inside the band of arcs it draws that the water would take.
+       This asks the place, which is what `waterColumn` answers and is a property
+       of the column; it does not ask the body's own cell, which depends on the
+       height the body is at and so belongs to the sample above, where a body is
+       really at a height. And it asks the same places a second time with this
+       body's own measure (`colFor`, the same ask the rig put its bodies in): a
+       column can hold a body up at the game's two metre line and still give
+       *this* animal no room to hang, because the bed of it stands at the level
+       the animal's own height and row ask for. The gap between the two counts is
+       the shallow of the lake written in the animal's own terms. */
+    const band = frogs.map((c, i) => {
+      if (!c.orbit) return { i, error: 'no lane of its own' };
+      let angles = 0, nowhere = 0, nowhereRoom = 0, dry = 0, asked = 0, noRoom = 0;
+      for (let a = 0; a < Math.PI * 2; a += 0.02) {
+        angles++;
+        let any = false, anyRoom = false;
+        for (let k = 0; k <= 12; k++) {
+          const a2 = a + 0.35 + (k / 12) * 0.45;
+          for (const j of [-0.05, 0, 0.05]) {
+            asked++;
+            const rr = c.orbit.r * (1 + j);
+            const wx = c.orbit.cx + Math.cos(a2) * rr, wz = c.orbit.cz + Math.sin(a2) * rr;
+            if (N.waterColumn(W, wx, wz) < 0) { dry++; continue; }
+            any = true;
+            const q = colFor(c, wx, wz);
+            if (!q || !q.swims) noRoom++; else anyRoom = true;
+          }
+        }
+        if (!any) nowhere++;
+        if (!anyRoom) nowhereRoom++;
+      }
+      return { i, r: +c.orbit.r.toFixed(2), angles, nowhere, nowhereRoom,
+        dryPlaces: dry, noRoomPlaces: noRoom, asked };
+    });
     const per = each.map((e, i) => ({ path: +e.path.toFixed(1),
       meanSpd: +(e.path / (n * 0.05)).toFixed(2),
       pace: +frogs[i].pace.toFixed(2),
@@ -9758,21 +9910,40 @@ What was measured before any of this was fixed, over 180 frames of walking
       selfSpeed: +(e.spd / Math.max(1, e.spdN)).toFixed(2),
       selfSpeedTop: +e.spdTop.toFixed(2),
       pressedFrames: e.blocked, pressedAgainst: e.blockAt,
-      /* and the four states a slow body can be in, counted apart, of the same
-         120 samples: in water over a column that does not hold a body up
+      /* and the states a slow body can be in, counted apart, of the same 120
+         samples: in water over a column that does not hold a body up
          (`noHoldFrames`, with the first three of them and the water of each),
-         standing inside the 0.8 m the ask path calls arrived (`atErrandFrames`),
-         inside the 1 m the patrol calls reached while holding the errand it
-         was already on (`errandHeldFrames`), and outside that line but within 3 m
-         of the place it was sent to, where the turn it cannot hold is the bound
-         on its speed (`errandNearFrames`) -- with the range of the way to its own
-         errand beside them, so the shape of the errand is visible and not only
-         its count. A body swimming the ring at its own pace reads nothing in the
-         first three, and which of them a red body filled is the difference
-         between the water's answer, the errand's and the turn's. */
+         inside the 0.8 m the ask path calls arrived with no arc under it
+         (`atErrandFrames`), inside the 1 m the patrol calls reached while still
+         holding the errand it was sent on (`errandHeldFrames`), and outside that
+         line but within 3 m of the place it was sent to, where the turn it cannot
+         hold is the bound on its speed (`errandNearFrames`) -- with the range of
+         the way to its own errand beside them, so the shape of the errand is
+         visible and not only its count. A body swimming the ring at its own pace
+         reads nothing in the first of those three: its errands are 11-22 m off by
+         construction, and the way to one runs from just inside the patrol's line
+         on arrival out to the far side of the arc it was just sent to.
+         `errandHeldFrames` has to be read with the sampling in mind: it counts a
+         sample that lands between the frame a body crossed the patrol's line and
+         the frame the next arc is drawn, so a body running the ring cleanly reads
+         at most five of them (six in a page that runs this step body back to
+         back), and they are arrivals. The arc the patrol really
+         refused, and the errand the ground really retired, are counted where the
+         game asks them, below. */
       noHoldFrames: e.holdNo, noHoldAt: e.holdAt,
       atErrandFrames: e.atErrand, reachedFrames: e.atErrandMax,
       errandHeldFrames: e.errandHold, errandNearFrames: e.errandNear,
+      /* the patrol asked at the instant it asks. `patrolRefusedFrames`: frames it
+         was in a position to draw an arc of the ring and drew none; with the
+         first three of them the ring asked back -- how many of the 39 places in
+         the band of arcs it draws would have taken this body, how many the water
+         refused, how many had the world in the cell this body's own height stands
+         in, and that place named with the block standing in it and its water set
+         beside the water the body was standing in. `errandFeetFrames`: frames in
+         which the errand the body holds is at its own feet -- an errand the ask
+         path retired -- with the first three of them and where. */
+      patrolRefusedFrames: e.pickRefused, patrolRefusedAt: e.pickRefusedAt,
+      errandFeetFrames: e.feet, errandFeetAt: e.feetAt,
       errandRange: [e.dErrMin === 1e9 ? -1 : +e.dErrMin.toFixed(1), +e.dErrMax.toFixed(1)],
       end: [Math.round(e.c.x), Math.round(e.c.y), Math.round(e.c.z)] }));
     const paces = frogs.map(c => +c.pace.toFixed(2));
@@ -9791,6 +9962,7 @@ What was measured before any of this was fixed, over 180 frames of walking
       spdSpread: +(Math.max.apply(null, spds) / Math.min.apply(null, spds)).toFixed(2),
       rateSpread: +(Math.max.apply(null, rates.map(r => Math.abs(r / rateMean - 1)))).toFixed(3),
       rateMean: +rateMean.toFixed(2),
+      band,
       per
     };
     // the frogs back where the step found them, the ring's angle where it stood

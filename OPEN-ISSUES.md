@@ -624,30 +624,35 @@ cannot be placed is named (`unplaced`) instead of measured, and a dive that has
 to be pinned to what the water allows is named too (`divePinned`) -- pinned to
 `reach`, the longest dive that column still allows, which is the same number the
 search tests, so the fallback and the test cannot disagree. In the green runs of
-this rig: all five lanes found in **5-9 m** of water, `unplaced` and
-`divePinned` both **empty**, every body wet in **600 of 600** frames (the count
-of frames a body spends out of the film, and the longest such run, are reported
-per body and stood at **0**; the check allows a body to break the surface on the
-top of a dive and holds it to four frames of it), and the five bodies of each
+this rig: all five lanes found in **4-9 m** of water, `unplaced` and
+`divePinned` both **empty**, every body of every run wet in **600 of 600** frames
+except one: one run of this window had one body out of the film for **1** frame of
+its **600** and outside the water's hold in **10** of its **120** samples, standing on
+a shelf of a single cell of water off the ring -- that body and what it cost are the
+subject of **24**, and it is why the count of frames a body spends out of the film, and
+the longest such run, are reported per body rather than assumed to be **0** (the check
+allows a body to break the surface on the top of a dive and holds it to four frames of
+it), and the five bodies of each
 run covering ground, by their own paces and the lanes they were born holding, at
-**1.70-2.32 m/s** for paces of 0.90-1.20 -- every one of them its own pace times
-one cruise rate, **1.93 m/s** per unit of pace in one run and **1.92** in the
-others (that one brought all five bodies back at the same 1.93, a spread of
-**0.001**), no body
-off the mean of its own run by more than **2.2%**. What is *not* the same from run to
-run is the angle each one closes (**1.75-2.97 rad**) and the radius of the lane
+**1.71-2.32 m/s** for paces of 0.90-1.20 -- every one of them its own pace times
+one cruise rate, that rate **1.90-1.93 m/s** per unit of pace across the runs of
+this window the suite has shipped on this tree (the tightest of those
+runs brought all five bodies back at one rate, a spread of
+**0** to the three places that record keeps; the loosest spread **0.054**), no body
+off the mean of its own run by more than **5.4%**. What is *not* the same from run to
+run is the angle each one closes (**1.71-4.97 rad**) and the radius of the lane
 it was born holding: those are drawn at birth, and they are reported, not
 bounded. (Runs whose lanes were taken at the game's two-block line reported
 spreads of **0.017-0.021** with two bodies at 1.88-1.91 rather than the run's
 own 1.93, and two of them went red outright.) The solid probe stays as a
-diagnostic and reports that a body touches a solid in **0-13 of its 120** samples
+diagnostic and reports that a body touches a solid in **0-11 of its 120** samples
 and passes on: it is the lakebed's own stone, an outcrop in the south-east arm of
 the band at 24-26 m whose top stands 4 m under the film (36 of the band's 1,890
 columns; the other 1,852 are sand, and 69 of those beds carry kelp, which is not
 solid and is swum through), and it stands across no part of the ring.
 
 And the guess written down mid-round -- that a body swimming into a solid has no
-way round it -- is **retracted**. What the probe counts in green runs is **0-13**
+way round it -- is **retracted**. What the probe counts in green runs is **0-11**
 contacts in 120 samples, and the thing contacted is the lakebed's own stone
 outcrop, not a wall of the frog's place; the bodies carry on at full speed
 through it, and the red body's difficulty is fully accounted for by where it was
@@ -830,29 +835,160 @@ across this round four passed and one did not, and what the fifth depends on -- 
 state the steps that run before it leave the valley in, or where the clock had got
 to -- is not known.
 
-**Neither of those readings is what happened, and the eyes settled it.** The next
-run that went red had the counts in it and named itself. One body of the five:
-**28** of its **120** samples inside the **0.8 m** the ask path calls arrived, and
-the errand it had already reached unmoved between samples in all **29** of the
-samples in which it stood inside the patrol's **1 m** line -- a body standing at a
-place it has got to because the next arc of its ring is refused and the law keeps
-the errand it is on. It made **42.7 m** of ground in thirty seconds where its own
-pace (**0.97**) times that run's cruise (**1.86**) would have carried it **56 m**,
-and that one body took the window's `rateSpread` to **0.192** and the check red.
-Its record is otherwise clean: wet in **600** of **600** frames, out of the water's
-hold in **0** samples, pressed against nothing in **0**, no arc anywhere.
+**The reading those counts were given was the sample's, not the animal's, and the
+solid the next arc was refused at is named.** Two things had to be separated, and
+the window now separates them at the instant the game asks about them rather than
+five frames later.
 
-So the reading is the errand's, not the water's and not the turn's. The water half
-of the patrol's pick test was measured out before it was blamed: a probe asked
-`waterColumn` over every angle of the five circles these five frogs were born
-holding, at the lane radius and a twentieth either side of it, for each of 40 arcs
-per angle (315 angles), and found **0** columns refused and **0** angles at which
-the patrol has nowhere to send a body. What refuses the pick is therefore the other
-half of that one line -- a solid of the world standing where the next arc would be.
-The candidate already known in this lake is the lakebed's own stone outcrop at
-24-26 m, and the probe that found bodies touching it says they pass straight on
-through it, which is not the same thing as a pick placed in it being refused: the
-solid has not been named, and naming it is the next step.
+The counts themselves stand: that body spent **28** of its **120** samples inside
+the **0.8 m** the ask path calls arrived, held one errand unmoved in all **29** of
+the samples in which it stood inside the patrol's **1 m** line, made **42.7 m** of
+ground where its own pace (**0.97**) times that run's cruise (**1.86**) would have
+carried it **56 m**, and took the window's `rateSpread` to **0.192**; wet in
+**600** of **600** frames, out of the water's hold in **0** samples, pressed
+against nothing in **0**, no arc anywhere. What was wrong was the inference. The
+guard that draws the next arc of a ring is tested at the start of a frame, before
+the body has moved, and every one of those samples is taken at the end of one; so
+a sample that lands between the frame a body crossed that line and the frame the
+next arc is drawn still holds the errand the body was sent on. Measured with the
+window as it now stands, a body running the ring reads at most **3** of its **120**
+samples inside that line at all and at most **3** of them holding the errand it was
+already on -- **6** and **6** in a page that runs the step body back to back, which is the
+bound the field is quoted at -- an arrival, caught in the act, not a stop. The red body read **29**
+and **29**: a hundred and forty five frames of one errand. That is a third state,
+and the record now counts the three apart.
+
+`patrolRefusedFrames` asks the patrol's guard -- the two terms copied out of
+`entities.js`, the body holding no errand, or standing within **1 m** of the one it
+holds -- at the start of each frame, and counts the frames it was in a position to
+draw an arc and drew none; at the first three of those the ring is asked back with
+the patrol's own two tests in its own order over the whole band of arcs it draws
+(**13** arcs across the **0.35-0.8 rad**, the lane at the radius that body's record
+drew it at and a twentieth either side, **39** places): how many would have taken
+this body, how many the water refused, how many had the world in the cell this
+body's own height stands in, and that place named with the block standing in it and
+its water set beside the water the body was standing in. `errandFeetFrames` counts
+the frames in which the errand a body holds stands at its own feet -- what the ask
+path writes when it retires one, the contour when none of its eight ways is open and
+the backstop when the body has made no ground in 120 of its frames -- which is a
+body the ground stopped, not a body the water would not take. And `band` asks those
+same **39** places at every one of the **315** angles of every lane these bodies
+were born holding, twice over: once with the water's own test, and once with this
+animal's (`colFor`: the level its own height and its row hang it at, over the floor
+that water holds a body of its shape at). That census is in the committed window
+now; the figures below are its figures and not a probe's outside it.
+
+What they answer, over **465** further watchings of this step body (a page that runs the committed step body N times at a time; the instrument stays outside
+the tree, the census it reads is in the window -- **405** of those watchings carry this
+census and **385** of them carry the refusal record below) and every run of it
+the suite has shipped on this tree: **the ring is never closed on a body.**
+No lane, in no watching, gave an angle at which the band of arcs has no place the water
+would take, or an angle at which it has no place this animal can hang in -- **0** of
+**315** angles each. Asked place by place instead of angle by angle, the same census
+reports up to **170** of the **12,285** places a lane asks holding no water at all and up
+to **1,565** being water with no room for this animal to hang in, all of them at the
+outer edge of the widest lanes -- the widest lane a run of the suite shipped, **29.99 m**,
+named **160** and **1,559** of them. The water's measure and the animal's measure are an
+order of magnitude apart there, and the patrol's second test sharpens the question sharper
+still, to the cell the body would stand in at the height it is really at.
+
+Arcs are refused there, and they are refused by the lake's own floor. Of the **925**
+refusals the **385** watchings that carry the record name a place for, **893** are block
+**4** -- the sand this
+lake's bed and shore are made of, at **26.9-31.8 m** out -- and **28** are block **3**,
+the stone of its outcrop, at **23.3-27.6 m**; **4** of them had no water in the cell at
+all. The runs of this window the suite has shipped name **54** places for the refusals
+they record: **53** of them the same sand, at lanes of **25.9-30.0 m** -- **47** of
+those **53** at **28 m** out or further and exactly **1** of them inside **26 m** -- and
+**1** the stone of the outcrop, at a lane of **28.3 m** -- so neither ground is a thing
+only a page outside the tree meets. Those two ranges are the two
+edges a lane drawn at **25-30 m** and jittered by a twentieth of itself reaches into. At
+the outer edge the refused place is sometimes the shoal itself: **9** of the refusals one
+batch of those watchings name a place this animal cannot hang in at all -- which is the
+same ground the census counts as water with no room in -- and the runs the suite ships
+name **2** such places, at **(47,12,100)** on a lane of **29.2 m** and **(74,11,137)** on
+one of **29.7 m** -- each a bed at **13** under **2 m** of water, where the room this
+animal would have there is **-0.24 m**.
+Everywhere else the water at those places is sound and this animal fits it: film **15**,
+bed at **10-13**, **2-5 m** of water, **0.76-2.76 m** of room, and **815** of the **828**
+refusals named in the watchings that counted the room were places this animal could hang
+in. What refuses the arc is that the body is deeper at that instant than the ground at
+that place is high: those records caught bodies at **9.0-12.0** in the watchings and
+**8.99-12.61** in the runs the suite ships, in columns **4-11 m**
+deep with **1.76-8.76 m** of room, while the bed of the place the arc was drawn on stands
+at **9-13**. So the candidate this item left standing -- the outcrop at 24-26 m -- is
+**28** of those **925**, and the rest is the shore's own sand at the far edge of the
+lane; the probe that found bodies touching that stone and passing on through it was
+asking about a body walking into ground, and this is a pick being refused at the depth a
+diving body happens to be at.
+
+What that costs is measured and small: a run of the suite has stopped one body for
+**21** frames of its **1,800** at the most, the longest unbroken stretch the record shows
+at one spot **3** frames (it keeps a body's first three refusals, so a longer stretch is
+possible and is not claimed), every one of them named with the sand cell or the stone it
+was refused at,
+and after each of them the body went on swimming the ring, wet in **600** of its **600**
+frames; a page that runs the step body back to back reaches **25**. No band was ever
+wholly refused (the worst named **30** of its **39** places shut, with **9** open, and the
+worst in a run the suite shipped was **33** shut with **6** open), no
+watching of the four hundred and sixty-five and no run the suite shipped red, the worst
+rate spread reaching **0.054** in the runs the suite ships and **0.078** in a page that
+runs it back to back. The state the red body's **29** frames fit -- an errand stood at
+the body's own feet -- has been seen since, and not only in the pages outside the tree:
+**28** such frames summed across the **465** watchings, and **7** frames of one body's
+**1,800** in one of the runs the suite shipped, at **(97,9,124)**. That body is not
+the red one -- it stayed wet the whole window, covered **51.6 m**, and its run was green
+-- but it is the first body this window has caught doing what the red one did in the
+same breath as doing something else the ring can be wrong about: it closed **4.97 rad**
+of a lane **26.5 m** out while covering **51.6 m**, which is a chord and not an arc (that
+lane is **166 m** round), and the way to the errand it was holding ran out to **50.7 m**
+-- the far side of its own lane, which is what the next arc of a ring looks like once the
+angle the ring is keeping no longer matches where the body stands. What the ask path
+retired and what the patrol drew next is not in the record, and that is what separates
+this from the red body: the next red says which of the two it was in its own numbers.
+
+A shipped run has since named a fourth state a body of this kind can lose ground in, and
+it is neither a refused arc nor a ring losing track of the body. At frame **54** of one of
+the runs the suite has shipped one of the five stood at **(88,75)**: **32.6 m** from the
+centre this ring is drawn round, outside the **25-30 m** band its own record draws, on a
+bed at **14** under a film at **15** -- one cell of water. The game's own predicate for a
+column that holds a body of this kind up answers no there (`waterColumn`, and the body's
+own `held` reads **0** in that water), and the animal is on its legs rather than in its
+stroke: out of the film for **1** frame of its **600**, in water that will not hold it up
+in **10** of its **120** samples, its `speed` field reading **3.45 m/s** at one of them --
+above every swimming figure this window measures, whose most is **2.32** -- and it ended
+**5.4%** off the one cruise rate its own run printed, the widest such gap these runs have
+measured. Nothing went red, by design: the window holds a body to **12** dry frames of
+**600** and to a nine-tenths wet share, because the shallows are this kind's niche and a
+frog that hops up onto a shelf is doing what this animal is for. The ground is not new --
+this lake's census already counts its one-cell columns (21) and the rig already names the
+state (`noHoldFrames`) -- what is new is one of the ring's own five standing on it, and
+what it separates is two costs this item has been adding together: every cost measured
+here until now was a refused arc, paid in frames in which the patrol drew nothing, and
+this one is ground, paid in metres of ground. What that body's errand was at those samples
+is not in the record, and that is the honest limit of the sighting.
+
+Two questions stay open, and they are different from the one this item carried.
+The first is the red body itself: **145** frames of one unmoved errand is not the
+arrival pattern, not a body standing on a column the water will not hold (that count
+read **0** of its samples), and not the patrol refusing arcs at the scale it would
+have to refuse them here, since no watching has ever seen a band shut. The record now
+separates those three, and it has since caught a green body standing in the fourth
+thing: an errand at its own feet and the next arc of its ring drawn from an angle the
+body is no longer at, **50.7 m** away across a lane of **26.5 m**. Whether the red body
+was in that state -- an errand retired by the ask path and then held, rather than an arc
+refused by the water -- is the open half, and it is answerable only by the next such
+body, which now has three counts and a named place to answer with.
+The second is a law question about the pick's second test: it asks the cell at the
+height the body is at, not at the level the body would settle to at the place the arc
+names, so an animal at the bottom of its dive is refused arcs over ground it would
+rise over on the way. The measured price of that reading is a handful of a body's
+**1,800** frames -- **21** at the most in any run the suite has shipped, **25** in a page
+that runs the step body back to back -- and it has never closed a ring, so nothing was
+changed: a law rewritten to take away a cost of a few frames, with no body measured doing
+anything worse for it, is the fourth guess this item would be paying for. What a body
+should do at an end of a ring it genuinely cannot continue has still not been observed,
+because no end of a ring this lake offers is closed to these animals.
 
 The shelf state is real and it is separate. Two runs of this window showed bodies
 standing in one cell of water over ground -- **4** and **3** samples of 120 at
@@ -861,16 +997,17 @@ outside the band the errands run, with `held` at **0** and those bodies' own spe
 fields falling from **2.32** to **2.26** and from **2.17** to **2.10**; a third run
 showed **10** samples of it at **(88,75)** in a run that passed. It is the animal in
 the shallows, which both 03 s3 and this item call legitimate, and no run it
-appeared in is the run that went red.
+appeared in is the run that went red. Seventy-five further watchings of the step
+body read that count at **0** to **4** samples of 120, the three hundred and seventy
+after those read it at **0**, the last one hundred and fifty at **0** to **7**, and
+every run the suite has shipped on this tree at **0**; none of them went red.
 
-What is open is a law question and not a rig one: what a body should do at an end
-of a ring it cannot continue. Waiting is what it does now, and a body that waits a
-few seconds of a thirty second window is enough to break a claim about five paces
-and one cruise. Fixing that without first naming the solid would be the third guess
-this item has paid for, so nothing was fixed; the counts stay in the record and the
-next red one says in its own numbers what it was.
+The counts of the states a slow body can be in stay unbounded, as they were: what
+would bound them is a ceiling on a state, and the only numbers in hand are the ones
+these watchings happened to read, which is how this item spent a round already.
 
-Status: open, not acted on. The rig is longer, the game is unchanged.
+Status: open, not acted on. The game is unchanged; the window carries the census and
+counts the three states apart, so the next red body names itself.
 
 ## 32. A body that swims is never asked what it is swimming round (left standing by 24; closed -- it is asked, and the reading is the body's own box)
 
