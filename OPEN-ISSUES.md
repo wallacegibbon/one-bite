@@ -1892,29 +1892,37 @@ only (CJK inside string/regex literals is fine).
   made. A body stood at the foot of a step is given a starting `hopT` too: left in
   whatever the walk that brought it there left behind, the first launch of the
   window is the ordinary one and the climb falls outside the frame.
+- A frame moves a body no further than its body can, and a hop is not an exception: the
+  day soak holds every frame of every body in the valley to `jump.worst <= 0.4` m and
+  names the body, the frame and the state it was carrying when it happened. What went
+  past it was an arc crossing into a bank's column a metre before its feet were level
+  with the top of that bank -- the landing test asked "are the feet under their
+  ground", which is true of a body under a bank, and the frame lifted the body to the
+  top of it. The frame's move is now refused by the same cell test a swimming body's
+  step is (`bodyInSolid` at the end of the frame), the ground the push-off owed is
+  unspent for those frames, and the day's worst frame now sits far inside the bound.
 - The stride law is calibrated at the body's own record: `walkMove(spd, row.speed)`
   -- `move` is the share of the speed the record names, so 1 is a person at their
   4.7 m/s and a frog at its 1.8 m/s, and a `sprint` above that cruise buys step
-  *rate* only (3.9 steps a second of the same 1.746 m stride at the 6.82 m/s
+  *rate* only (3.59 steps a second of the same 1.898 m stride at the 6.82 m/s
   that sprint reaches). The
   whole sweep is printed by `theStepRateBelongsToTheLegAndTheLengthToTheSpeed`,
   the step that asks the law itself instead of one body at one speed: over 0.5,
-  1, 2, 3, the cruise and the sprint, the stride runs **0.192 m** to **1.746 m**
-  while the rate of steps runs only **2.61** to **2.69** -- at the sprint it is
-  the same 1.746 m and all the ground is bought as rate. At the person's cruise
-  the model's legs are worth **1.746 m** at **2.69** a second, the heave on the
+  1, 2, 3, the cruise and the sprint, the stride runs **0.208 m** to **1.898 m**
+  while the rate of steps runs only **2.40** to **2.48** -- at the sprint it is
+  the same 1.898 m and all the ground is bought as rate. At the person's cruise
+  the model's legs are worth **1.898 m** at **2.48** a second, the heave on the
   hips is **0.072 m** across a stride at a stance of 0.30; at 0.2 of that record
   the heave is **0.014 m** at a stance of 0.556, and the stride at 1 m/s is
-  0.382 m at 2.62. The walk step, which starts from rest, measures **1.74 m**
-  over **7.43** cycles against the same function's **1.74** at the share the walk
-  reached, and **2.48** steps a second. A frog's legs
+  0.415 m at 2.41. The walk step, which starts from rest, measures **1.90 m**
+  over **6.83** cycles against the same function's **1.89** at the share the walk
+  reached, and **2.28** steps a second. A frog's legs
   take no part of a stride (`gaitStride('frog', ...) = 0`) -- it hops, and its
   pose comes from `air`/`crouch`/`squash`. The old constant `WALK_TOP = 5` is
   gone; anything that quotes a `move` ratio is quoting a share of a record.
-  Shortening the person's legs moved every one of these figures at once, and that
-  is the law working rather than a knob being turned: a shorter leg reaches less
-  ground and comes round quicker -- the longer pair this body carried before was
-  worth 1.97 m at 2.38.
+  Lengthening the person's legs moved every one of these figures at once, and that
+  is the law working rather than a knob being turned: a longer leg reaches more
+  ground and comes round slower, which is what the sweep above now prints.
 - `all.sh` writes one log per suite to `/tmp/frutaria-<name>.log`; the play
   suite's is `/tmp/frutaria-play.log`, and `grep -c "CHECK FAILED"` there
   printing `0` (grep exits 1) is the green the contract asks for. `play.js`

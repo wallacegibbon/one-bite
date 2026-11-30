@@ -3829,16 +3829,16 @@ What was measured before any of this was fixed, over 180 frames of walking
      First: one cycle of the legs is worth exactly as much ground as the model's
      own foot reaches. Measured metres over measured cycles against the number the
      model gives for that body at the share of its record it was actually at --
-     1.74 m of stride over 7.43 cycles against the law's own 1.74 at that share.
+     1.90 m of stride over 6.83 cycles against the law's own 1.89 at that share.
      A walk spends the first second and a half of its window coming up to speed,
-     so that number sits just under the 1.746 the law states at the full cruising
+     so that number sits just under the 1.898 the law states at the full cruising
      speed, which the step two below reports. Before
      the stride was tied to the ground the cycle ran on a clock of its own and
      this ratio was the body's speed over that clock, which had nothing to do
      with the leg: a person took 6.3 m steps.
      Second: a foot that is on the ground does not move along it. 0.006 of the
      ground the body covers over the 52 frames in which the model says a foot is
-     planted, and 1.1 mm in the worst of them -- the last of it is a foot with no
+     planted, and 0.001 m in the worst of them -- the last of it is a foot with no
      ankle, which rocks from toe to heel as the leg sweeps under the body.
      Before, it was over 1: a foot was travelling along the
      ground faster than the body it belongs to, and every body in the valley was
@@ -13057,7 +13057,15 @@ What was measured before any of this was fixed, over 180 frames of walking
        -- a step, a fall, a climb, a swim -- and none of them is allowed to be a
        lift: measured before, one body changed height by 1.35 m in a single frame
        (81 m/s) and by exactly 0.75 m in 261 frames of a day, and a frog dropped
-       on the lakebed came up 0.47 m in its first frame (28 m/s). */
+       on the lakebed came up 0.47 m in its first frame (28 m/s). A third way was
+       left, and this step is what found it: a hop off a lake shelf is priced to
+       land on the bank above it, and the frame the body
+       crosses into the bank's column is a frame the arc has not reached that bank
+       on. The landing test asked only "is the body under its ground", which is
+       true of a body a metre under a bank, and the frame carried it to the top of
+       it in one step. The record below names the body, the frame and everything
+       it was carrying when it happened, because the bound here is a bound on a
+       rate and the fix, if there is one, belongs to a law. */
     const feet = g.creatures.filter(c => !c.isAquatic());
     const prevY = new Map(feet.map(c => [c, c.y]));
     /* Nobody is holding a key, and the body is parked where the valley put it at
@@ -18137,7 +18145,7 @@ What was measured before any of this was fixed, over 180 frames of walking
 
 
   /* A body is boxes that touch: of the 570 faces the three bodies in the valley
-     are built from, 329 carry a crease where one box meets another, and this step
+     are built from, 335 carry a crease where one box meets another, and this step
      holds that share between a tenth of the faces and six tenths. Every part used
      to be lit with one flat value per face, so a leg meeting a body was a notch
      in the outline and nothing else -- measured over the pixels of a frog seen
@@ -18489,13 +18497,13 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('no box of a body is buried inside a box of the same part', marks.buried && marks.buried.length === 0, marks.buried);
   check('the person is drawn, and the coat owns pixels', mr.humanCoat && mr.humanCoat.px > 300, mr.humanCoat);
   /* The hair is two boxes standing out of the skull on different sides, so they
-     are read from different places: the crown is buried along the body (181 px of
-     frame) and reaches the lens only from over it (688), and the nape reaches it
-     along the body, from behind (959), which is the side a player sees when the
-     body walks away. Taken together the two are worth more of the frame than the
-     skin of the skull they leave showing (1647 against 968): a head that large is
-     read as hair, and a head of hair that only shows where the skull shows is a
-     bald skull. */
+     are read from different places: the crown reads 225 px of frame along the
+     body and 762 from over it, which is the side it stands out, and the nape
+     reads 725 along the body, from behind, which is the side a player sees when
+     the body walks away. Together the two are worth far more of the frame than
+     the skin of the skull leaves showing (1487 against 492): a head is read as
+     hair, and a head of hair that only shows where the skull shows is a bald
+     skull. */
   check('the person\'s hair owns pixels of its own',
     mr.humanCrown && mr.humanNape && mr.humanCrown.px > 300 && mr.humanNape.px > 300, mr);
   check('the crown of hair is read from over the body, which is the side it stands out',
@@ -18507,7 +18515,7 @@ What was measured before any of this was fixed, over 180 frames of walking
     mr.humanCrown.px + mr.humanNape.px > mr.humanSkull.px, marks);
   /* The face is two dark plates and nothing else: no brow, no nose, no mouth. At
      the shot the game films a person with, 5.55 m, the two of them own 30 and 29
-     pixels of frame seen along the body and 34 read from over it -- fewer than
+     pixels of frame seen along the body and 33 read from over it -- fewer than
      any other claim about a picture in this file is made with, and they are the
      whole of what that face says. So the bound here is cut off the pixels
      themselves: a plate that reaches none of them is not drawn, and a person with
@@ -19269,6 +19277,38 @@ What was measured before any of this was fixed, over 180 frames of walking
           tones: rgbN.size, topRGBShare: +(100 * topRGB / (nId || 1)).toFixed(1), longRunH,
           box: parts.map((pt, i) => { const b = pbox.get(i);
             return b ? [pt.name, b[0], b[1], b[2], b[3], b[4]] : null; }).filter(Boolean),
+          /* How the frame this shot drew is divided up. This lives here and not in
+             its own step because it is read off the part-attributed frame this
+             step has already paid for: `box` knows which rows every part of the
+             body reached, and the division of a body is those rows and nothing
+             else. Heights are given as a share of the body's own drawn height --
+             0 at the sole that the frame shows, 1 at the crown it shows -- so the
+             claim is about the picture and not about a metre scale that belongs to
+             the lens. It is not a restatement of the model's numbers: the model
+             could say 2.5/3.75/3.75 units and the frame could show something else
+             (a head standing on a torso it does not touch, a leg hidden by the
+             body it hangs from), and the person the last round shipped did have a
+             drawn head a third of its own height. What it cannot see is a model
+             that is the wrong size; that is node-smoke's, and the box's. */
+          div: (id !== 'human' ? null : (() => {
+            const G = { legs: ['thighL', 'thighR', 'shinL', 'shinR'], trunk: ['hips', 'torso'], head: ['head'] };
+            let lo = 1e9, hi = -1;                    // the body's own sole and crown, in rows
+            for (const b of pbox.values()) { if (b[1] < lo) lo = b[1]; if (b[3] > hi) hi = b[3]; }
+            const tall = hi - lo;
+            if (tall < 1) return null;
+            const up = (row) => +((row - lo) / tall).toFixed(3);
+            const out = { tall };
+            for (const k in G) {
+              let a = 1e9, b2 = -1;
+              for (const [idx, pt] of parts.entries()) {
+                if (!G[k].includes(pt.name)) continue;
+                const bb = pbox.get(idx); if (!bb) continue;
+                if (bb[1] < a) a = bb[1]; if (bb[3] > b2) b2 = bb[3];
+              }
+              out[k] = a > b2 ? null : [up(a), up(b2)];
+            }
+            return out;
+          })()),
           seams: [...pair.values()].filter((r) => r.n >= 2).map((r) => ({ a: r.a, b: r.b, n: r.n,
             dL: +(r.dL / r.n).toFixed(1), lo: +r.lo.toFixed(1), ds: +(r.ds / r.n).toFixed(3),
             pctShare: Math.round(100 * r.over / r.n), pctSame: Math.round(100 * r.same / r.n),
@@ -19317,8 +19357,8 @@ What was measured before any of this was fixed, over 180 frames of walking
     joint.error || joint.shots.map((s) => [s.id, s.side, s.drift]));
   check('the id buffer knows which part drew a pixel: over nine tenths of an animal told apart,',
     // the person excepted: at the shot the game films them with, the whole body
-    // is 1985 to 2444 pixels of frame across the four bearings, and eleven parts
-    // cannot be told apart over so few -- this step attributes 86.6 to 88.6 per
+    // is 1912 to 2604 pixels of frame across the four bearings, and eleven parts
+    // cannot be told apart over so few -- this step attributes 86.7 to 90.3 per
     // cent of them, where it asks nine tenths of an animal, which is why nothing
     // below is claimed of the person
     !joint.error && joint.shots.filter((s) => s.id !== 'human').every((s) => s.cover > 90) &&
@@ -19358,6 +19398,20 @@ What was measured before any of this was fixed, over 180 frames of walking
     !joint.error && frogTop.length === 4 &&
       frogTop.reduce((a, b) => a + b, 0) / frogTop.length < 33,
     joint.error || { mean: +(frogTop.reduce((a, b) => a + b, 0) / (frogTop.length || 1)).toFixed(1), frogTop });
+  /* The division of a body, read off the frame rather than off the model. The
+     person the round before this one shipped was drawn with a head a third of its
+     own height on legs a quarter of it, and every box in the model agreed with
+     that picture: nothing asked the picture what it showed. The body is authored
+     as legs three eighths, trunk three eighths, head one quarter -- the division
+     of the blocky rider the player pointed at, whose head cube is a quarter of
+     what a lens can see of it -- and these are the rows that claim reached. */
+  const divs = (joint.shots || []).filter((s) => s.id === 'human').map((s) => s.div);
+  check('the person is drawn as the body its model says: a quarter head, three eighths of legs',
+    !joint.error && divs.length === 4 && divs.every((d) => d && d.legs && d.trunk && d.head &&
+      d.head[1] > 0.99 && d.head[0] > 0.72 && d.head[0] < 0.78 &&
+      d.trunk[0] > 0.345 && d.trunk[0] < 0.405 && d.trunk[1] > 0.72 && d.trunk[1] < 0.78 &&
+      d.legs[0] < 0.01 && d.legs[1] > 0.345 && d.legs[1] < 0.405),
+    joint.error || divs);
   /* ...and the body is not usually standing still. A joint measured on a pinned
      idle body says what the palette is worth at rest, which is not what the frame
      shows: a frog in mid-hop has folded its legs under the trunk it hops from.

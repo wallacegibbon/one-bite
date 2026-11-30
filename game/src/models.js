@@ -27,25 +27,43 @@
      (docs/07 s1): the switch now serves the fruit blocks alone. */
   const MODELS = {
     /* ---------------- human (untransformed) ----------------
-       One shape, said as plainly as possible: a big head, a small body, short
-       arms, short legs. 1.80 m tall in a body whose head is 38% of it, which is
-       the proportion of a child drawn one step further -- a head that large is
-       what makes this body read as a person and not as a tall thin thing at the
-       5.55 m the game films it from, which is a few thousand pixels of frame in
-       all. The face carries eyes and hair only: no brow, no nose, no mouth.
+       One shape, said as plainly as possible: legs, body, head, in the measure
+       the reference body the player asked for is built to. A blocky rider, seen
+       from its own screenshot, stands one head high for every two of body and
+       legs: of the height a lens can see, the head cube is a quarter, the torso
+       three eighths, the legs three eighths, and the arm hanging at its side
+       reaches from the top of the torso to the hip line. That is the
+       proportion of this body too, and it is the whole of the change from the
+       one before it, which had a skull half as tall again as its own torso on
+       legs a quarter of the height and read as a head with a body under it.
+       1 unit = 0.18 m at the form's scale, 10 units = 1.80 m: legs 3.75 units
+       from the ground to the hip, torso 3.75 from the hip to the neck, head 2.5
+       from the neck to the crown. The face carries eyes and hair only: no brow,
+       no nose, no mouth.
+       Two of the reference's measures do not survive the game's own laws, and
+       both fail the same way. The reference's torso is as wide as its head and
+       its arms as wide again, which at this scale is a body over 0.8 m across:
+       the collision box is 0.62 m wide, the model's horizontal radius is held to
+       the box plus 0.1 m by test/node-smoke.js, and a body wider than the box
+       walks its arms through a wall you are pressed against. So the torso is the
+       box's own 0.41 m and the arms are 9 cm each inside it. The reference's
+       legs are half the height of a standing body and this one's hip sits at
+       37.5% of it, which is the shortest hip the reference's own proportions
+       allow; where that lands on the walk is stated by the stride block below,
+       which measures it rather than choosing it.
        A body you look at for an hour in third person still needs joints --
        shoulder to elbow, hip to knee -- or it reads as furniture sliding
        around, so the arms and legs keep their two segments and the head keeps
        its hinge; what is gone is the furniture: belt, collar, satchel, strap,
        buckle, separate hands.
-       The whole model, at any facing, has to fit the collision box (0.62 x
-       1.8). A model wider than the box walks its arms through a wall you are
-       pressed against; node-smoke measures the model's own horizontal radius
-       against it, and the widest thing this body carries is its own head.
        The height stays at exactly the box: `MODEL_H` of the model times the
        record's scale is the answer to "how far off the ground is this body",
        which the water and the flight of a jump are asked with, and the
-       third-person shot is sized from the same figure. */
+       third-person shot is sized from the same figure. The crown of hair is the
+       highest box, so the height is the whole head and the skull is carved
+       under it; nothing stands above it, and the eye plates stay where the
+       metre figure below puts the lens -- 0.44 of the way up this head, which is
+       where a blocky head carries its eyes. */
     human: {
       eye: 1.55,
       parts: [
@@ -53,68 +71,77 @@
            hanging off it are the ones the body stands on, so they answer for the
            move and keep their feet where they put them (see the FOOT block).
            Its footprint is the ground the body claims from other bodies
-           (MODEL_W below): 0.41 m side by side, 0.29 m nose to nose. */
-        { name: 'hips', anim: 'bob', boxes: [[-1.15, 3.4, -0.8, 2.3, 0.9, 1.6, '#39414d']] },
-        /* the body proper: one box, narrower than the hips it hangs from and
-           less than half the height of the head on top of it. There is no neck
-           and no shoulder line: the arms hang off the top corners of this box
-           and the head sits on it. */
-        { name: 'torso', parent: 'hips', pivot: [0, 4.3, 0], anim: 'twist', boxes: [
-          [-0.9, 4.3, -0.6, 1.8, 1.9, 1.2, '#4a5a78']             // chest
+           (MODEL_W below): 0.41 m side by side, 0.29 m nose to nose. It is the
+           lower eighth of the torso, and the hip every leg turns on is its own
+           bottom edge: the two together, hips and chest, are one prism of the
+           body's own width with no waist line in it. */
+        { name: 'hips', anim: 'bob', boxes: [[-1.15, 3.75, -0.8, 2.3, 1.05, 1.6, '#39414d']] },
+        /* the body proper: one box, as wide as the hips it stands on, from the
+           hip line to the neck. There is no shoulder line: the arms hang off the
+           top corners of this box and the head sits on it. */
+        { name: 'torso', parent: 'hips', pivot: [0, 4.8, 0], anim: 'twist', boxes: [
+          [-1.15, 4.8, -0.8, 2.3, 2.7, 1.6, '#4a5a78']            // chest
         ] },
-        { name: 'head', parent: 'torso', pivot: [0, 6.2, 0], anim: 'nod', boxes: [
-          [-1.3, 6.2, -1.2, 2.6, 3.5, 2.4, '#d8a884'],            // skull: 35% of the body
-          /* the hair stands up past the crown it covers: a box flush with the
-             face it shades has no volume beyond that face and gets no say, so a
-             cap lying level with the top of a skull shades none of it */
-          [-1.35, 9.5, -1.25, 2.7, 0.5, 2.5, '#3a2a22'],          // hair, over the crown
-          [-1.35, 6.3, -1.3, 2.7, 3.0, 0.6, '#33241d'],           // hair, round the back
+        { name: 'head', parent: 'torso', pivot: [0, 7.5, 0], anim: 'nod', boxes: [
+          [-1.25, 7.5, -1.25, 2.5, 2.4, 2.5, '#d8a884'],          // skull, under the crown
+          /* the hair stands out past the head it covers, and it is the top of
+             the body: a box flush with the face it shades has no volume beyond
+             that face and gets no say, and a cap lying level with the top of a
+             skull shades none of it. Standing down the sides to 0.7 below the
+             crown, it leaves the face below it bare for the eyes. */
+          [-1.3, 9.3, -1.3, 2.6, 0.7, 2.6, '#3a2a22'],            // hair, over the crown
+          [-1.3, 7.5, -1.35, 2.6, 2.4, 0.5, '#33241d'],           // hair, round the back
           /* the eyes, and nothing else on the face. They are drawn where the
              metre figure above says the eye is: eyePos() puts the first-person
              lens at `eye` metres above the feet and the opening camera is
              authored off the same figure, so the two dark plates on the face sit
              at that height rather than near it. */
-          [-0.85, 8.4, 1.2, 0.5, 0.42, 0.14, '#241c18'],
-          [0.35, 8.4, 1.2, 0.5, 0.42, 0.14, '#241c18']
+          [-0.85, 8.4, 1.25, 0.5, 0.42, 0.14, '#241c18'],
+          [0.35, 8.4, 1.25, 0.5, 0.42, 0.14, '#241c18']
         ] },
-        /* short arms: upper arm and forearm, the hand not a box of its own, the
-           forearm ending above the hip line. An arm is kept because a body with
-           no elbows is a body with no walk. */
-        { name: 'armL', parent: 'torso', pivot: [-0.95, 5.9, 0], anim: 'walk', sign: -1,
-          air: [0.5, 0, -0.35], boxes: [[-1.25, 5.0, -0.4, 0.5, 0.9, 0.8, '#4a5a78']] },
-        { name: 'foreL', parent: 'armL', pivot: [-1.0, 5.0, 0], anim: 'elbow', sign: -1, bend: -1,
-          air: [-0.7, 0, 0], boxes: [[-1.2, 4.2, -0.35, 0.45, 0.8, 0.7, '#d8a884']] },
-        { name: 'armR', parent: 'torso', pivot: [0.95, 5.9, 0], anim: 'walk', sign: 1,
-          air: [0.5, 0, 0.35], boxes: [[0.75, 5.0, -0.4, 0.5, 0.9, 0.8, '#4a5a78']] },
-        { name: 'foreR', parent: 'armR', pivot: [1.0, 5.0, 0], anim: 'elbow', sign: 1, bend: -1,
-          air: [-0.7, 0, 0], boxes: [[0.75, 4.2, -0.35, 0.45, 0.8, 0.7, '#d8a884']] },
-        /* short legs: thigh, shin, boot. The hip a leg turns on sits at 34% of
-           this body's height, so the walk the gait law derives from them is a
-           quick one and not a long one -- see the stride block below for the
-           step rate and the length that follow from it -- and a stride is still
-           exactly the ground the feet reach (`stanceSpan` measures that, and it
-           does not care how long the leg is, only where its sole gets to).
+        /* arms: upper arm and forearm, the hand not a box of its own. They hang
+           from the top corners of the torso and reach to the hip line, which is
+           where an arm ends on the body this one is modelled on, and they are
+           flush against the sides of it: an arm standing off the body it belongs
+           to is a gap of sky on both sides of every walk cycle. The width is
+           the collision box's, not the reference's (see the note above). */
+        { name: 'armL', parent: 'torso', pivot: [-1.15, 7.35, 0], anim: 'walk', sign: -1,
+          air: [0.5, 0, -0.35], boxes: [[-1.65, 5.5, -0.4, 0.5, 1.85, 0.8, '#4a5a78']] },
+        { name: 'foreL', parent: 'armL', pivot: [-1.15, 5.5, 0], anim: 'elbow', sign: -1, bend: -1,
+          air: [-0.7, 0, 0], boxes: [[-1.6, 3.7, -0.35, 0.45, 1.8, 0.7, '#d8a884']] },
+        { name: 'armR', parent: 'torso', pivot: [1.15, 7.35, 0], anim: 'walk', sign: 1,
+          air: [0.5, 0, 0.35], boxes: [[1.15, 5.5, -0.4, 0.5, 1.85, 0.8, '#4a5a78']] },
+        { name: 'foreR', parent: 'armR', pivot: [1.15, 5.5, 0], anim: 'elbow', sign: 1, bend: -1,
+          air: [-0.7, 0, 0], boxes: [[1.15, 3.7, -0.35, 0.45, 1.8, 0.7, '#d8a884']] },
+        /* legs: thigh, shin, boot, three eighths of the body from the ground to
+           the hip. The hip a leg turns on sits at 37.5% of this body's height,
+           and the walk the gait law derives from a leg that long is a longer
+           one and a slower one than the short leg before it gave -- see the
+           stride block below, which prints the rate and the length that follow,
+           and `stanceSpan`, which measures them through the matrices the draw
+           uploads and does not care how long the leg is, only where its sole
+           gets to.
            The trouser reaches 0.3 of the model's own units up past the hip it
            turns on and into the hips box: the hips are the part that rides the
            stride (`bob` above), worth at most 0.25 of these units -- BOB plus
            the idle breath -- and a leg carved shallower than that opens a slit
            of sky at the top of every rise. Same colour, so all it changes is
            that there is never a gap. */
-        { name: 'thighL', parent: 'hips', pivot: [-0.6, 3.45, 0], anim: 'walk', sign: 1, stands: 1,
-          air: [-0.55, 0, 0], boxes: [[-1.0, 2.3, -0.55, 0.8, 1.4, 1.1, '#39414d']] },
-        { name: 'shinL', parent: 'thighL', pivot: [-0.6, 2.35, 0], anim: 'knee', sign: 1, stands: 1,
+        { name: 'thighL', parent: 'hips', pivot: [-0.6, 3.75, 0], anim: 'walk', sign: 1, stands: 1,
+          air: [-0.55, 0, 0], boxes: [[-1.0, 1.9, -0.55, 0.8, 2.15, 1.1, '#39414d']] },
+        { name: 'shinL', parent: 'thighL', pivot: [-0.6, 1.9, 0], anim: 'knee', sign: 1, stands: 1,
           air: [0.95, 0, 0], boxes: [
-            [-0.95, 0.9, -0.5, 0.6, 1.45, 1.0, '#414a57'],        // trouser
+            [-0.95, 0.9, -0.5, 0.6, 1.0, 1.0, '#414a57'],         // trouser
             /* the boot stands wider and deeper than the leg above it and carries
                the toe in front: that is what keeps a planted foot a whole face,
                with no corner of it closed by the leg it belongs to */
             [-1.05, 0, -0.7, 0.8, 0.9, 1.7, '#2b2522']            // boot
           ] },
-        { name: 'thighR', parent: 'hips', pivot: [0.6, 3.45, 0], anim: 'walk', sign: -1, stands: 1,
-          air: [-0.55, 0, 0], boxes: [[0.2, 2.3, -0.55, 0.8, 1.4, 1.1, '#39414d']] },
-        { name: 'shinR', parent: 'thighR', pivot: [0.6, 2.35, 0], anim: 'knee', sign: -1, stands: 1,
+        { name: 'thighR', parent: 'hips', pivot: [0.6, 3.75, 0], anim: 'walk', sign: -1, stands: 1,
+          air: [-0.55, 0, 0], boxes: [[0.2, 1.9, -0.55, 0.8, 2.15, 1.1, '#39414d']] },
+        { name: 'shinR', parent: 'thighR', pivot: [0.6, 1.9, 0], anim: 'knee', sign: -1, stands: 1,
           air: [0.95, 0, 0], boxes: [
-            [0.35, 0.9, -0.5, 0.6, 1.45, 1.0, '#414a57'],
+            [0.35, 0.9, -0.5, 0.6, 1.0, 1.0, '#414a57'],
             [0.25, 0, -0.7, 0.8, 0.9, 1.7, '#2b2522']
           ] }
       ]
@@ -833,11 +860,16 @@
      running on the spot; and the rate of the steps stops being a constant and
      comes out of the leg alone. Read off the matrices the draw uploads, a person
      at their own cruising speed -- which is what `move` of 1 means now, the
-     record's own number and not a borrowed top -- takes 1.746 m steps at 2.69 a
-     second, and at 2 m/s takes steps of 0.756 m at 2.65 a second. A body with
+     record's own number and not a borrowed top -- takes 1.898 m steps at 2.48 a
+     second, and at 2 m/s takes steps of 0.822 m at 2.43 a second. A body with
      short legs steps fast and a body with long legs steps
      slowly, which is what animals do, and the length of a step, not its rate, is
-     what the speed buys. */
+     what the speed buys. That the rate is the leg's and not a setting is what the
+     model's own proportions are for: this body's hip sits at 37.5% of its height
+     and the same law read off a leg that long gives the slower, longer step. The
+     body before this one carried a hip several points lower and its step came out
+     shorter and quicker at the same share of its record; only the leg moved, and
+     the walk moved with it. */
 
   /* where the foot is along its own stride: +1 at the reach out in front of the
      body it lands on, -1 at the reach behind it it leaves from. The stance is a
@@ -852,12 +884,12 @@
      takes long fast ones, and either way the rate of the steps falls as the body
      goes faster, which is the opposite of what a body does.
      What a body does is hold its step rate nearly the same and change the length
-     of a step: a person walking at 1 m/s takes steps of 0.382 m at 2.62 a
-     second and at their own cruising speed of 4.7 m/s takes steps of 1.746 m at
-     2.69 a second -- the whole table, at a crawl and a walk and a jog and a
+     of a step: a person walking at 1 m/s takes steps of 0.415 m at 2.41 a
+     second and at their own cruising speed of 4.7 m/s takes steps of 1.898 m at
+     2.48 a second -- the whole table, at a crawl and a walk and a jog and a
      sprint, is printed by `theStepRateBelongsToTheLegAndTheLengthToTheSpeed` in
      game/test/play.js. Read the same way, the reach of the foot under the body -- which is
-     what a stance is worth along the ground -- goes 0.211 m, 0.366 m, 0.524 m at
+     what a stance is worth along the ground -- goes 0.229 m, 0.397 m, 0.569 m at
      1, 2 and 4.7 m/s: it grows slower than the speed does, and the whole of the
      rest is bought by the stance taking a smaller share of the cycle.
      So the swing is made proportional to speed *times the stance*, and the two
@@ -865,9 +897,9 @@
      speed, and the rate of the steps comes out a property of the leg alone.
      `move` is therefore the fraction of the speed the body's own record names,
      and it stops there. A body with a sprint -- the body you start in has one,
-     and no animal in this valley does -- runs the same 1.746 m steps 45% quicker
+     and no animal in this valley does -- runs the same 1.898 m steps 45% quicker
      rather than
-     longer ones: 3.9 a second at the 6.82 m/s that sprint reaches. That is the honest end of the blend,
+     longer ones: 3.59 a second at the 6.82 m/s that sprint reaches. That is the honest end of the blend,
      not a dodge: a stance is interpolated between a walk's 0.62 and a run's
      0.30, and past one the next step down would be a body off the ground two
      cycles in three, which no leg in these models is built to hold. A real

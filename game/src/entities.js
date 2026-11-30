@@ -3197,13 +3197,27 @@
              The ground owed is spent only by ground covered. A frame that a face
              stops spends none of it, and the landing ends the debt -- the same
              rule the body you wear runs through its own resolver (see the brace
-             above `hopLaunchNow`, and `arcLeft` in `Player.update`). */
-          if (inArc && go !== null) {
+             above `hopLaunchNow`, and `arcLeft` in `Player.update`).
+             And the face is asked of the place this frame would put the body, not
+             only of the ground the arc was sized for. A hop off the shelf of
+             Mirrorlake is sized to land on the bank above it, and the frame its
+             centre crosses into the bank's column is a frame its feet are a metre
+             under the top of that bank: the reach test above lets it (the arc can
+             still come to that height) and the altitude below then reads the top
+             of the column as ground the body is standing on, which put a frog half
+             a metre up in one frame and is the frame the day soak of the valley
+             caught. Asking the cell the body would be in -- the same question the
+             swimming branch above and the body you wear's resolver ask -- keeps the
+             body at the foot of the face, spending none of the ground owed, until
+             the frame its feet are level with the top of it. */
+          const intoRock = bodyInSolid(world, this, mx, mz);
+          const stopped = inArc && intoRock;
+          if (inArc && go !== null && !stopped) {
             this.x = mx; this.z = mz;
             this.arcLeft = Math.max(0, this.arcLeft - spd * dt);
             this.climbTo = null; this.climbRate = 0;
           }
-          else if (go === 0) {
+          else if (go === 0 && !stopped) {
             /* The way ahead was open and this body took its own step along it, so
                the side it was going round a face with is spent: a memory of one
                wall must not steer the next one. */
@@ -3790,6 +3804,10 @@
             if (this.climbTo === null) liftLeft = Math.max(0, liftLeft - step);
             this.vy = 0;
           } else if (this.vy !== 0 || this.y - gyH > 0.35) {
+            /* Not standing: either the body has a vertical rate of its own --
+               including the one a hop launch just gave it, which is why this
+               asks for any rate rather than only a falling one -- or the ground
+               has stepped out from under it. */
             /* Not standing: either the body has a vertical rate of its own --
                including the one a hop launch just gave it, which is why this
                asks for any rate rather than only a falling one -- or the ground
