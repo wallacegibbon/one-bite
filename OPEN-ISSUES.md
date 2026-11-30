@@ -1616,6 +1616,47 @@ measured, and it is one frame wide.
   removed rather than repaired: asked along the ray, the choice of where to stop is
   unobservable, and a number nothing reads is a number that drifts.
 
+## 34. What a lens is asked to hold and what a drawn body covers are two numbers, and the reason once given for the gap between them is no longer the reason (found redrawing the person's body)
+
+The camera law sizes a third-person shot from a body's height: `FRAME_SHARE` =
+**0.2192** is the angle a 1.8 m body stands at 5.55 m, written as a share of the
+frame's vertical field, and `CAM.shotFor` inverts it. The film step
+(`theAnimalIsFilmedAtTheSizeTheBodyIs`) measures the other thing: rows of a frame
+the game actually drew. A person fills **0.189** of the height -- 106 of 560 rows
+-- and a frog **0.152** at the shot its own body asks for. Both sit under the
+0.219 the law aims at, and the step says so rather than bounding it away.
+
+The comment that came with that step explained the gap as "the drawn model
+standing shorter than the collision box the rule is asked with". The person's
+model has just been redrawn to stand at exactly its box's height -- `MODEL_H`
+times the record's scale is 1.80 m and the top of its hair is at 1.80 -- and what
+the step measures moved from **0.188** to **0.189**. So that explanation is not
+the reason.
+
+The arithmetic says why not. A straight body of height `h` at distance `d` covers
+of a frame `h/d` over `2 tan(fov/2)`, because a lens lays a scene out in tangents:
+for a person at the shot the law gives, `1.8/5.55` over `2 tan 42°` is **0.180**
+of the height, which is 101 of 560 rows. `FRAME_SHARE` divides the *angles*
+instead -- the angle the body stands over (`2 atan(h/2d)`, 0.320 rad) by the
+angle the frame holds (1.466 rad) -- and that is **0.219**, 1.21 times the first.
+A ratio of angles and a ratio of tangents are the same number only near the axis,
+and a body at 5.55 m in an 84 degree frame is not near the axis. So the frame is
+nearer the tangent figure than the angular one, and the model's height has
+essentially nothing to do with the gap.
+
+What is left open, and it is small: the measured **0.189** is 106 rows where the
+tangent figure says 101, and nothing here explains the other five rows -- the
+lens may sit closer than the `d` the record of the shot prints (the occlusion
+pull-in is a real path through that code), or the pitch the game settles a
+third-person lens at, or where the grass in front of the feet stops being grass.
+Nothing is hidden by any of it: the step holds a person at 0.17 of the height and
+an animal at 0.6 of a person's share, which is a question about being filmed at
+one's own size, not about matching `FRAME_SHARE`. What the open question really
+is: the share the lens is sized by is not the share a frame can show, and if the
+law is ever to be asked of the picture as well as of the body, it is the tangent
+one that has to be written down -- at which `shotFor` would put a person at
+**4.57 m** rather than 5.55 for the same claimed share.
+
 Human instructions, verbatim, still in force:
 
 1. "I need the animals' movement to be natural and beautiful. This is very
@@ -1854,13 +1895,26 @@ only (CJK inside string/regex literals is fine).
 - The stride law is calibrated at the body's own record: `walkMove(spd, row.speed)`
   -- `move` is the share of the speed the record names, so 1 is a person at their
   4.7 m/s and a frog at its 1.8 m/s, and a `sprint` above that cruise buys step
-  *rate* only (3.45 steps a second of the same 1.97 m stride at 6.8 m/s). At the
-  person's cruise the model's legs are worth **1.97 m** at **2.38** a second, the
-  heave on the hips is **0.072 m** across a stride at a stance of 0.30; a walk at
-  1 m/s is 0.43 m at 2.3, the heave 0.015 m at a stance of 0.55. A frog's legs
+  *rate* only (3.9 steps a second of the same 1.746 m stride at the 6.82 m/s
+  that sprint reaches). The
+  whole sweep is printed by `theStepRateBelongsToTheLegAndTheLengthToTheSpeed`,
+  the step that asks the law itself instead of one body at one speed: over 0.5,
+  1, 2, 3, the cruise and the sprint, the stride runs **0.192 m** to **1.746 m**
+  while the rate of steps runs only **2.61** to **2.69** -- at the sprint it is
+  the same 1.746 m and all the ground is bought as rate. At the person's cruise
+  the model's legs are worth **1.746 m** at **2.69** a second, the heave on the
+  hips is **0.072 m** across a stride at a stance of 0.30; at 0.2 of that record
+  the heave is **0.014 m** at a stance of 0.556, and the stride at 1 m/s is
+  0.382 m at 2.62. The walk step, which starts from rest, measures **1.74 m**
+  over **7.43** cycles against the same function's **1.74** at the share the walk
+  reached, and **2.48** steps a second. A frog's legs
   take no part of a stride (`gaitStride('frog', ...) = 0`) -- it hops, and its
   pose comes from `air`/`crouch`/`squash`. The old constant `WALK_TOP = 5` is
   gone; anything that quotes a `move` ratio is quoting a share of a record.
+  Shortening the person's legs moved every one of these figures at once, and that
+  is the law working rather than a knob being turned: a shorter leg reaches less
+  ground and comes round quicker -- the longer pair this body carried before was
+  worth 1.97 m at 2.38.
 - `all.sh` writes one log per suite to `/tmp/frutaria-<name>.log`; the play
   suite's is `/tmp/frutaria-play.log`, and `grep -c "CHECK FAILED"` there
   printing `0` (grep exits 1) is the green the contract asks for. `play.js`

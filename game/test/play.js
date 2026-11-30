@@ -1628,7 +1628,7 @@ const { sim } = require('./simwait');
     mirror.steep.blue / mirror.steep.red > mirror.graze.blue / mirror.graze.red + 0.2, mirror);
 
   /* 10n. the body faces the way it walks. Models are authored facing +Z (the
-     human's eyes and nose sit at +Z, its hair at -Z) while a heading of `yaw`
+     human's eyes sit at +Z, its hair at -Z) while a heading of `yaw`
      means the direction (sin yaw, -cos yaw), so the rotation that carries +Z
      onto a heading is PI - yaw. Every call site used `yaw + PI` instead, which
      is exact only when heading due north or due south and mirrors the body
@@ -1688,19 +1688,44 @@ const { sim } = require('./simwait');
       return [(cx / cw * 0.5 + 0.5) * W, (1 - (cy / cw * 0.5 + 0.5)) * H];
     };
     const px = new Uint8Array(W * H * 4);
-    // the skull is 2.6 model units wide, so a 20 px box around its centre is
-    // head at any heading: the face is skin (#d8a884), the back of the head is hair (#33241d)
+    /* Where the head is on screen, and how much of it to read, both come out of
+       the model: the head part's own boxes give the centre to sample at and the
+       width to size the patch by. A head that changes size -- and this one is
+       now 38% of the body it belongs to -- must not leave the sample sitting on
+       the shoulders or on the sky, and neither is a thing a fixed pixel box
+       would notice: it would read a dark shirt or a dark cloud and call it hair.
+       The head turns with the body, so the reach asked with is the head's own
+       narrower one, and the patch is half of it, centred: that is head at every
+       heading. The face is skin (#d8a884) with two dark plates on it, and the
+       back of the head is hair (#33241d). */
+    const hp = N.MODELS[p.modelId].parts.find(q => q.name === 'head');
+    let hx0 = 1e9, hx1 = -1e9, hy0 = 1e9, hy1 = -1e9, hz0 = 1e9, hz1 = -1e9;
+    for (const b of hp.boxes) {
+      hx0 = Math.min(hx0, b[0]); hx1 = Math.max(hx1, b[0] + b[3]);
+      hy0 = Math.min(hy0, b[1]); hy1 = Math.max(hy1, b[1] + b[4]);
+      hz0 = Math.min(hz0, b[2]); hz1 = Math.max(hz1, b[2] + b[5]);
+    }
+    const hc = [p.x, p.y + (hy0 + hy1) / 2 * sc, p.z];
+    const reach = Math.min(hx1 - hx0, hz1 - hz0) / 2 * sc;      // metres
+    const halfOf = () => {
+      /* the camera's own right, out of the view matrix: the row that turns world
+         x,y,z into screen x. Offsetting along it puts `reach` metres along the
+         screen, at whatever heading the lens happens to stand at. */
+      const rgt = [R.view[0], R.view[4], R.view[8]];
+      const a = proj(hc[0], hc[1], hc[2]), b = proj(hc[0] + rgt[0] * reach, hc[1] + rgt[1] * reach, hc[2] + rgt[2] * reach);
+      return Math.max(4, Math.round(Math.abs(b[0] - a[0]) * 0.5));
+    };
     const head = () => {
-      const c = proj(p.x, p.y + 8.5 * sc, p.z);
-      const x0 = Math.round(c[0]) - 10, y0 = Math.round(c[1]) - 10;
+      const c = proj(hc[0], hc[1], hc[2]);
+      const s = halfOf(), x0 = Math.round(c[0]) - s, y0 = Math.round(c[1]) - s;
       let sum = 0, n = 0;
-      for (let dy = 0; dy < 20; dy++) for (let dx = 0; dx < 20; dx++) {
+      for (let dy = 0; dy <= s * 2; dy++) for (let dx = 0; dx <= s * 2; dx++) {
         const X = x0 + dx, Y = y0 + dy;
         if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
         const i = (((H - 1 - Y) * W) + X) * 4;
         sum += px[i] + px[i + 1] + px[i + 2]; n++;
       }
-      return { at: [Math.round(c[0]), Math.round(c[1])], lum: Math.round(sum / (3 * n)) };
+      return { at: [Math.round(c[0]), Math.round(c[1])], span: s, n, lum: Math.round(sum / (3 * n)) };
     };
     const shoot = (yaw, faceYaw) => {
       p.yaw = yaw; p.faceYaw = faceYaw;
@@ -3619,8 +3644,8 @@ What was measured before any of this was fixed, over 180 frames of walking
     back();
     return out;
   });
-  /* 5 cm, the same for every body: the walk and the stand are at 0.007 or
-     better, and the one frame left is a landing seen a frame too early. The
+  /* 5 cm, the same for every body: the walk and the stand are at 0.006 or
+     better, and no frame is left over. The
      fraction is the part with teeth -- before the fix a frog's shin was
      0.164 m under the floor in 169 of 360 frames. */
   const PLANT = 0.05;
@@ -3802,14 +3827,18 @@ What was measured before any of this was fixed, over 180 frames of walking
   });
   /* Two claims, and they are the two halves of one stride.
      First: one cycle of the legs is worth exactly as much ground as the model's
-     own foot reaches. Measured metres over measured cycles against the number
-     the model gives for that body at that speed -- 1.97 against 1.97 for a
-     person at their own cruising speed. Before
+     own foot reaches. Measured metres over measured cycles against the number the
+     model gives for that body at the share of its record it was actually at --
+     1.74 m of stride over 7.43 cycles against the law's own 1.74 at that share.
+     A walk spends the first second and a half of its window coming up to speed,
+     so that number sits just under the 1.746 the law states at the full cruising
+     speed, which the step two below reports. Before
      the stride was tied to the ground the cycle ran on a clock of its own and
      this ratio was the body's speed over that clock, which had nothing to do
      with the leg: a person took 6.3 m steps.
-     Second: a foot that is on the ground does not move along it. 0.007 of the
-     ground the body covers, for a person -- the last of it is a foot with no
+     Second: a foot that is on the ground does not move along it. 0.006 of the
+     ground the body covers over the 52 frames in which the model says a foot is
+     planted, and 1.1 mm in the worst of them -- the last of it is a foot with no
      ankle, which rocks from toe to heel as the leg sweeps under the body.
      Before, it was over 1: a foot was travelling along the
      ground faster than the body it belongs to, and every body in the valley was
@@ -3902,14 +3931,70 @@ What was measured before any of this was fixed, over 180 frames of walking
     !!ride.human.run && !!ride.human.slow &&
     ride.human.run.amp > ride.human.slow.amp * 1.5 && ride.human.slow.amp > 0, ride.human);
 
+  /* The claim the whole stride exists to hold, and the one none of the steps
+     above asked: the rate of a body's steps belongs to its legs, and what its
+     speed buys is the length of a step. The two walk steps measure one body at
+     one speed against the reach of its own model; this asks the law across the
+     whole range of speeds one body has -- a crawl, a walk, a jog, the cruising
+     speed its own record names, and the sprint that same record states -- and
+     reports the stride each comes out at, the rate of steps that follows from
+     it, and how much of each stride is spent with a foot on the ground.
+     Nothing here needs a body, a level or a frame: `gaitStride` is the very
+     function the caller runs when it advances the phase, and it is a function of
+     the model and of the share of the record's speed and nothing else, so the
+     answer does not move with the machine, the seed or the phase the body
+     happens to be in. What the legs are is not asserted here -- a body with
+     short legs steps quicker than a body with long ones -- only that the rate
+     belongs to the legs rather than to the speed. */
+  const rate = await step('theStepRateBelongsToTheLegAndTheLengthToTheSpeed', () => {
+    const N = window.FRUTARIA;
+    const H = N.HUMAN_FORM;                       // data/player.js: speed 4.7, sprint 1.45
+    const out = { cruise: H.speed, sprint: +(H.speed * H.sprint).toFixed(2) };
+    out.rows = [0.5, 1, 2, 3, H.speed, H.speed * H.sprint].map(spd => {
+      const move = N.walkMove(spd, H.speed);
+      const stance = N.stanceOf(move);
+      const stride = N.gaitStride('human', H.scale, move);
+      return { spd: +spd.toFixed(2), move: +move.toFixed(3), stance: +stance.toFixed(3),
+        stride: +stride.toFixed(3), rate: +(stride > 0 ? spd / stride : 0).toFixed(2),
+        // how far the foot actually travels while it is on the ground: the rest
+        // of a stride is covered in the air, along with the body
+        ground: +(stride * stance).toFixed(3) };
+    });
+    /* a body whose model gives its legs no share of a stride has no stride at
+       all, whatever its speed: `walkGait` reads 0 as "do not run a cycle" */
+    const sp = N.CREATURE_BY_ID.frog;
+    out.hop = { id: sp.model, spd: sp.speed,
+      stride: N.gaitStride(sp.model, sp.scale, N.walkMove(sp.speed, sp.speed)) };
+    return out;
+  });
+  {
+    const run = rate.rows.find(r => r.move === 1);
+    const walk = rate.rows.find(r => r.spd === 1);
+    // only the speeds inside the blend: past `move` of 1 the stance stops
+    // shortening, and the rate rises because that is what a sprint buys
+    const blend = rate.rows.filter(r => r.move < 1);
+    const slowest = Math.min(...blend.map(r => r.rate));
+    const fastest = Math.max(...blend.map(r => r.rate));
+    check('across every speed the same body steps at nearly the same rate',
+      !!run && !!walk && run.rate / walk.rate < 1.08 && fastest / slowest < 1.08, rate);
+    check('and the speed buys the length of a step: four times the stride at the ' +
+      'cruising speed its own record names',
+      !!run && !!walk && run.stride / walk.stride > 4 && run.stride > 1, rate);
+    const sprint = rate.rows.find(r => r.spd === rate.sprint);
+    check('a sprint buys a quicker turn of the legs and never a longer step',
+      !!sprint && sprint.stride === run.stride && sprint.rate > run.rate * 1.4, rate);
+    check('a body whose legs take no part in a stride has no stride at all',
+      rate.hop.stride === 0, rate);
+  }
+
   /* A body's arms are the last thing still kept by a clock. They were already on
      the stride for the swing, but the *bend* of the elbow was one angle for every
      speed: read off the pose the draw uploads, a person at their own cruising
      speed held the elbow at 0.12 rad -- seven degrees -- which is the angle a
      person standing still holds it at, and swung a straight arm through the whole
      stride. A body walking lets its arm hang; a body running carries it bent,
-     because a straight arm swung through 2.4 strides a second is a pendulum the
-     body has to stop and start again twice a stride. Measured after, at a share
+     because a straight arm swung through two and a half strides a second is a
+     pendulum the body has to stop and start again twice a stride. Measured after, at a share
      of the speed the body's own record names: the elbow is held at 0.12 rad
      standing, 0.14 at a walk, 0.26 at a jog, 0.67 at the speed its own
      record names, and reaches 0.97 in mid-swing. */
@@ -18051,18 +18136,19 @@ What was measured before any of this was fixed, over 180 frames of walking
     !meshAcct.pick.left && meshAcct.pick.back, meshAcct.pick);
 
 
-  /* A body is boxes that touch: 49.0% of a frog's box corners stand against
-     another box. Every part used to be lit with one flat
-     value per face, so a leg meeting a body was a notch in the outline and
-     nothing else -- measured over the pixels of a frog seen from 0.7 m, 93.2%
-     of the neighbouring pairs inside the animal were exactly the same colour,
-     and the frog's leg and body are the same green to begin with. The crease is
-     read off the model's own boxes (models.js); this reads the shade bytes back
-     out of the meshes as they are uploaded and asks, face by face and corner by
-     corner, whether the shade now varies where a part meets another part and
-     stays whole where nothing touches it. The corner coordinates are checked
-     too: a shade value that landed on the wrong corner would pass a count of
-     distinct values and still be nonsense. */
+  /* A body is boxes that touch: of the 570 faces the three bodies in the valley
+     are built from, 329 carry a crease where one box meets another, and this step
+     holds that share between a tenth of the faces and six tenths. Every part used
+     to be lit with one flat value per face, so a leg meeting a body was a notch
+     in the outline and nothing else -- measured over the pixels of a frog seen
+     from 0.7 m, 93.2% of the neighbouring pairs inside the animal were exactly
+     the same colour, and the frog's leg and body are the same green to begin
+     with. The crease is read off the model's own boxes (models.js); this reads
+     the shade bytes back out of the meshes as they are uploaded and asks, face by
+     face and corner by corner, whether the shade now varies where a part meets
+     another part and stays whole where nothing touches it. The corner coordinates
+     are checked too: a shade value that landed on the wrong corner would pass a
+     count of distinct values and still be nonsense. */
   const crease = await step('aBodyCarriesTheCreaseWhereItsPartsMeet', () => {
     const g = window.game, N = window.FRUTARIA, R = g.R;
     // the six faces of a box in the order MeshBuilder.box() draws them, with the
@@ -18147,7 +18233,7 @@ What was measured before any of this was fixed, over 180 frames of walking
       worstRatio: +worstRatio.toFixed(3), tones: Object.keys(tones).reduce((o, k) => (o[k] = tones[k].size, o), {}) };
     for (const [k, v] of Object.entries({
       frogLeg: ['frog', 'legFL', 0, 4], frogToe: ['frog', 'legFL', 1, 4],
-      thighTop: ['human', 'thighL', 0, 2], shoulder: ['human', 'torso', 0, 2],
+      thighTop: ['human', 'thighL', 0, 2], armpit: ['human', 'armL', 0, 0],
       skullTop: ['human', 'head', 0, 0]
     })) out[k] = at(...v);
     return out;
@@ -18159,7 +18245,7 @@ What was measured before any of this was fixed, over 180 frames of walking
     isSpread(crease.frogLeg), crease.frogLeg);
   check('the toes of a foot touch nothing and keep the whole face', isWhole(crease.frogToe), crease.frogToe);
   check('a trouser is shaded under the hip it turns on', isSpread(crease.thighTop), crease.thighTop);
-  check('a coat is shaded under the shoulder line', isSpread(crease.shoulder), crease.shoulder);
+  check('a sleeve is shaded in the armpit it hangs from', isSpread(crease.armpit), crease.armpit);
   check('the top of a head is shaded all over under its hair',
     !!crease.skullTop && Math.max(...crease.skullTop) - Math.min(...crease.skullTop) < 0.01 &&
     Math.min(...crease.skullTop) < 0.9, crease.skullTop);
@@ -18175,18 +18261,20 @@ What was measured before any of this was fixed, over 180 frames of walking
     crease.creasedFaces > crease.faces * 0.1 && crease.creasedFaces < crease.faces * 0.6, crease);
 
   /* A colour can be written into a body's record and never once reach a frame.
-     A box that sits entirely
-     inside another box of the same part costs six faces and zero pixels, and a
-     part moves as one piece, so no pose can ever dig it out: the person's
-     collar wraps the skull it sits on, and buried in the skull it wraps it would
-     be drawn and never once reach a frame. The question is asked twice -- once
-     of the geometry, which is cheap and exact, and once of the frame, which is
-     the only thing that can say a marking arrived. The frame question is asked
-     by taking the box away: the pixels that go with it are exactly what that box
-     was worth, and a box with no pixels to its name is six faces spent on
-     nothing. Hue fingerprints were tried first and refuse to work here: a
-     marking and the box under it can be the same hue at two lights, and the
-     only thing the renderer does to a colour is scale it. */
+     A box that sits entirely inside another box of the same part costs six faces
+     and zero pixels, and a part moves as one piece, so no pose can ever dig it
+     out. That is how this step was found: a collar written into the person's
+     model stood wholly inside the skull it was meant to wrap -- drawn, and never
+     once reaching the frame. The collar is gone from the body now; the guard is
+     not, and the markings this asks of are the ones that body still carries. The
+     question is asked twice -- once of the geometry, which is cheap and exact,
+     and once of the frame, which is the only thing that can say a marking
+     arrived. The frame question is asked by taking the box away: the pixels that
+     go with it are exactly what that box was worth, and a box with no pixels to
+     its name is six faces spent on nothing. Hue fingerprints were tried first
+     and refuse to work here: a marking and the box under it can be the same hue
+     at two lights, and the only thing the renderer does to a colour is scale
+     it. */
   const marks = await step('aMarkingTheModelStatesReachesTheFrame', () => {
     const g = window.game, N = window.FRUTARIA, p = g.player, gl = g.R.gl, W = g.world;
     const was = { list: g.creatures, tp: g.thirdPerson, hover: g.hover, mode: g.mode, time: g.time,
@@ -18299,9 +18387,9 @@ What was measured before any of this was fixed, over 180 frames of walking
        (camReady=false makes shootCamera snap to the wanted shot on the first
        frame instead of easing there from wherever the last step left it) and
        p.headWater, which the player update sets and which takes 12 degrees off
-       fov() -- a frame 14% smaller, and a collar worth 500 pixels measured as
-       worth 333. The step never runs the player update, so nothing else would
-       ever clear it. */
+       fov() -- the whole frame smaller, and every pixel count below smaller with
+       it. The step never runs the player update, so nothing else would ever
+       clear it. */
     const lens = (id, v) => {
       p.headWater = false; g.camReady = false;
       if (id === 'human') {
@@ -18365,11 +18453,22 @@ What was measured before any of this was fixed, over 180 frames of walking
         px: best.px, luma: best.luma, mid: best.mid, d: best.d, fov: best.fov };
     };
     const idx = (id, partName, col) => N.MODELS[id].parts.find(q => q.name === partName).boxes.findIndex(b => b[6] === col);
+    const idxAll = (id, partName, col) => N.MODELS[id].parts.find(q => q.name === partName).boxes
+      .map((b, i) => b[6] === col ? i : -1).filter(i => i >= 0);
     g.time = 420 * 0.42; g.mode = 'play'; g.hover = null;
     const row = {};
-    row.humanCollar = both('human', 'torso', idx('human', 'torso', '#7a4a3a'));
-    row.humanSkull = both('human', 'head', 0);
     row.humanCoat = both('human', 'torso', 0);
+    row.humanSkull = both('human', 'head', 0);
+    row.humanCrown = both('human', 'head', idx('human', 'head', '#3a2a22'));
+    row.humanNape = both('human', 'head', idx('human', 'head', '#33241d'));
+    /* one pair, one colour, two boxes: asked apart, because one plate drawn and
+       the other not is exactly the failure a pair of eyes can have */
+    const eyeAt = idxAll('human', 'head', '#241c18');
+    row.eyes = eyeAt.length;
+    if (eyeAt.length === 2) {
+      row.humanEyeL = both('human', 'head', eyeAt[0]);
+      row.humanEyeR = both('human', 'head', eyeAt[1]);
+    }
     g.creatures = was.list; g.thirdPerson = was.tp; g.hover = was.hover; g.mode = was.mode;
     g._camFrame = was.frame; g.cam.d = was.camD; g.cam.fov = was.camFov; g.camReady = was.camReady;
     p.x = was.px; p.y = was.py; p.z = was.pz; p.yaw = was.yaw; p.pitch = was.pitch; p.form = was.form;
@@ -18377,31 +18476,51 @@ What was measured before any of this was fixed, over 180 frames of walking
     g.time = 420 * 0.42; g.updateEnv();
     return { spot, buried, row };
   });
-  /* The step measures one box at a time, so the two rows it cannot lie about are
-     the trunks themselves: if taking a body's own trunk box away moves a tenth of
-     the frame, the measure sees the body, and a marking worth a thousandth of the
-     frame is worth something. The bounds below are cut from what the same run
-     measures, never from what the boxes are sized. */
+  /* The step measures one box at a time, so the rows it cannot lie about are the
+     body's own trunk and skull: if taking one of those away moves no pixel, the
+     measure is not looking at the body at all, and a marking worth a few hundred
+     pixels means nothing. The bounds below are cut from what the same run
+     measures, never from what the boxes are sized.
+     The person is the body this is asked of, and that body now carries two
+     markings and nothing else: its hair and its eyes. The collar, belt, satchel,
+     strap, brow, nose and mouth that used to be drawn on it are gone, so the
+     question "did the marking reach the frame" is asked of what is left. */
   const mr = marks.row || {};
   check('no box of a body is buried inside a box of the same part', marks.buried && marks.buried.length === 0, marks.buried);
   check('the person is drawn, and the coat owns pixels', mr.humanCoat && mr.humanCoat.px > 300, mr.humanCoat);
-  check('the person\'s collar owns pixels of its own', mr.humanCollar && mr.humanCollar.px > 300, mr.humanCollar);
-  /* The side reading, not the better of the two: a ruff is a ring round a neck,
-     so what it is worth seen along the body is what a collar is for. Seen along
-     the body it owns 238 pixels of frame now and owned 73 with the faces wound
-     inward, when the lens was looking at the inside of the far side of a body
-     rather than at the neck standing in front of it. */
-  check('the ruff shows from the side, which is where a collar has to show',
-    mr.humanCollar && mr.humanCollar.side > 150, mr.humanCollar);
-  check('the collar is worth the head it wraps',
-    mr.humanCollar && mr.humanSkull && mr.humanCollar.px > mr.humanSkull.px * 0.3, marks);
+  /* The hair is two boxes standing out of the skull on different sides, so they
+     are read from different places: the crown is buried along the body (181 px of
+     frame) and reaches the lens only from over it (688), and the nape reaches it
+     along the body, from behind (959), which is the side a player sees when the
+     body walks away. Taken together the two are worth more of the frame than the
+     skin of the skull they leave showing (1647 against 968): a head that large is
+     read as hair, and a head of hair that only shows where the skull shows is a
+     bald skull. */
+  check('the person\'s hair owns pixels of its own',
+    mr.humanCrown && mr.humanNape && mr.humanCrown.px > 300 && mr.humanNape.px > 300, mr);
+  check('the crown of hair is read from over the body, which is the side it stands out',
+    mr.humanCrown && mr.humanCrown.above > 300 && mr.humanCrown.above > mr.humanCrown.side, mr.humanCrown);
+  check('the hair at the back of a head shows from behind, which is where the back of a head has to show',
+    mr.humanNape && mr.humanNape.side > 300, mr.humanNape);
+  check('and the head is read as hair and not as a bald skull',
+    mr.humanCrown && mr.humanNape && mr.humanSkull &&
+    mr.humanCrown.px + mr.humanNape.px > mr.humanSkull.px, marks);
+  /* The face is two dark plates and nothing else: no brow, no nose, no mouth. At
+     the shot the game films a person with, 5.55 m, the two of them own 30 and 29
+     pixels of frame seen along the body and 34 read from over it -- fewer than
+     any other claim about a picture in this file is made with, and they are the
+     whole of what that face says. So the bound here is cut off the pixels
+     themselves: a plate that reaches none of them is not drawn, and a person with
+     no eyes on screen has no face. */
+  check('the eyes reach the frame the game films that face with',
+    mr.humanEyeL && mr.humanEyeR && mr.humanEyeL.px > 20 && mr.humanEyeR.px > 20, mr);
   /* A pixel count only means something if the shot it was counted off is the shot
      the game really films with: the person from 5.55 m at 84 degrees, which is
      what `N.CAM.shotFor` gives a 1.8 m body at its own eye plus the 8 degrees
      the third-person lens adds. If it drifts, every bound below drifts with it. */
   check('the rows were counted off the shot the game films that body with',
-    mr.humanCollar && mr.humanCollar.fov === 84 && mr.humanCollar.d > 5.4 && mr.humanCollar.d < 5.7,
-    mr.humanCollar);
+    mr.humanCoat && mr.humanCoat.fov === 84 && mr.humanCoat.d > 5.4 && mr.humanCoat.d < 5.7,
+    mr.humanCoat);
 
   /* Every other frame step here pins its own shot, and that is right for asking
      a question about a marking or a joint. Nothing in the file asks the one
@@ -18419,14 +18538,26 @@ What was measured before any of this was fixed, over 180 frames of walking
      asks for, stood 45 px tall and owned 2,020 px -- 0.46 of the person's share
      of the frame, where the rule claims 1. Held to the share instead, same size
      of frame: 108 px tall and 10,110 px of body. The person's numbers did not
-     move by one pixel, because the share is calibrated on the person's own shot.
+     move by one pixel, because the share is calibrated on the person's own shot
+     -- but that is the lens, not the body: what a body covers of that frame
+     belongs to its model, and this model has been redrawn since, so the numbers
+     to read now are the ones this step prints.
 
      The bounds below are the same reading in this file's own 900x560 frame: a
-     person 2,188 px of body across 105 rows, 0.188 of the frame's height; the
-     animal 6,947 px of body across 91 rows, 0.163 of the height. The rest of
-     that gap is the drawn model standing shorter than the collision box the rule
-     is asked with, and it is left as what it is rather than hidden in a bound
-     of 1. */
+     person fills 106 of the 560 rows -- 0.189 of the frame's height -- and owns
+     just over three thousand pixels of it; the animal, filmed at the 1.19 m and
+     108 degrees its own body asks for, fills 85 rows, 0.152, and owns just over
+     six thousand. Both sit under the 0.219 that `CAM.share` aims at, and the two
+     are not the same kind of number: the share is worked out of a body's height
+     (`shotFor` solves the distance for it, and `FRAME_SHARE` is written as the
+     angle a 1.8 m body stands at 5.55 m), while `frameShare` here is rows of
+     picture counted off the frame the game drew. A body does not fill the frame
+     its own height is framed by, and that gap is left visible rather than hidden
+     in a bound of 1. The person's row is bounded at 0.17 of the height -- a body
+     of this height at this distance draws it -- and the animal's against the
+     person's: 0.6 of the height share and 0.5 of the pixels, because what this
+     step is for is that a body is filmed at its own size and not at a third of
+     it. */
   const film = await step('theAnimalIsFilmedAtTheSizeTheBodyIs', () => {
     const g = window.game, N = window.FRUTARIA, p = g.player, gl = g.R.gl, W = g.world;
     const was = { tp: g.thirdPerson, hover: g.hover, mode: g.mode, time: g.time,
@@ -19185,9 +19316,11 @@ What was measured before any of this was fixed, over 180 frames of walking
     !joint.error && joint.shots.every((s) => s.drift === 0),
     joint.error || joint.shots.map((s) => [s.id, s.side, s.drift]));
   check('the id buffer knows which part drew a pixel: over nine tenths of an animal told apart,',
-    // the person excepted: at the shot the game films them with they are about
-    // 1500 pixels wide, and twelve markers 17 degrees apart cannot tell 12 parts
-    // apart over so few pixels -- which is why nothing below is claimed of them
+    // the person excepted: at the shot the game films them with, the whole body
+    // is 1985 to 2444 pixels of frame across the four bearings, and eleven parts
+    // cannot be told apart over so few -- this step attributes 86.6 to 88.6 per
+    // cent of them, where it asks nine tenths of an animal, which is why nothing
+    // below is claimed of the person
     !joint.error && joint.shots.filter((s) => s.id !== 'human').every((s) => s.cover > 90) &&
       joint.shots.filter((s) => s.id === 'human').every((s) => s.cover > 70),
     joint.error || joint.shots.map((s) => [s.id, s.side, s.cover, s.sep, s.parts]));

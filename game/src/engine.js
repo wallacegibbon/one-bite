@@ -53,7 +53,7 @@
     },
     rotX(o, a) { const c = Math.cos(a), s = Math.sin(a); M4.ident(o); o[5] = c; o[6] = s; o[9] = -s; o[10] = c; return o; },
     /* The one rotation that turns a model to a heading. Models are authored
-       facing +Z (the human's eyes and nose sit at +Z, its hair at -Z), while a
+       facing +Z (the human's eyes sit at +Z, its hair at -Z), while a
        heading of `yaw` means the direction (sin yaw, -cos yaw): yaw 0 is north
        (-Z) and yaw grows toward +X. The angle that carries +Z onto that
        direction is PI - yaw. Writing `yaw + PI` -- which every call site used
