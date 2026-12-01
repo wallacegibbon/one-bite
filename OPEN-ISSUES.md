@@ -1629,7 +1629,7 @@ the game actually drew. A person fills **0.189** of the height -- 106 of 560 row
 The comment that came with that step explained the gap as "the drawn model
 standing shorter than the collision box the rule is asked with". The person's
 model has just been redrawn to stand at exactly its box's height -- `MODEL_H`
-times the record's scale is 1.80 m and the top of its hair is at 1.80 -- and what
+times the record's scale is 1.80 m and the top of its helmet is at 1.80 -- and what
 the step measures moved from **0.188** to **0.189**. So that explanation is not
 the reason.
 

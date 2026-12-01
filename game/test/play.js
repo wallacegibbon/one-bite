@@ -1689,18 +1689,27 @@ const { sim } = require('./simwait');
     };
     const px = new Uint8Array(W * H * 4);
     /* Where the head is on screen, and how much of it to read, both come out of
-       the model: the head part's own boxes give the centre to sample at and the
-       width to size the patch by. A head that changes size -- and this one is
-       now 38% of the body it belongs to -- must not leave the sample sitting on
-       the shoulders or on the sky, and neither is a thing a fixed pixel box
-       would notice: it would read a dark shirt or a dark cloud and call it hair.
-       The head turns with the body, so the reach asked with is the head's own
-       narrower one, and the patch is half of it, centred: that is head at every
-       heading. The face is skin (#d8a884) with two dark plates on it, and the
-       back of the head is hair (#33241d). */
+       the model: the boxes that carry the face's colour (#d8a884) give the centre
+       to sample at and the width to size the patch by. A head that changes size
+       -- and this one is now a quarter of the body it belongs to -- must not
+       leave the sample sitting on the shoulders or on the sky, and neither is a
+       thing a fixed pixel box would notice: it would read a dark shirt or a dark
+       cloud and call it hair. The head turns with the body, so the reach asked
+       with is the head's own narrower one, and the patch is half of it, centred:
+       that is head at every heading.
+       The sample is the skin of the head, not the whole of the head. What this
+       step tells apart is a face and the back of a head -- skin with two dark
+       plates on one side, hair (#33241d) on the other. A helmet over the crown
+       (#67b8b1) is neither, and the head part's bounding box now reaches up into
+       it: aimed there, the patch would carry the same bright band at every
+       heading, which says something about the rim and nothing about which way the
+       body is going. The skin of the head is exactly the band where a head has a
+       face or has hair -- the rim stands above it, the neck below it -- so at
+       every heading the patch holds head and nothing else. */
     const hp = N.MODELS[p.modelId].parts.find(q => q.name === 'head');
     let hx0 = 1e9, hx1 = -1e9, hy0 = 1e9, hy1 = -1e9, hz0 = 1e9, hz1 = -1e9;
     for (const b of hp.boxes) {
+      if (b[6] !== '#d8a884') continue;            // the skin, and only the skin
       hx0 = Math.min(hx0, b[0]); hx1 = Math.max(hx1, b[0] + b[3]);
       hy0 = Math.min(hy0, b[1]); hy1 = Math.max(hy1, b[1] + b[4]);
       hz0 = Math.min(hz0, b[2]); hz1 = Math.max(hz1, b[2] + b[5]);
@@ -1747,13 +1756,16 @@ const { sim } = require('./simwait');
     facing.unit && facing.unit.every(u => Math.abs(u.dx) < 1e-3 && Math.abs(u.dz) < 1e-3), facing.unit);
   check('the clearing is clear on all four sides', facing.spot !== undefined, facing);
   check('from behind, every heading shows the back of the head', facing.away && facing.away.every(v => v.lum < 45), facing);
-  // A joint is lit as well as drawn (see docs 07), and a face is a stack of thin
-  // plates hugging a skull, so a face now measures darker than it used to: hair
-  // reads 30 and skin 61-66 (before the crease: hair 34, skin 69-78). The bounds
-  // are cut off those numbers, not off each other - hair sits 15 below the line
-  // at 45, skin sits at least 16 above it, and the front/back gap is 31 against
-  // a bound of 20: what must not survive a change is the difference between the
-  // two sides of the same head, which is the whole of what this step measures.
+  /* The bounds are cut off the numbers the step prints, and the sample being the
+     skin of the head and nothing else is what puts them far apart: at the four
+     headings the back of a head reads 23, 23, 23 and 35 while the face reads 122,
+     123, 123 and 124. The brightest of the backs is the first heading, and it is
+     also the largest patch the step reports -- span 10 against the 7 or 8 of the
+     other three, which is the third-person lens standing nearer the body at that
+     heading. The bound sits at 45 between the two sets: the darkest face is 77
+     above it, the brightest back 10 below, and the gap between the two sides of
+     one head is 87 against a bound of 20. What must not survive a change is that
+     gap, which is the whole of what this step measures. */
   check('turned round, every heading shows a face', facing.toward && facing.toward.every(v => v.lum > 45), facing);
   check('the two are the same body seen from two sides, not an empty frame',
     facing.away && facing.away.every((v, i) => facing.toward[i].lum - v.lum > 20), facing);
@@ -18254,7 +18266,7 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('the toes of a foot touch nothing and keep the whole face', isWhole(crease.frogToe), crease.frogToe);
   check('a trouser is shaded under the hip it turns on', isSpread(crease.thighTop), crease.thighTop);
   check('a sleeve is shaded in the armpit it hangs from', isSpread(crease.armpit), crease.armpit);
-  check('the top of a head is shaded all over under its hair',
+  check('the top of a head is shaded all over under the rim of its helmet',
     !!crease.skullTop && Math.max(...crease.skullTop) - Math.min(...crease.skullTop) < 0.01 &&
     Math.min(...crease.skullTop) < 0.9, crease.skullTop);
   check('a box nothing overhangs keeps its faces whole: the boot stays whole', crease.bootCrease === 0, crease.bootCrease);
@@ -18467,7 +18479,7 @@ What was measured before any of this was fixed, over 180 frames of walking
     const row = {};
     row.humanCoat = both('human', 'torso', 0);
     row.humanSkull = both('human', 'head', 0);
-    row.humanCrown = both('human', 'head', idx('human', 'head', '#3a2a22'));
+    row.humanHelm = both('human', 'head', idx('human', 'head', '#67b8b1'));
     row.humanNape = both('human', 'head', idx('human', 'head', '#33241d'));
     /* one pair, one colour, two boxes: asked apart, because one plate drawn and
        the other not is exactly the failure a pair of eyes can have */
@@ -18489,30 +18501,35 @@ What was measured before any of this was fixed, over 180 frames of walking
      measure is not looking at the body at all, and a marking worth a few hundred
      pixels means nothing. The bounds below are cut from what the same run
      measures, never from what the boxes are sized.
-     The person is the body this is asked of, and that body now carries two
-     markings and nothing else: its hair and its eyes. The collar, belt, satchel,
-     strap, brow, nose and mouth that used to be drawn on it are gone, so the
-     question "did the marking reach the frame" is asked of what is left. */
+     The person is the body this is asked of, and that body carries a helmet,
+     hair at the back of its head, and eyes -- and nothing else. The collar,
+     belt, satchel, strap, brow, nose and mouth that used to be drawn on it are
+     gone; the helmet is there because the player asked for the one the reference
+     rider wears. "Did it reach the frame, and from where" is asked of all three. */
   const mr = marks.row || {};
   check('no box of a body is buried inside a box of the same part', marks.buried && marks.buried.length === 0, marks.buried);
   check('the person is drawn, and the coat owns pixels', mr.humanCoat && mr.humanCoat.px > 300, mr.humanCoat);
-  /* The hair is two boxes standing out of the skull on different sides, so they
-     are read from different places: the crown reads 225 px of frame along the
-     body and 762 from over it, which is the side it stands out, and the nape
-     reads 725 along the body, from behind, which is the side a player sees when
-     the body walks away. Together the two are worth far more of the frame than
-     the skin of the skull leaves showing (1487 against 492): a head is read as
-     hair, and a head of hair that only shows where the skull shows is a bald
-     skull. */
-  check('the person\'s hair owns pixels of its own',
-    mr.humanCrown && mr.humanNape && mr.humanCrown.px > 300 && mr.humanNape.px > 300, mr);
-  check('the crown of hair is read from over the body, which is the side it stands out',
-    mr.humanCrown && mr.humanCrown.above > 300 && mr.humanCrown.above > mr.humanCrown.side, mr.humanCrown);
+  /* A helmet is the one thing this body wears, and it is asked the one question
+     this step asks of anything drawn on a body: does the box reach the frame, and
+     from where. It covers the crown, so the helmet and the hair under it are read
+     from different places, and what each is worth of the frame at the shot the
+     game films a person with says which: the helmet reads 322 px along the body
+     and 852 from over it -- it is the top of the body, so over it is its own best
+     side -- and the hair reads 476 along the body, from behind, which is the side
+     a player is shown when the body walks away. The skin of the skull, carved
+     under the rim, is worth 375 on its own and 265 read from over the body. So
+     the helmet and the hair together are worth 1328 of the frame against those
+     375: a head is read as what covers it and what hangs off it, and a head that
+     shows only where its own skin shows is a bald skull. */
+  check('the person wears a helmet, and the hair under it owns pixels of its own',
+    mr.humanHelm && mr.humanNape && mr.humanHelm.px > 300 && mr.humanNape.px > 300, mr);
+  check('read from over the body the crown of a head is the helmet, not the skin of the skull',
+    mr.humanHelm && mr.humanSkull && mr.humanHelm.above > 300 && mr.humanHelm.above > mr.humanSkull.above, mr);
   check('the hair at the back of a head shows from behind, which is where the back of a head has to show',
     mr.humanNape && mr.humanNape.side > 300, mr.humanNape);
-  check('and the head is read as hair and not as a bald skull',
-    mr.humanCrown && mr.humanNape && mr.humanSkull &&
-    mr.humanCrown.px + mr.humanNape.px > mr.humanSkull.px, marks);
+  check('and the head is read as helmet and hair and not as a bald skull',
+    mr.humanHelm && mr.humanNape && mr.humanSkull &&
+    mr.humanHelm.px + mr.humanNape.px > mr.humanSkull.px, marks);
   /* The face is two dark plates and nothing else: no brow, no nose, no mouth. At
      the shot the game films a person with, 5.55 m, the two of them own 30 and 29
      pixels of frame seen along the body and 33 read from over it -- fewer than
@@ -19357,8 +19374,8 @@ What was measured before any of this was fixed, over 180 frames of walking
     joint.error || joint.shots.map((s) => [s.id, s.side, s.drift]));
   check('the id buffer knows which part drew a pixel: over nine tenths of an animal told apart,',
     // the person excepted: at the shot the game films them with, the whole body
-    // is 1912 to 2604 pixels of frame across the four bearings, and eleven parts
-    // cannot be told apart over so few -- this step attributes 86.7 to 90.3 per
+    // is 1924 to 2626 pixels of frame across the four bearings, and eleven parts
+    // cannot be told apart over so few -- this step attributes 86.6 to 91.5 per
     // cent of them, where it asks nine tenths of an animal, which is why nothing
     // below is claimed of the person
     !joint.error && joint.shots.filter((s) => s.id !== 'human').every((s) => s.cover > 90) &&

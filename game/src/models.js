@@ -38,8 +38,10 @@
        legs a quarter of the height and read as a head with a body under it.
        1 unit = 0.18 m at the form's scale, 10 units = 1.80 m: legs 3.75 units
        from the ground to the hip, torso 3.75 from the hip to the neck, head 2.5
-       from the neck to the crown. The face carries eyes and hair only: no brow,
-       no nose, no mouth.
+       from the neck to the crown. The face carries eyes and nothing else: no
+       brow, no nose, no mouth, and no copy of the reference's beard. What the
+       head carries is the helmet that rider has on, which the player asked for
+       by name.
        Two of the reference's measures do not survive the game's own laws, and
        both fail the same way. The reference's torso is as wide as its head and
        its arms as wide again, which at this scale is a body over 0.8 m across:
@@ -55,15 +57,26 @@
        shoulder to elbow, hip to knee -- or it reads as furniture sliding
        around, so the arms and legs keep their two segments and the head keeps
        its hinge; what is gone is the furniture: belt, collar, satchel, strap,
-       buckle, separate hands.
+       buckle, separate hands. The one thing worn is worn as plainly as the rest
+       of the body is built: one box over the crown, no peak, no strap, no plume.
        The height stays at exactly the box: `MODEL_H` of the model times the
        record's scale is the answer to "how far off the ground is this body",
        which the water and the flight of a jump are asked with, and the
-       third-person shot is sized from the same figure. The crown of hair is the
+       third-person shot is sized from the same figure. The helmet is the
        highest box, so the height is the whole head and the skull is carved
-       under it; nothing stands above it, and the eye plates stay where the
-       metre figure below puts the lens -- 0.44 of the way up this head, which is
-       where a blocky head carries its eyes. */
+       under it; nothing stands above it.
+       Where its rim sits is where this body and the reference part company, and
+       the reason is the lens. That rider's helmet is a little over a quarter of
+       its head and its rim ends at the top of its eyes. This body's eye row is
+       not free to move: `eye` is authored in metres against the collision box,
+       the first-person lens and the opening camera are both built off that
+       number, and the eye plates stay where it puts them -- 0.44 of the way up
+       this head, which is where a blocky head carries its eyes. A rim that
+       clears those plates therefore makes a cover 0.4 of the head's height where
+       the reference's is a little over 0.25: the helmet is deeper than the
+       reference's, and the eye row it is deep because of is a fixed one. The
+       rim's colour is the reference's own, sampled off the screenshot: the band
+       across its crown reads #6bc1ba and #63b2ab, whose mean is #67b8b1. */
     human: {
       eye: 1.55,
       parts: [
@@ -83,14 +96,22 @@
           [-1.15, 4.8, -0.8, 2.3, 2.7, 1.6, '#4a5a78']            // chest
         ] },
         { name: 'head', parent: 'torso', pivot: [0, 7.5, 0], anim: 'nod', boxes: [
-          [-1.25, 7.5, -1.25, 2.5, 2.4, 2.5, '#d8a884'],          // skull, under the crown
-          /* the hair stands out past the head it covers, and it is the top of
-             the body: a box flush with the face it shades has no volume beyond
-             that face and gets no say, and a cap lying level with the top of a
-             skull shades none of it. Standing down the sides to 0.7 below the
-             crown, it leaves the face below it bare for the eyes. */
-          [-1.3, 9.3, -1.3, 2.6, 0.7, 2.6, '#3a2a22'],            // hair, over the crown
-          [-1.3, 7.5, -1.35, 2.6, 2.4, 0.5, '#33241d'],           // hair, round the back
+          [-1.25, 7.5, -1.25, 2.5, 1.5, 2.5, '#d8a884'],          // skull, under the helmet
+          /* The helmet covers the crown, so the hair is what is left below it:
+             a band down the back of the head, standing 0.1 out past the skull
+             it belongs to, from the neck up to the rim. A head wearing a
+             helmet is read as the helmet from over it and as hair from behind,
+             and behind is where a player is left looking when the body walks
+             away. */
+          [-1.3, 7.5, -1.35, 2.6, 1.5, 0.5, '#33241d'],           // hair, round the back
+          /* One box, and it is the top of the body: the height is the collision
+             box's and the skull is carved under the rim. The rim stands 0.1 out
+             past the skull on every side -- a cover lying level with the top of
+             a skull has no volume beyond that face and shades none of it -- and
+             its lower edge is 0.18 above the eye plates, which is as near the
+             reference's rim gets on a body whose eye row is fixed (see the note
+             at the top of this model). */
+          [-1.35, 9.0, -1.35, 2.7, 1.0, 2.7, '#67b8b1'],          // helmet, over the crown
           /* the eyes, and nothing else on the face. They are drawn where the
              metre figure above says the eye is: eyePos() puts the first-person
              lens at `eye` metres above the feet and the opening camera is
