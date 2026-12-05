@@ -91,7 +91,17 @@ const LANGS = [
   }
 ];
 
-const readIn = (L, f) => fs.readFileSync(path.join(L.dir, f), 'utf8');
+/* A chapter that is not there is a problem this script reports; it is not a
+   crash the script dies of. Every reader of a chapter goes through here, so a
+   missing file reads as no text at all and the checks that read it say what is
+   missing (section 8 names the absent chapters). Before this the run ended in a
+   TypeError the moment a chapter was taken away -- and a stack trace where a
+   report belongs is the one outcome a checker may not have, because a run that
+   throws is also a run that exits non-zero, and anything watching its exit code
+   reads a dead checker as a caught error. */
+const readIn = (L, f) => {
+  try { return fs.readFileSync(path.join(L.dir, f), 'utf8'); } catch { return ''; }
+};
 
 /* The docs write a count as a word sometimes and with a thousands comma other
    times ("three fruits", "1,708 columns"); both spellings have to reach the same
@@ -343,7 +353,9 @@ for (const L of LANGS) {
   ];
   const hits = [];
   for (const f of targets) {
-    const txt = fs.readFileSync(f, 'utf8');
+    // a chapter that is not there is reported by section 8; the sweep has nothing
+    // to read in a file that is not on disk, and it must not die looking for it
+    const txt = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '';
     for (const [re, lang] of BANNED)
       for (const m of txt.matchAll(re)) {
         const line = txt.slice(0, m.index).split('\n').length;
@@ -1108,10 +1120,15 @@ for (const L of LANGS) {
     /\b(\d+)\s+columns\s+of\s+it\b/g
   ];
   const quoted = [];
-  for (const f of ['src/entities.js', 'test/play.js']
-      .map(f => path.join(base, f))
-      .concat(['00', '01', '02', '03', '04', '05', '06', '07'].map(n =>
-        path.join(base, '..', 'docs', fs.readdirSync(path.join(base, '..', 'docs')).find(g => g.startsWith(n + '-')))))) {
+  /* The census reads the code and the chapters, and a chapter that is not there
+     is not a file any reader can open: section 8 has already reported it, so this
+     list simply leaves it out. `path.join` given `undefined` is how this block
+     used to end the whole run before it printed a line. */
+  const chapterOf = n => fs.readdirSync(DOCS).find(g => g.startsWith(n + '-'));
+  const sources = ['src/entities.js', 'test/play.js'].map(f => path.join(base, f))
+    .concat(['00', '01', '02', '03', '04', '05', '06', '07'].map(chapterOf).filter(Boolean)
+      .map(g => path.join(DOCS, g)));
+  for (const f of sources) {
     const text = fs.readFileSync(f, 'utf8');
     for (const re of SHELF_PHRASES) {
       let qm;

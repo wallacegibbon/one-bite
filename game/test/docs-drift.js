@@ -25,6 +25,33 @@ const run = () => {
   try { const out = execSync('node game/test/docs-sync.js', { cwd: ROOT, encoding: 'utf8' }); return { code: 0, out }; }
   catch (e) { return { code: e.status, out: (e.stdout || '') + (e.stderr || '') }; }
 };
+/* A checker that died is not a checker that reported. `docs-sync` prints its
+   report, and when it has problems a line beginning with the cross followed by
+   one line per problem. A run that threw exits non-zero all the same, with a
+   stack trace and no report -- which is how this file used to score a missing
+   chapter as caught, when the truth was that the checker had crashed before it
+   could say anything at all. So detection is asked for what it is: a report that
+   names the drift. */
+const seen = (r) => r.code !== 0 && /^✘/m.test(r.out) && /^ {2}- /m.test(r.out);
+const linesOf = (r) => r.out.split('\n').filter(l => l.trim().startsWith('- '));
+/* One place says what a run found, and it is the place that counts. A site that
+   forgot to count itself is therefore impossible: the total at the end of this
+   file is the length of the list this writes to, and every injection the run
+   printed is in it by construction. */
+const made = [];
+const tally = (label, r) => {
+  made.push(label);
+  const ok = seen(r);
+  console.log(`${ok ? 'caught ' : 'MISSED '} [${label}] exit=${r.code}`);
+  if (!ok) missed++;
+  else console.log('        ' + linesOf(r).slice(0, 3).join(' | '));
+};
+/* An injection that could not be planted is this file's own fault -- the text it
+   means to drift is no longer where it says it is -- but it is an attempt made
+   all the same, so it is counted here rather than by a second bookkeeping line.
+   Without this the total below and the "not detected" count could disagree, and
+   a count that cannot add up is worse than no count. */
+const failed = (label, why) => { made.push(label); missed++; console.log(`SETUP FAIL: ${why} [${label}]`); };
 
 const DRIFTS = [
   ['04-fruit-and-transformation.md', '| legendary | 传说 | **12** |', '| legendary | 传说 | **11** |', 'legendary slots'],
@@ -120,39 +147,35 @@ let missed = 0;
 for (const [file, from, to, label] of DRIFTS) {
   const p = path.join(DOCS, file);
   const md = fs.readFileSync(p, 'utf8');
-  if (!md.includes(from)) { console.log(`SETUP FAIL: "${from}" not in ${file}`); missed++; continue; }
+  if (!md.includes(from)) { failed(label, `"${from}" is not in ${file}`); continue; }
   plant(p, md.replace(from, to));
   const r = run();
-  const reported = r.code !== 0;
-  console.log(`${reported ? 'caught ' : 'MISSED '} [${label}] exit=${r.code}`);
-  if (!reported) missed++;
-  else {
-    const line = r.out.split('\n').filter(l => l.trim().startsWith('- ')).slice(0, 3).join(' | ');
-    console.log('        ' + line);
-  }
+  tally(label, r);
   restore();
 }
 
-// missing counterpart file
-touched.add('07-art-audio-technical.md');   // removed here, so it is the one that has to come back
-fs.unlinkSync(path.join(DOCS, '07-art-audio-technical.md'));
-{
+/* Two chapters taken away, and a different one each time: the first injection
+   asks whether the checker survives a chapter that is not on disk, the second
+   asks whether it survives the same thing in a chapter other readers read too.
+   It used to answer both by dying -- `docs-sync` handed `undefined` to
+   `path.join`, threw, and exited non-zero, which this file scored as caught. */
+const drop = (f, label) => {
+  touched.add(f);
+  fs.unlinkSync(path.join(DOCS, f));
   const r = run();
-  console.log(`${r.code !== 0 ? 'caught ' : 'MISSED '} [missing doc] exit=${r.code}`);
-  if (r.code === 0) missed++;
-  else console.log('        ' + r.out.split('\n').filter(l => l.trim().startsWith('- ')).join(' | '));
-}
-restore();
+  tally(label, r);
+  restore();
+};
+drop('07-art-audio-technical.md', 'missing chapter 07');
+drop('04-fruit-and-transformation.md', 'missing chapter 04');
 
 // a stray markdown file left directly in docs/ (the eight numbered docs are the only .md that belong there)
-fs.writeFileSync(path.join(ROOT, 'docs', 'stray.md'), '# stray\n');
 {
+  fs.writeFileSync(path.join(ROOT, 'docs', 'stray.md'), '# stray\n');
   const r = run();
-  console.log(`${r.code !== 0 ? 'caught ' : 'MISSED '} [loose md in docs/] exit=${r.code}`);
-  if (r.code === 0) missed++;
-  else console.log('        ' + r.out.split('\n').filter(l => l.trim().startsWith('- ')).join(' | '));
+  tally('loose md in docs/', r);
+  fs.unlinkSync(path.join(ROOT, 'docs', 'stray.md'));
 }
-fs.unlinkSync(path.join(ROOT, 'docs', 'stray.md'));
 
 // a fixed protagonist name must never come back
 {
@@ -160,9 +183,7 @@ fs.unlinkSync(path.join(ROOT, 'docs', 'stray.md'));
   const bak = fs.readFileSync(p, 'utf8');
   plant(p, bak.replace('### The forager (16) — the name is the player\'s', '### Linnaeus (the forager, 16) — the name is the player\'s'));
   const r = run();
-  console.log(`${r.code !== 0 ? 'caught ' : 'MISSED '} [fixed protagonist name] exit=${r.code}`);
-  if (r.code === 0) missed++;
-  else console.log('        ' + r.out.split('\n').filter(l => l.trim().startsWith('- ')).join(' | '));
+  tally('fixed protagonist name', r);
   plant(p, bak);
 }
 
@@ -172,9 +193,7 @@ fs.unlinkSync(path.join(ROOT, 'docs', 'stray.md'));
   const bak = fs.readFileSync(p, 'utf8');
   plant(p, bak.replace('nameMax 16 characters', 'nameMax 20 characters'));
   const r = run();
-  console.log(`${r.code !== 0 ? 'caught ' : 'MISSED '} [nameMax drift] exit=${r.code}`);
-  if (r.code === 0) missed++;
-  else console.log('        ' + r.out.split('\n').filter(l => l.trim().startsWith('- ')).join(' | '));
+  tally('nameMax drift', r);
   plant(p, bak);
 }
 
@@ -186,14 +205,12 @@ fs.unlinkSync(path.join(ROOT, 'docs', 'stray.md'));
   const p = path.join(ROOT, 'game', 'src', 'entities.js');
   const bak = fs.readFileSync(p, 'utf8');
   const drifted = bak.replace('138 columns of Mirrorlake are that shelf', '137 columns of Mirrorlake are that shelf');
-  if (drifted === bak) { console.log('SETUP FAIL: the shelf count is not where entities.js states it'); missed++; }
+  if (drifted === bak) failed('the one-block shore shelf the entity code quotes', 'the shelf count is not where entities.js states it');
   else {
     let r;
     fs.writeFileSync(p, drifted);
     try { r = run(); } finally { fs.writeFileSync(p, bak); }
-    console.log(`${r.code !== 0 ? 'caught ' : 'MISSED '} [the one-block shore shelf the entity code quotes] exit=${r.code}`);
-    if (r.code === 0) missed++;
-    else console.log('        ' + r.out.split('\n').filter(l => l.trim().startsWith('- ')).slice(0, 2).join(' | '));
+    tally('the one-block shore shelf the entity code quotes', r);
   }
 }
 
@@ -201,5 +218,12 @@ fs.rmSync(BAK, { recursive: true, force: true });
 
 const clean = run();
 console.log(`\nafter restore: exit=${clean.code}`);
+/* A clean tree has to be reported consistent, not merely silent: a run that
+   throws exits non-zero like any failure, and a checker that has said nothing
+   cannot have found anything. The total is the length of the list `tally` writes
+   to, so the number any document quotes is a number this run counted rather than
+   one written down by hand. */
+const cleanSaid = clean.code === 0 && clean.out.includes('全部一致');
+console.log(`${made.length} injections made, ${made.length - missed} of them reported by name, ${missed} not detected`);
 console.log(missed ? `\n✘ ${missed} drift(s) not detected` : '\n✔ every injected drift was detected');
-process.exitCode = missed || (clean.code === 0 ? 0 : 1);
+process.exitCode = (missed || !cleanSaid) ? 1 : 0;
