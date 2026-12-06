@@ -1645,17 +1645,36 @@ nearer the tangent figure than the angular one, and the model's height has
 essentially nothing to do with the gap.
 
 What is left open, and it is small: the measured **0.189** is 106 rows where the
-tangent figure says 101, and nothing here explains the other five rows -- the
-lens may sit closer than the `d` the record of the shot prints (the occlusion
-pull-in is a real path through that code), or the pitch the game settles a
-third-person lens at, or where the grass in front of the feet stops being grass.
+tangent figure says 101, and nothing here explains the other five rows. Two of
+the three candidates that were standing against it are now excluded by the
+step's own record rather than by argument: the step pins the lens's pitch at
+zero, and the distance it prints is the shot's own **5.55 m**, so neither a
+tilt nor an occlusion pull-in is in the frame. What remains is the body's own
+geometry -- the tangent figure is worked for a flat plate at the body's centre
+plane, while a drawn body has depth and the lens is aimed at 0.68 of its height
+rather than at its middle -- and it is reported, not asserted, because the same
+arithmetic does not close for the animal.
+
+Two things moved while this was being settled. The tangent figure is no longer
+a hand calculation: the step prints it beside the angular one as `shareTan`,
+**0.180** for the person and **0.152** for the animal, and the animal's measured
+share is that figure exactly (**0.152** against **0.152**) -- so for the animal
+the whole of the gap between the law and the picture is the tangent, and the
+drawn frog standing shorter than its collision box is not what the frame shows.
+And 07's camera paragraph was carrying the frame figures from before the body
+was redrawn (**2,188** px across **105** rows at **0.188**, and **6,947** across
+**91** at **0.163**) where the committed run prints **3,138** / **106** /
+**0.189** and **6,351** / **85** / **0.152**; they are re-pinned to the run.
+
 Nothing is hidden by any of it: the step holds a person at 0.17 of the height and
 an animal at 0.6 of a person's share, which is a question about being filmed at
 one's own size, not about matching `FRAME_SHARE`. What the open question really
-is: the share the lens is sized by is not the share a frame can show, and if the
-law is ever to be asked of the picture as well as of the body, it is the tangent
-one that has to be written down -- at which `shotFor` would put a person at
-**4.57 m** rather than 5.55 for the same claimed share.
+is: the share the lens is sized by is not the share a frame can show. The
+tangent one is now written down and printed beside it, but `shotFor` has not
+been moved onto it, and that is a decision rather than an oversight -- at the
+tangent share a person would stand at **4.57 m** rather than 5.55, which would
+move every frame number this chapter counts off a person's shot, to settle a
+question about which of two shares a sentence meant.
 
 Human instructions, verbatim, still in force:
 

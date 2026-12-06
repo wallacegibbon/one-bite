@@ -18711,6 +18711,16 @@ What was measured before any of this was fixed, over 180 frames of walking
         drawn: { meshes: askedA, body: bodyA, nan: nan, out: takenOut,
           tris: frameA.tris, trisWithout: frameB.tris },
         shareFov: +(2 * Math.atan(h / (2 * lens.d)) / (lens.fov * Math.PI / 180)).toFixed(3),
+        /* The share the law names is a ratio of **angles**, and `CAM.shotFor`
+           inverts it, so it is exact about the lens and silent about the
+           picture: a frame lays a scene out in tangents, not in angles, and the
+           share of a frame a flat body of height h at distance d can cover is
+           (h/d) over 2 tan(fov/2). The two agree only near the axis, and a body
+           at this shot in this field of view is not near it -- so the number a
+           document may quote for "how much of the frame the body fills" is this
+           one, printed beside the angular one rather than worked out by hand
+           from the two figures above it. */
+        shareTan: +((h / lens.d) / (2 * Math.tan(lens.fov * Math.PI / 360))).toFixed(3),
         bodyPx: px, tall: rhi - rlo + 1, frameShare: +((rhi - rlo + 1) / Hd).toFixed(3),
         readsPct: +(100 * reads / Math.max(1, px)).toFixed(1),
         contrast: +((sumBody - sumBehind) / Math.max(1, px)).toFixed(1),
