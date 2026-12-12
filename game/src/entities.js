@@ -3911,84 +3911,7 @@
          shoved into that one takes the whole field with it. Of the ways the world
          allows, the one taken is the one that leaves the body least deep in
          anybody else. */
-      if (game && game.creatures) {
-        /* How far the neighbours may move this body in the whole frame. The bound
-           below it is per pair -- half the way out of that one overlap, at the rate
-           the world's own corrections work at -- and a pair is the whole of it when
-           a body is in one body. It is not the whole of it when a body is in five:
-           the pairs are taken one after another and each takes its turn at the same
-           body, so the frame can move it several times over, and the field of the
-           sunken tower is where that showed. Ten lamps were once sampled into a disc
-           of radius four round the tower whose wet part was 29 cells of 49, and the
-           room a birth asked its own kind for was 0.83 m, so even with the birth
-           taking the roomiest of the places it would accept, eight of the ten were
-           put down inside a neighbour every time the valley was made; the field then
-           spent the watch
-           undoing what it was born with, and measured over 150-second watches of a
-           page the way a player meets it, before this bound, the worst single frame
-           moved a lamp 0.156 m at a sixtieth of a second -- 9.4 m/s, against the
-           2.2 m/s its row says it swims at and the 0.92 m/s it wanders at. A bell
-           thrown across its own field at four times its top speed is not a lamp
-           drifting. So the frame has a budget, and the budget is the body's own
-           speed: the crowd may move a body, but never faster than the body can
-           move itself, and a deep overlap then takes a few more frames to undo
-           along the same way out rather than being paid for in one fling. */
-        const topSpeed = (inWater && sp.swimSpeed) ? sp.swimSpeed : (sp.speed || 3);
-        let shoveLeft = Math.max(0.02, topSpeed * dt);
-        // how deep this body is in anybody at all, before anything is shoved
-        let nowIn = 0;
-        for (const q of game.creatures) {
-          if (q === this) continue;
-          const k = bodyClash(this, this.x, this.z, q);
-          if (k && k.pen > nowIn) nowIn = k.pen;
-        }
-        for (const o of game.creatures) {
-          if (shoveLeft <= 1e-9) break;            // this body has been moved enough
-          if (o === this) continue;
-          if (this.y >= o.y + o.tall || o.y >= this.y + o.tall) continue;
-          const c = bodyClash(this, this.x, this.z, o);
-          if (!c) continue;
-          const push = Math.min(c.pen * 0.5 + 0.004,
-                                Math.max(0.02, 6 * dt), shoveLeft);
-          let best = null, bestKey = 1e9;
-          for (const [vx, vz] of [[c.ux, c.uz], [-c.uz, c.ux], [c.uz, -c.ux]]) {
-            const nx = this.x + vx * push, nz = this.z + vz * push;
-            if (!bodyRoom(world, this, nx, nz)) continue;
-            /* And the place it is put in has to be a place the body is not inside.
-               `bodyRoom` asks about the ground the body would stand on; the law
-               further up that keeps a body out of the world asks about the body's
-               own cell, and the two are not the same question. A file of four frogs
-               packed closer than their own trunks, the front one 0.15 m off a shore
-               of stone that runs up through the height they float at, was shoved
-               into that stone: 8 frames of a body inside the bank, the front one
-               inside block 4 at 47.96, and the law further up then lifting it out
-               of the stone at 0.13 m a frame and on to the crown of the bank at
-               13.0, where it stayed -- a body the lake is holding up, stood on the
-               bank's stone by its own neighbours -- which is the handful of frames
-               the flock step of the suite
-               counts when it says a frog spent a frame inside the world (1 to 5 of
-               the 2400 wet frames of its window, on some pages and not on others).
-               The way out of a neighbour is not a way into the world: when the
-               shortest way is the bank, this body takes the way round or stays where
-               it is and lets the other one go round on its own turn. */
-            if (bodyInSolid(world, this, nx, nz)) continue;
-            let inMost = 0, pair = 0;
-            for (const q of game.creatures) {
-              if (q === this) continue;
-              if (Math.abs(q.x - nx) > 2 || Math.abs(q.z - nz) > 2) continue;
-              const k = bodyClash(this, nx, nz, q);
-              if (!k) continue;
-              if (k.pen > inMost) inMost = k.pen;
-              if (q === o) pair = k.pen;
-            }
-            /* A shove that leaves the body deeper in somebody than it is now is
-               not a way out, it is the same crowd through another door. */
-            const key = inMost <= nowIn + 1e-3 ? pair : 1e3 + inMost;
-            if (key < bestKey - 1e-6) { bestKey = key; best = [nx, nz]; }
-          }
-          if (best) { this.x = best[0]; this.z = best[1]; shoveLeft -= push; }
-        }
-      }
+      if (game && game.creatures) this.resolveCrowd(game, world, dt, inWater);
 
       /* The same attitude rule the player's own body has: a body the water is
          holding up points along the path it is actually taking, and a body on
@@ -4014,6 +3937,89 @@
       if (dp < (this.sp.scale || 0.2) * 8 + 0.8 && this.state === 'chase') game.onCreatureTouch(this, dt);
       walkGait(this, sp.model, sp.scale, N.walkMove(this.speed, sp.speed),
         this.x - gx, this.z - gz, this.speed, dt);
+      this.retireStalledErrand();
+    }
+
+    resolveCrowd(game, world, dt, inWater) {
+      /* How far the neighbours may move this body in the whole frame. The bound
+         below it is per pair -- half the way out of that one overlap, at the rate
+         the world's own corrections work at -- and a pair is the whole of it when
+         a body is in one body. It is not the whole of it when a body is in five:
+         the pairs are taken one after another and each takes its turn at the same
+         body, so the frame can move it several times over, and the field of the
+         sunken tower is where that showed. Ten lamps were once sampled into a disc
+         of radius four round the tower whose wet part was 29 cells of 49, and the
+         room a birth asked its own kind for was 0.83 m, so even with the birth
+         taking the roomiest of the places it would accept, eight of the ten were
+         put down inside a neighbour every time the valley was made; the field then
+         spent the watch
+         undoing what it was born with, and measured over 150-second watches of a
+         page the way a player meets it, before this bound, the worst single frame
+         moved a lamp 0.156 m at a sixtieth of a second -- 9.4 m/s, against the
+         2.2 m/s its row says it swims at and the 0.92 m/s it wanders at. A bell
+         thrown across its own field at four times its top speed is not a lamp
+         drifting. So the frame has a budget, and the budget is the body's own
+         speed: the crowd may move a body, but never faster than the body can
+         move itself, and a deep overlap then takes a few more frames to undo
+         along the same way out rather than being paid for in one fling. */
+      const topSpeed = (inWater && this.sp.swimSpeed) ? this.sp.swimSpeed : (this.sp.speed || 3);
+      let shoveLeft = Math.max(0.02, topSpeed * dt);
+      // how deep this body is in anybody at all, before anything is shoved
+      let nowIn = 0;
+      for (const q of game.creatures) {
+        if (q === this) continue;
+        const k = bodyClash(this, this.x, this.z, q);
+        if (k && k.pen > nowIn) nowIn = k.pen;
+      }
+      for (const o of game.creatures) {
+        if (shoveLeft <= 1e-9) break;            // this body has been moved enough
+        if (o === this) continue;
+        if (this.y >= o.y + o.tall || o.y >= this.y + o.tall) continue;
+        const c = bodyClash(this, this.x, this.z, o);
+        if (!c) continue;
+        const push = Math.min(c.pen * 0.5 + 0.004,
+                              Math.max(0.02, 6 * dt), shoveLeft);
+        let best = null, bestKey = 1e9;
+        for (const [vx, vz] of [[c.ux, c.uz], [-c.uz, c.ux], [c.uz, -c.ux]]) {
+          const nx = this.x + vx * push, nz = this.z + vz * push;
+          if (!bodyRoom(world, this, nx, nz)) continue;
+          /* And the place it is put in has to be a place the body is not inside.
+             `bodyRoom` asks about the ground the body would stand on; the law
+             further up that keeps a body out of the world asks about the body's
+             own cell, and the two are not the same question. A file of four frogs
+             packed closer than their own trunks, the front one 0.15 m off a shore
+             of stone that runs up through the height they float at, was shoved
+             into that stone: 8 frames of a body inside the bank, the front one
+             inside block 4 at 47.96, and the law further up then lifting it out
+             of the stone at 0.13 m a frame and on to the crown of the bank at
+             13.0, where it stayed -- a body the lake is holding up, stood on the
+             bank's stone by its own neighbours -- which is the handful of frames
+             the flock step of the suite
+             counts when it says a frog spent a frame inside the world (1 to 5 of
+             the 2400 wet frames of its window, on some pages and not on others).
+             The way out of a neighbour is not a way into the world: when the
+             shortest way is the bank, this body takes the way round or stays where
+             it is and lets the other one go round on its own turn. */
+          if (bodyInSolid(world, this, nx, nz)) continue;
+          let inMost = 0, pair = 0;
+          for (const q of game.creatures) {
+            if (q === this) continue;
+            if (Math.abs(q.x - nx) > 2 || Math.abs(q.z - nz) > 2) continue;
+            const k = bodyClash(this, nx, nz, q);
+            if (!k) continue;
+            if (k.pen > inMost) inMost = k.pen;
+            if (q === o) pair = k.pen;
+          }
+          /* A shove that leaves the body deeper in somebody than it is now is
+             not a way out, it is the same crowd through another door. */
+          const key = inMost <= nowIn + 1e-3 ? pair : 1e3 + inMost;
+          if (key < bestKey - 1e-6) { bestKey = key; best = [nx, nz]; }
+        }
+        if (best) { this.x = best[0]; this.z = best[1]; shoveLeft -= push; }
+      }
+    }
+
+    retireStalledErrand() {
       /* The backstop for a body that cannot get to where it is going. Every
          120 of the body's own frames it is read against where it stood then:
          a body that has covered less than half a metre in them while its
