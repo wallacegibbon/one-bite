@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: this round is two numbers that meant something other than what they were quoted for.
+State at time of writing: this round is a term a water row carried that no branch of the code reading it could reach.
 
 - **The one-block shore was quoted fifteen times and counted by nothing; it is counted now, and it is 138.** `183` stood in seven comments of `src/entities.js`, five of the movement rigs and three sentences of 03 and 07 as the number of Mirrorlake's columns with exactly one cell of water over ground -- the depth `waterHoldsUp` is written at, and the premise of the step gate, the float law and the launch branch. `test/docs-sync.js`'s lake census answers **138**, and the same walk over every one of the authored 160x160 columns answers 2,958 water columns for the whole map, all of them that one lake's, so the scope of the figure is pinned beside it. 183 is not that count on this map or on the map of the commit where those sentences were written (there the census says **187**, the zone having grown from r34 to r38 and the lake from 2,029 columns to 2,958 since); no variant of the definition gives it on either -- the zone's square for its disc, the whole map for the lake, a bed that lets the water-line block count as ground, or the ground read as `surface()`. The fifteen quotations now carry 138 and each is searched for by phrase and compared with the census, in the chapters and in the code alike, with one drift injection mutating a `.js` file so that guard is known to have teeth. The chapter's claim that one cell is "the depth of every shore this valley has" is gone: the shelf is graded -- 138 columns at one cell, 178 at two, 982 at eleven -- and one cell is what a shore *is* where depth is counted in whole cells, the next cell up being already the line where the water holds a body off its bottom. Item 19 carries the rest.
 - **A frame-rate floor in the suite was measuring this machine, and it has been replaced with a clock.** `test/save.js` held that each of the eight saves the game never wrote leaves a world still drawing at least 5 frames a second. Of the eight rounds of suite runs recorded since that floor was written it was red in seven, and its eight numbers repeated to 0.2 fps run after run -- which is not how a machine under a shared load behaves. The control those numbers point at has now been read, and the answer is neither the payload nor the load average. The eight payloads all put the body at the same address, so the only thing that changes across the step is how long that page has been standing there; a page that is never offered a save at all falls the same way (at the desk, over eight seconds of its own clock: 13.6, 12.9, 11.9, 10.1, 9.1, 8.5, 7.9, 7.4 fps, then flat), and so does one payload loaded eight times over (28.2 down to 5.1). What falls with the frame rate is the ground the world is holding: at a standing address the world streams the disc of chunk addresses its own haze reaches (`World.keep`), a millisecond budget's worth of geometry per frame, and the frame rate stops falling the moment that fill stops. The step now records both counts beside its frame rate, so the relation is in the log and not in this file: a run of it gives 131 chunk meshes at 25.6 fps and 609 at 5.0. What `Game.update` takes per frame does not move across that fill -- about 8 ms, its own draw call 1 to 2 of them -- so the growth is in what the page spends outside the game's code, a software rasteriser over more geometry, and it belongs to where a lens is standing, not to what it was asked to load. The check asks the world's own clock now: the update loop must have been handed a full second after every one of the loads, which is what "still running" was trying to say. `test/simwait.js` gained `trySim()` so those readings stay in one record and the verdict stays in the check that reads them. The other frame ratio the bullet below named -- the frogs keeping the water nine frames of every ten -- is a claim about a body staying under a surface and not about a machine, and is untouched.
@@ -1675,6 +1675,40 @@ been moved onto it, and that is a decision rather than an oversight -- at the
 tangent share a person would stand at **4.57 m** rather than 5.55, which would
 move every frame number this chapter counts off a person's shot, to settle a
 question about which of two shares a sentence meant.
+
+## 35. A water row carried a term of the law it did not pick (found re-reading the block table; closed -- the term is gone)
+
+`liquidFogAt()` answers five terms off a block row, and the comment beside it
+says a liquid picks one of the two haze laws: `den` is the air's, one scalar
+weight towards one colour, nothing in the first metre and everything at a
+hundred; `k` is a liquid's, per colour per metre, and it starts eating the red
+in the first metre. Both liquids in this valley state `k`. The one line in the
+environment code that reads the density law's mix term -- `fogCol =
+mix(fogCol, wf.c, wf.t)` -- sits in the `else` of `if (wf.k)`, so no liquid in
+this valley can reach it. `fogT: 0.85` stood on both water rows for the whole
+time the water stated `k`: a number nothing reads, on the two rows that are the
+only liquids there are.
+
+**Why the check did not catch it.** `reach.js` asks "does any file read
+`.field`", not "does any file read THIS record's field" -- a weakness its own
+header states, and the one that let `slots` on a plant look live while nothing
+read it. `b.fogT` is a property access, so the field scored as read. The block
+table's read-detection matches `bd.` and `nbd.` and is blind to the `b.` that
+`liquidFogAt()` uses, so the phantom direction does not see it either.
+
+**What was changed.** `fogT` is gone from both water rows, and 07's haze
+paragraph now lists the three terms the water row actually carries and says
+where the fourth stood. Nothing moves in the frame: `liquidFogAt()` has one
+caller, and the only reader of `t` is the branch that caller's row cannot
+enter. `reach.js` reports **18** declared block fields read, where it reported
+**19** before, and still reports every field it reads as declared.
+
+**What is left standing, and why it is not fixed.** The density law's terms are
+read by `liquidFogAt()` and declared by no row, which is correct for an
+extension point no liquid uses yet -- a swamp or a lava would state them.
+Teaching the block check to see `b.`-style reads would therefore demand
+allowlisting two fields that are meant to be undeclared today, so the blind
+spot is recorded here rather than papered over.
 
 Human instructions, verbatim, still in force:
 

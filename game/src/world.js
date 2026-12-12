@@ -53,7 +53,7 @@
      shown through, is the same **1.333** in both rows: that is the water, not
      the dirt in it. */
   def(5, { cn: '海水', solid: false, opaque: false, liquid: true,
-           c: [0.05, 0.22, 0.40], fogC: [0.02, 0.13, 0.25], fogT: 0.85,
+           c: [0.05, 0.22, 0.40], fogC: [0.02, 0.13, 0.25],
            /* How much of a light's own glow this stuff lets through at full
               haze. Air lets through 0.75, which is what makes a lantern across
               the valley still read as a lantern; the same 0.75 inside the lake
@@ -150,7 +150,7 @@
      `fogC` are the pair the chapters' lake figures were read out of -- and the
      two rows' colours now differ for the same reason their absorption does. */
   def(31, { cn: '湖水', solid: false, opaque: false, liquid: true,
-           c: [0.13, 0.34, 0.52], fogC: [0.06, 0.24, 0.32], fogT: 0.85,
+           c: [0.13, 0.34, 0.52], fogC: [0.06, 0.24, 0.32],
            fogEmis: 0.15,
            fogK: [1.40, 0.30, 0.11],
            ior: 1.333 });
@@ -391,7 +391,12 @@
        it starts eating the red in the first metre. A row that states `k`
        replaces the air's haze with its own; a row that states only `den` keeps
        the air's shape. Water states `k`, because a lake that hazes the same way
-       air does has a near lakebed the colour of dry sand. */
+       air does has a near lakebed the colour of dry sand. So neither water row
+       carries `t` or `den`: those are the terms of the law it did not pick, and
+       a term a row carries that no branch of the code reading it can reach is a
+       term nothing reads -- `fogT` stood on both water rows at 0.85 for the whole
+       time the water stated `k`, and the one place that reads it is the branch
+       this comment says water does not take. */
     liquidFogAt(x, y, z) {
       const b = B[this.get(x | 0, y | 0, z | 0)];
       return b && b.liquid && b.fogC ? { c: b.fogC, t: b.fogT, den: b.fogDen, emis: b.fogEmis, k: b.fogK } : null;
