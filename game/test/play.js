@@ -2597,7 +2597,160 @@ const { sim } = require('./simwait');
     stride.kick.front.every(v => v === 0) && stride.kick.hold > 0.3, stride);
   check('and the kick swings the hind legs as hard as a stride', stride.kick.swing > 0.3, stride);
 
-  /* 10x. the kick itself, read off the state the draw builds. The two steps
+  /* ---- what a stroke carries a body: along, or up ----
+     OPEN-ISSUES 13 left one number unwritten. A body swimming forward never once
+     changes the depth it swims at -- 4.6 m along and 0.02 m from the bottom of a
+     stroke to its top -- and no rig had ever asked what the animal it was worn
+     from does instead, because every gait film of one of the valley's own is on
+     land. So the pair is asked here, in one lane of water: the body worn from the
+     frog and one of the valley's own frogs of the same row, stood at the same
+     depth in the same lane, each given the ask its own kind has -- the key held
+     for the body a player drives, and an errand held for the length of the watch
+     for one the valley drives -- and each read the way a hop is read: the
+     distance from the floor of the gait to the top of it, which on land is 0.73 m
+     and here is the depth a body holds against the highest it rises.
+     The watch runs a second at a time and the water's own depth is written beside
+     every second, because the lane ends: a second spent outside it is not a
+     second of this swim and says so. The animal's own clock is set to a mark and
+     its dive starts at a known stage, for the reason the swim-pose step sets its
+     phase -- whatever stage the watch happened to leave the body at is a different
+     phase of the same cycle, and a comparison of two phases measures nothing.
+     What has to hold: the stroke carries the body along and not up. Every second
+     a body swims in the lane, the depth the worn body holds moves less than
+     0.05 m in it, against the 0.73 m the same legs lift on land. The animal's own
+     depth motion is its dive and not its stroke, and both halves of that are
+     asked: no second of its watch moves it further than the dive its own birth
+     gave it -- which is a different number in every run, because the births are a
+     spread and the frog this step finds is whichever one the valley drove first --
+     and its first second moves it more than five times what its last does, which
+     is what a settle looks like and what a stroke is not. And neither body's pace
+     wanders once it is at its cruise. */
+  const strokeCarry = await step('aStrokeCarriesTheBodyAlongAndNotUp', () => {
+    const g = window.game, W = g.world, p = g.player;
+    /* the lane the `stroke` gait film stands the worn body in: four blocks of
+       water over it, and one less in every column beside it, so the stroke is a
+       swim and not a walk on the bottom */
+    const DEEP = 4;
+    let lane = null;
+    for (let x = 30; x < 150 && !lane; x += 2) for (let z = 30; z < 150 && !lane; z += 2) {
+      let top = -1, deep = 0;
+      for (let y = W.h - 1; y > 0; y--) {
+        if (W.liquidAt(x, y, z)) { if (top < 0) top = y; deep++; } else if (top >= 0) break;
+      }
+      if (deep < DEEP) continue;
+      let ok = true;
+      for (let k = -5; k <= 5 && ok; k++) {
+        let t2 = -1, d2 = 0;
+        for (let y = W.h - 1; y > 0; y--) {
+          if (W.liquidAt(x + k, y, z)) { if (t2 < 0) t2 = y; d2++; } else if (t2 >= 0) break;
+        }
+        if (d2 < deep - 1) ok = false;
+      }
+      if (!ok) continue;
+      lane = { x: x + 0.5, z: z + 0.5, top, deep };
+    }
+    if (!lane) return { error: 'no lane of water deep enough to hold a body up' };
+    const wf = g.creatures.find(c => c.sp.id === 'frog' && !c.dead);
+    if (!wf) return { error: 'the valley is driving no frogs on this page' };
+    /* how much water stands over the ground at an address: the same question the
+       lane was found with, asked of wherever each body has got to by now */
+    const waterAt = (x, z) => {
+      let d = 0;
+      for (let y = W.h - 1; y > 0; y--) {
+        if (W.liquidAt(Math.floor(x), y, Math.floor(z))) d++; else if (d) break;
+      }
+      return d;
+    };
+    const SECS = 6;
+    /* one body, one watch, read a second at a time. `step1` is the frame's own
+       move and `y1` its own depth, so the two bodies are read by one measure and
+       not by two that happen to agree. */
+    const watch = (body, drive) => {
+      const per = [];
+      let travel = 0;
+      for (let s = 0; s < SECS; s++) {
+        let lo = Infinity, hi = -Infinity, px = body.x, pz = body.z, leg = 0;
+        for (let i = 0; i < 60; i++) {
+          drive(body, i);
+          leg += Math.hypot(body.x - px, body.z - pz); px = body.x; pz = body.z;
+          if (body.y < lo) lo = body.y;
+          if (body.y > hi) hi = body.y;
+        }
+        travel += leg;
+        per.push({ second: s + 1, range: +(hi - lo).toFixed(3), leg: +leg.toFixed(2),
+          water: waterAt(body.x, body.z), held: +(body.held || 0).toFixed(2),
+          inWater: body.inWater ? 1 : 0, y: +body.y.toFixed(2) });
+      }
+      return { per, travelled: +travel.toFixed(2),
+        pace: +(travel / (SECS * 60) * 60).toFixed(2),
+        low: +Math.min(...per.map(r => r.y)).toFixed(2),
+        high: +Math.max(...per.map(r => r.y)).toFixed(2) };
+    };
+
+    const wasP = { form: p.form, x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, faceYaw: p.faceYaw,
+      vx: p.vx, vy: p.vy, vz: p.vz, formT: p.formT, formMax: p.formMax, air: p.air, dry: p.dry,
+      grounded: p.grounded, held: p.held, inWater: p.inWater, cruise: p.cruise, tilt: p.tilt,
+      crouch: p.crouch, squash: p.squash, airAmt: p.airAmt, vital: p.vital, fright: p.fright };
+    p.form = 'frogpear'; p.formT = 9999; p.formMax = 9999;
+    p.x = lane.x; p.y = lane.top - 1; p.z = lane.z;
+    p.vx = p.vy = p.vz = 0; p.yaw = 0; p.pitch = 0; p.faceYaw = 0;
+    p.air = 999; p.dry = 0; p.fright = 0;
+    const worn = watch(p, (b) => b.update(1 / 60, { fwd: true }, g));
+    Object.assign(p, wasP);
+
+    /* the same lane, the same depth, the same six seconds, and one of the
+       valley's own. Its ring is set aside for the length of the watch the way the
+       swim-pose step sets it -- a body on a ring re-picks its errand onto the
+       next arc of the ring and carries itself off the leg -- and its own clock is
+       put to a mark so its dive begins at a known stage. The body a player wears
+       is stood out of the way: an animal notices a person and runs from one, and
+       a frog crossing for its life is not the animal this step is about. */
+    const wasW = { x: wf.x, y: wf.y, z: wf.z, yaw: wf.yaw, vy: wf.vy, speed: wf.speed, t: wf.t,
+      phase: wf.phase, tx: wf.tx, tz: wf.tz, pause: wf.pause, state: wf.state, alarm: wf.alarm,
+      sleeping: wf.sleeping, orbit: wf.orbit, held: wf.held, airAmt: wf.airAmt,
+      homeX: wf.homeX, homeZ: wf.homeZ, diveTo: wf.diveTo };
+    wf.orbit = null; wf.t = 0; wf.phase = 0;
+    wf.x = lane.x; wf.y = lane.top - 1; wf.z = lane.z; wf.vy = 0;
+    wf.state = 'wander'; wf.sleeping = false; wf.alarm = 0; wf.pause = 9999;
+    wf.tx = lane.x; wf.tz = lane.z - 20; wf.yaw = 0;
+    const px = p.x, py = p.y, pz = p.z;
+    p.x = lane.x + 90;
+    const wild = watch(wf, (b) => b.update(1 / 60, p, W, g));
+    p.x = px; p.y = py; p.z = pz;
+    Object.assign(wf, wasW);
+
+    const out = { lane, worn, wild, diveTo: wasW.diveTo, herd: g.herdCentres && g.herdCentres.frog,
+      row: { swim: wf.sp.swimSpeed, speed: wf.sp.speed } };
+    /* the seconds a body was swimming in the lane it was put in: the water the
+       column answers at the lane's own premise, the body in it, and the water
+       holding it up. A body that has run out of the lane is coming up over the
+       shore it swam towards, which is the route the water's own ceiling sends a
+       body by, and a second spent there is not a second of a stroke. */
+    const inLane = (w) => w.per.filter(r => r.water >= DEEP && r.inWater && r.held > 0.5);
+    out.wornLane = inLane(worn);
+    out.wildLane = inLane(wild);
+    out.wornHeld = out.wornLane.map(r => r.range);
+    out.wildHeld = out.wildLane.map(r => r.range);
+    out.wornPaces = out.wornLane.map(r => r.leg);
+    out.wildPaces = out.wildLane.map(r => r.leg);
+    return out;
+  });
+
+  check('a stroke carries the body it drives along and not up: every second the worn body swims in the lane, the depth it holds moves less than 0.05 m in it, against the 0.73 m the same legs lift on land',
+    strokeCarry.wornHeld && strokeCarry.wornHeld.length >= 4 &&
+    strokeCarry.wornHeld.every(r => r <= 0.05), strokeCarry);
+
+  check('the animal it was worn from is moved by its dive and not by its stroke: no second of its watch moves it further than the dive its own birth gave it, and its first second moves it more than five times what its last does',
+    strokeCarry.wild && strokeCarry.diveTo > 0 &&
+    strokeCarry.wild.per.every(r => r.range <= strokeCarry.diveTo) &&
+    strokeCarry.wildHeld && strokeCarry.wildHeld.length >= 4 &&
+    strokeCarry.wildHeld[0] >= 5 * strokeCarry.wildHeld[strokeCarry.wildHeld.length - 1], strokeCarry);
+
+  check('neither body\'s pace wanders once it is at its cruise: a stroke is a steady push and not a stutter',
+    strokeCarry.wornPaces && strokeCarry.wildPaces &&
+    strokeCarry.wornPaces.length >= 3 && strokeCarry.wildPaces.length >= 3 &&
+    Math.max(...strokeCarry.wornPaces.slice(-3)) / Math.min(...strokeCarry.wornPaces.slice(-3)) <= 1.05 &&
+    Math.max(...strokeCarry.wildPaces.slice(-3)) / Math.min(...strokeCarry.wildPaces.slice(-3)) <= 1.05, strokeCarry);  /* 10x. the kick itself, read off the state the draw builds. The two steps
      above can say the pair is in the same phase and that the silhouette is
      symmetric; neither can say what the legs are doing, and what they were
      doing was the complaint: a frog crossing the lake paddled with its feet

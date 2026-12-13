@@ -215,6 +215,26 @@ not against another body's. `test/shots.js` films the same two bodies through on
 A frog's gait is a hop and a person's is a stride, and each is read from its own
 row; that is the whole of the difference.
 
+**A stroke carries a body along, and not up.** The measure is the hop's own -- the
+distance from the floor of the gait to the top of it -- and it is asked of the pair
+of bodies one animal has, in one lane of Mirrorlake eleven blocks deep, both stood
+at the same depth and run for the same six seconds (`game/test/play.js`,
+`aStrokeCarriesTheBodyAlongAndNotUp`). The body worn from the frog, held to the key
+the way the gait film holds it, covers **23.25 m** of that watch at a pace that
+reaches the row's **4.6 m/s**, and its depth moves **0.000 m** in every one of the
+five seconds the lane holds it up; the sixth takes it out of the lane and up over
+the shore it swam towards, which is the route the water's own ceiling sends a body
+by. One of the valley's own frogs of the same row, pottering an errand of its own in
+the same lane, moves no second of that watch further than the dive its own birth
+gave it -- **1.075 m** of a dive of **1.519**, **1.942 m** of **2.790** and
+**2.124 m** of **3.044** in the three runs taken, **0.70** of the dive in every one
+of them -- and its first second moves it more than five times what its last does,
+which is what a settle looks like and what a stroke is not. So what moves an animal in the water is its dive and not its stroke,
+and the depth a swimming body holds is the depth it stopped at: the water's hold is
+neither a pull down nor a pull up, and the depth a worn body takes is the player's
+ask and not something a stroke owes it. The same legs lift **0.73 m** on land and
+nothing at all here.
+
 **A frog that names a ring keeps the ring in the water.** The record names a landmark -- the isle at the centre of the lake the academy stands on, the `lake` point of its habitat's zone -- and a frog in the water has one errand: the next arc of a ring of its own round that isle, a lane of its own between **25** and **30 m** out, and it is sent to the arc after that when it reaches the one it is on, so it runs the ring at the pace it spends it at without waiting at one spot on it. Every frog advances the ring the same way round -- that is what "the frogs swim round the isle" is -- and at a pace of its own, **0.85-1.25** times the cruise its record gives, so the five of them part and re-join over an afternoon instead of holding one line. A ring is drawn for a body only where the water would hold that body up, and the guard asks the same question of the column that every other reader of that law asks (`waterColumn`): a body under the film of a column too shallow to hold a body of this kind up is standing on the bottom of the lake with its crown in the water and its legs doing the moving -- one cell of water over a bed is the whole of it, and this lake has **138** such columns (19) -- and a ring that keeps drawing arcs at such a body is bookkeeping running ahead of the animal. Such a body is sent by the branch a body that stepped onto a shore is already sent by, and it walks toward water until the water will hold it again, at which point the ring takes it back where its angle stands. What the old guard cost, measured in one run of that window (one of ten taken before the term, five bodies to a run): one body of those five spent **92** of its **120** samples in exactly that state at (52,14,86) -- film 15, bed 14, one cell of water, `held` 0 -- while it covered **17.1 m** of the thirty-second window at **0.57 m/s**; the ring went on drawing arcs at it and the ask path retired them at its own feet in **3** of the window's frames, and it closed **1.42 rad** of the ring at that rate; the other four of that run swam at their own paces times one cruise of **1.93 m/s** a unit, so that run's five speeds came out **4.07** times apart and one body **0.692** off the cruise the other four agreed on, and the window went red for exactly the two claims that say a body of this kind swims the ring it is put in -- that every body covers ground at a few metres a second, and that each swims at its own pace times one common cruise. What the term costs, measured on the **42** runs of that window taken since it was added (**210** bodies): no body stands in water that will not hold it up in more than **13** of its **120** samples, and none in the ten runs taken last; no body of those 210 covers less than **47.8 m** of the window or less than **1.59 m/s**; the widest spread any one of those runs shows of its own cruise is **0.084**, where the ten runs before the term reached **0.69**. The ring was surveyed before it was asked: the water answers wet at every point of a ring of **22-31 m** out, **3-4 m** deep at the shallowest, and neither the brick of the sunken tower (**17 m** out) nor the huts of the frog's place (**20 m** out) rises above the film, so the ring is open water the whole way round. Asked with the
 animal's own measure rather than the water's — can this body hang at a place, can it
 be sent there at the depth it is actually at — the outer edge of the widest lanes is

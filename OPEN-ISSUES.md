@@ -7,7 +7,9 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: this round is a term a water row carried that no branch of the code reading it could reach.
+State at time of writing: this round is what a stroke carries a body -- along, and not up -- measured on the pair of bodies one animal has.
+
+- **Item 13 is closed, with the measure it asked for.** The body worn from a frog swims 4.6 m/s and never once changes its depth; no rig had ever asked what the animal it was worn from does instead, because every gait film of one of the valley's own is on land. In one lane of Mirrorlake eleven blocks deep, both bodies stood at the same depth and run for the same six seconds (`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`): the worn body covers **23.25 m** and moves **0.000 m** of depth in every one of the five seconds the lane holds it up, and one of the valley's own frogs moves no second of that watch further than the dive its own birth gave it -- **0.70** of it in all three runs taken -- and its first second moves it more than five times its last, which is a settle and not a stroke. So what moves an animal in the water is its dive and not its stroke, the two bodies of one animal agree, and the depth a swimming body holds is the depth it stopped at. The same legs lift **0.73 m** on land.
 
 - **The one-block shore was quoted fifteen times and counted by nothing; it is counted now, and it is 138.** `183` stood in seven comments of `src/entities.js`, five of the movement rigs and three sentences of 03 and 07 as the number of Mirrorlake's columns with exactly one cell of water over ground -- the depth `waterHoldsUp` is written at, and the premise of the step gate, the float law and the launch branch. `test/docs-sync.js`'s lake census answers **138**, and the same walk over every one of the authored 160x160 columns answers 2,958 water columns for the whole map, all of them that one lake's, so the scope of the figure is pinned beside it. 183 is not that count on this map or on the map of the commit where those sentences were written (there the census says **187**, the zone having grown from r34 to r38 and the lake from 2,029 columns to 2,958 since); no variant of the definition gives it on either -- the zone's square for its disc, the whole map for the lake, a bed that lets the water-line block count as ground, or the ground read as `surface()`. The fifteen quotations now carry 138 and each is searched for by phrase and compared with the census, in the chapters and in the code alike, with one drift injection mutating a `.js` file so that guard is known to have teeth. The chapter's claim that one cell is "the depth of every shore this valley has" is gone: the shelf is graded -- 138 columns at one cell, 178 at two, 982 at eleven -- and one cell is what a shore *is* where depth is counted in whole cells, the next cell up being already the line where the water holds a body off its bottom. Item 19 carries the rest.
 - **A frame-rate floor in the suite was measuring this machine, and it has been replaced with a clock.** `test/save.js` held that each of the eight saves the game never wrote leaves a world still drawing at least 5 frames a second. Of the eight rounds of suite runs recorded since that floor was written it was red in seven, and its eight numbers repeated to 0.2 fps run after run -- which is not how a machine under a shared load behaves. The control those numbers point at has now been read, and the answer is neither the payload nor the load average. The eight payloads all put the body at the same address, so the only thing that changes across the step is how long that page has been standing there; a page that is never offered a save at all falls the same way (at the desk, over eight seconds of its own clock: 13.6, 12.9, 11.9, 10.1, 9.1, 8.5, 7.9, 7.4 fps, then flat), and so does one payload loaded eight times over (28.2 down to 5.1). What falls with the frame rate is the ground the world is holding: at a standing address the world streams the disc of chunk addresses its own haze reaches (`World.keep`), a millisecond budget's worth of geometry per frame, and the frame rate stops falling the moment that fill stops. The step now records both counts beside its frame rate, so the relation is in the log and not in this file: a run of it gives 131 chunk meshes at 25.6 fps and 609 at 5.0. What `Game.update` takes per frame does not move across that fill -- about 8 ms, its own draw call 1 to 2 of them -- so the growth is in what the page spends outside the game's code, a software rasteriser over more geometry, and it belongs to where a lens is standing, not to what it was asked to load. The check asks the world's own clock now: the update loop must have been handed a full second after every one of the loads, which is what "still running" was trying to say. `test/simwait.js` gained `trySim()` so those readings stay in one record and the verdict stays in the check that reads them. The other frame ratio the bullet below named -- the frogs keeping the water nine frames of every ten -- is a claim about a body staying under a surface and not about a machine, and is untouched.
@@ -316,29 +318,64 @@ chase state, which is a body next to a body. 03 s3 states the refusal with both 
   (empty at **18.00 s**, and the water taking the life at its own price, 2l's **27.08 s**). Nothing that
   measures a day reaches the figure, and this round is what says the valley will not manufacture a
   measurement for it.
-## 13. A second of stroking moves the body 4.6 m and not at all up (found by the gait strip)
+## 13. A second of stroking moves the body 4.6 m and not at all up (found by the gait strip; closed -- the measure is on the record, and the animal it was worn from does the same)
 
-**Open. The film shows it; nothing has been decided about it.**
+**Closed. A stroke carries a body along, and not up.** The film was right and the
+number in it was right; what was missing was the comparison against the animal, and
+the decision the comparison was left to make. Both are here now.
 
-`strip stroke` puts the worn body in a lane of Mirrorlake four blocks deep, holds
-`fwd` for a second and measures **4.6 m/s** along with **0.02 m** from the bottom
-of the stroke to its top. The legs fold and run out and the body's attitude does
-change (`.shots/strip-stroke-side-00.png` onwards), so nothing here says the
-animation is missing: it says a body travelling through water at the speed its own
-data matches to the animal's never once changes the depth it swims at, for a whole
-second, while the same body on land rises 0.73 m. It reads as a body on a rail.
+**The measure, which this item asked for and no rig had printed.** One lane of
+Mirrorlake, eleven blocks of water over it at (60.5, 102.5), both bodies of one
+animal stood at the same depth in it and run for the same six seconds
+(`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`), each read the way a hop
+is read -- the distance from the floor of the gait to the top of it, here the depth
+a body holds against the highest it rises. The body worn from the frog, held to the
+key the way the gait film holds it, covers **23.25 m** of the watch at a pace that
+reaches the row's **4.6 m/s** and moves **0.000 m** of depth in every one of the
+five seconds the lane holds it up. The sixth second takes it out of the lane and up
+over the shore it swam towards -- **0.25 m**, the route the water's own ceiling
+sends a body by, and not a stroke.
 
-Not compared against the animal, and that gap is stated rather than papered over:
-every strip that films one of the valley's own is on land, so there is no
-measured number for what the animal's own stroke does to its depth. The first
-thing to add is a wild strip in the same lane -- `placeFor` already finds deep
-water -- and then the two can be argued about.
+**The comparison, which no rig had ever made.** Every gait film of one of the
+valley's own is on land, so there was no number for what the animal's own stroke
+does to its depth. One of the valley's own frogs of the same row, pottering an
+errand of its own in the same lane, moves no second of that watch further than the
+dive its own birth gave it -- **1.075 m** of a dive of **1.519**, **1.942 m** of
+**2.790** and **2.124 m** of **3.044** in the three runs taken, **0.70** of the dive
+in every one of them -- and its first second moves it more than five times what its
+last does. That settle is the
+cycle approaching the depth the body hangs at, and its pace never varies at all
+while it happens. A stroke carries neither body up, and the two bodies of one
+animal agree -- which is what a body worn from an animal is asked to do. The frog
+this step finds is whichever one the valley drove first and the births are a
+spread, so the dive is a different number in every run: the bound is against the
+body's own dive and not against a figure written down here.
 
-Left alone because the answer is a design question (how much a stroke should carry
-a body up through the surface) and because the water steps in play.js pin depth
-behaviour that a rise would change. What is not left implicit is the measure: the
-same one the hop uses -- the distance from the floor of the gait to the top of it,
-here the depth the body holds against the highest it rises.
+**The decision.** The depth a swimming body holds is the depth it stopped at. The
+water's hold is neither a pull down nor a pull up -- the branch that says why is the
+one that took the spring back to a written level out of `Player.update`, because a
+spring is the answer for a body that cannot trim itself -- and the depth a worn body
+takes is the player's ask, J and K, not something a stroke owes it. A rise would
+have been a mechanism nobody asked for, and it would have moved every depth figure
+the water steps pin, for a film that reads as a body on a rail because a body
+swimming steadily *is* one.
+
+**What is not claimed.** That a real frog is neutrally buoyant. Its lungs make it
+slightly buoyant and it would come up slowly without stroking; that is item 29's
+remainder and stays open rather than being settled by a bare number.
+
+**What keeps it.** Three bounds in the step: the worn body's depth in every second
+the lane holds it up under **0.05 m**, against the **0.73 m** the same legs lift on
+land; the animal's depth in no second more than the dive its own birth gave it, and
+its first second more than five times its last; and neither body's pace wandering more
+than **5%** once it is at its cruise. The first shape of the animal's bound asked
+for a fixed figure on its settled second and went red on the second run at **0.051**
+against **0.05** -- the same tree, a different frog, a dive of **2.790** where the
+first run had **1.519**. A bound on one animal's number is not a law about two. The lane is found by the step and not named
+by it, the animal's own clock is set to a mark so its dive begins at a known stage
+(whatever stage the watch happened to leave it at is a different phase of the same
+cycle), and the body a player wears is stood out of the way, because an animal
+notices a person and runs from one.
 
 ## 14. The frame check reports the world behind the body and bounds nothing about it (found by the camera work)
 
