@@ -7,7 +7,9 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: this round is what a stroke carries a body -- along, and not up -- measured on the pair of bodies one animal has.
+State at time of writing: this round is the instrument that asks whether a chapter's figures are printed by anything that runs, and the first paragraph of the technical chapter pinned by it.
+
+- **Item 36 is opened, with its instrument.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers. Across the eight chapters: **782** bold figures, **661** printed by the ten logs one run writes, **121** not. In 07 §3.2 it was **50**; this round pinned **12** from the run and marked two, leaving **38**. One figure was simply wrong in three places -- the camera's share was written **0.2192** where the constant is **0.21931**, and the same paragraph of the chapter quoted **0.2193** two sentences later. It reads 0.2193 everywhere now.
 
 - **Item 13 is closed, with the measure it asked for.** The body worn from a frog swims 4.6 m/s and never once changes its depth; no rig had ever asked what the animal it was worn from does instead, because every gait film of one of the valley's own is on land. In one lane of Mirrorlake eleven blocks deep, both bodies stood at the same depth and run for the same six seconds (`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`): the worn body covers **23.25 m** and moves **0.000 m** of depth in every one of the five seconds the lane holds it up, and one of the valley's own frogs moves no second of that watch further than the dive its own birth gave it -- **0.70** of it in all three runs taken -- and its first second moves it more than five times its last, which is a settle and not a stroke. So what moves an animal in the water is its dive and not its stroke, the two bodies of one animal agree, and the depth a swimming body holds is the depth it stopped at. The same legs lift **0.73 m** on land.
 
@@ -1656,7 +1658,7 @@ measured, and it is one frame wide.
 ## 34. What a lens is asked to hold and what a drawn body covers are two numbers, and the reason once given for the gap between them is no longer the reason (found redrawing the person's body)
 
 The camera law sizes a third-person shot from a body's height: `FRAME_SHARE` =
-**0.2192** is the angle a 1.8 m body stands at 5.55 m, written as a share of the
+**0.2193** is the angle a 1.8 m body stands at 5.55 m, written as a share of the
 frame's vertical field, and `CAM.shotFor` inverts it. The film step
 (`theAnimalIsFilmedAtTheSizeTheBodyIs`) measures the other thing: rows of a frame
 the game actually drew. A person fills **0.189** of the height -- 106 of 560 rows
@@ -1804,6 +1806,80 @@ remotes equal HEAD, and write the final report in Chinese prose (no tables,
 no internal checklist ids). Code comments and commit messages are English
 only (CJK inside string/regex literals is fine).
 
+## 36. A figure belongs in a chapter only if a committed check prints it, and nothing that runs has ever asked (found re-reading the technical chapter; the instrument is in, the re-pinning is not finished)
+
+**Open. The instrument is committed. Of the chapters' bold figures, most are printed
+by a current run, and the ones that are not are a mix of history, arithmetic and
+genuine drift -- and telling them apart is a reader's question, not a machine's.**
+
+The rule has always been a rule and never a check. `docs-drift.js` guards the data
+against the prose -- it plants a wrong figure in `game/data/` and asks whether the
+chapters report it -- and nothing reads prose against a frame buffer, so a figure a
+chapter states and no check prints drifts one round at a time and nothing says so.
+The last water round found about fifteen of them in 07 §3.2 by hand and called the
+scan "a proxy, not a tool yet".
+
+`tools/figurescan.js` is that tool now. It reads a chapter, takes every bold number
+in it and asks whether any log the suite wrote this session carries that number.
+Two things its first shape got wrong, and the spellings in the file are why they are
+not wrong now: a log prints a JSON number, so `0.180` in a chapter is `0.18` in a
+log and a literal search called it missing; and a bare substring search calls `0.18`
+found inside `0.181`, which is a different number, so every candidate is matched as
+a whole token. It reports and does not fail, and it is not a gate -- the question it
+asks has three answers and only a reader can give them: **printed**, and the chapter
+is honest; **history**, where the sentence says what was measured when a defect was
+found or fixed ("used to pay", "the same spot let go", "after: none") and a record is
+not a claim; **stale**, stated as what the game does now and printed by nothing, which
+is the defect.
+
+**What it found on this tree.** Across the eight chapters, **782** bold figures, of
+which **661** are printed by the ten logs one suite run writes and **121** are not.
+In 07 §3.2 alone it was **50**; this round pinned **12** of them from the run and
+marked two more as what they are, leaving **38**.
+
+**Two of the figures this round pinned move between runs of one tree, and are stated
+as what they are.** The count of pixels bluer than red with the water in the frame is
+**372,235** and **372,256** in the two runs of this one -- a few tens apart, and the
+share of the frame behind them **0.74** either way, which the chapter states as
+arithmetic on those two counts. The
+dry bed's red is **85.1** and **85.2** across those two runs, a tenth apart, and the
+chapter says so beside it. A figure that moves between runs of an unchanged tree is
+not a figure; it is a spread, and it is written as one.
+
+**One of them was simply wrong, in three places.** The chapter and this file both
+wrote the camera's share as **0.2192**; the constant is `2 * atan(0.9 / 5.55)` over
+84 degrees, which is **0.21931**, and the same paragraph of the chapter quoted
+**0.2193** two sentences later -- the chapter disagreed with itself about one
+number. All three now read 0.2193, and the run prints it.
+
+**What the rest of §3.2 holds, and why it is not pinned in one pass.** The star and
+moon paragraph was pinned from the run that owns it and every figure in it had moved:
+the moon's disc **324** to **330** pixels, the window's cells **343** to **349**, the
+air's **337** to **364**, the pairing **190** to **195**, the clocks **558 of 582** to
+**561 of 583**. What is left is of three kinds, and each needs its own answer:
+
+- Figures whose owning step measures only one of the two states a sentence compares.
+  The wet-half paragraph compares the body drawn last with the body drawn before the
+  water, and the step that runs today measures the body as it is drawn now: its wet
+  half is **661** pixels moving by **36.7**, where the sentence carries **642** and
+  **32.3** from the other side of that comparison. Pinning the after-half of such a
+  sentence against the before-half of it would be worse than leaving both alone.
+- Figures counted at a frame no committed check draws. The chapter's frame-pixel
+  counts were taken at 1280x720, which is the film rig's viewport; the step that owns
+  the claim draws 900x560. Those numbers are not re-pinable by the check that owns
+  them, and the rig that produced them is not in the suite.
+- History that is already framed and needs no edit, but which the scan cannot tell
+  from drift: the culler's **56,633**, **75,369** and **42,186** are the measurement
+  of the culler that was replaced (one of them now says so in its own sentence), and
+  the streamer's **15,982,908** lookups and the mote counts are all inside sentences
+  that say "used to" or "after: none".
+
+**What is left.** The other **38** figures of §3.2, and the **121 - 38** outside it.
+The order that makes progress rather than churn is one paragraph at a time, each
+figure matched to the step that owns it, and a sentence that compares two states
+answered by a step that measures both -- which is a change to the step, not to the
+chapter.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
@@ -1938,7 +2014,7 @@ only (CJK inside string/regex literals is fine).
   --use-angle=swiftshader`; `npm ci` was run (node_modules present).
   The `play` step timeout in `all.sh` is 900 s.
 - The third-person lens is one rule: `N.CAM` in `game/src/game.js`
-  (`share = 0.2192`, `fovBump = 8`, `shotFor(height, fov) -> {fov, d}`). The
+  (`share = 0.2193`, `fovBump = 8`, `shotFor(height, fov) -> {fov, d}`). The
   field of view is vertical (`M4.persp(fovy, aspect)`), and the frame's field is
   the worn body's own eye plus `fovBump`: a person 84 degrees -> 5.56 m, the
   frog pear's 0.5 m body 108 -> 1.19 m. Nothing may restate `d = f(height)`:
