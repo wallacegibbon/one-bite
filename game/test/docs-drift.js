@@ -197,15 +197,16 @@ drop('04-fruit-and-transformation.md', 'missing chapter 04');
   plant(p, bak);
 }
 
-// the shore shelf quoted by the code that leans on it: seven comments in
-// entities.js state how many lake columns are one cell of water over ground, and
-// docs-sync asks every one of those numbers of the world. Mutating one of them in
-// the source -- not in a chapter -- is the only way to show that guard has teeth.
+// the shore shelf quoted by the code that leans on it: the water law in body.js
+// and the two bodies in entities.js state how many lake columns are one cell of
+// water over ground, and docs-sync asks every one of those numbers of the world.
+// Mutating one of them in the source -- not in a chapter -- is the only way to
+// show that guard has teeth. The water law's quote is the one mutated here.
 {
-  const p = path.join(ROOT, 'game', 'src', 'entities.js');
+  const p = path.join(ROOT, 'game', 'src', 'body.js');
   const bak = fs.readFileSync(p, 'utf8');
   const drifted = bak.replace('138 columns of Mirrorlake are that shelf', '137 columns of Mirrorlake are that shelf');
-  if (drifted === bak) failed('the one-block shore shelf the entity code quotes', 'the shelf count is not where entities.js states it');
+  if (drifted === bak) failed('the one-block shore shelf the entity code quotes', 'the shelf count is not where body.js states it');
   else {
     let r;
     fs.writeFileSync(p, drifted);

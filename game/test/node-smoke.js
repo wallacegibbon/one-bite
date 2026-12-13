@@ -12,6 +12,7 @@ require(path.join(base, 'src', 'engine.js'));
 require(path.join(base, 'src', 'world.js'));
 require(path.join(base, 'src', 'worldgen.js'));
 require(path.join(base, 'src', 'models.js'));
+require(path.join(base, 'src', 'body.js'));
 require(path.join(base, 'src', 'entities.js'));
 
 const F = window.FRUTARIA;

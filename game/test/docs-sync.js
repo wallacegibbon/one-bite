@@ -1125,7 +1125,7 @@ for (const L of LANGS) {
      list simply leaves it out. `path.join` given `undefined` is how this block
      used to end the whole run before it printed a line. */
   const chapterOf = n => fs.readdirSync(DOCS).find(g => g.startsWith(n + '-'));
-  const sources = ['src/entities.js', 'test/play.js'].map(f => path.join(base, f))
+  const sources = ['src/entities.js', 'src/body.js', 'test/play.js'].map(f => path.join(base, f))
     .concat(['00', '01', '02', '03', '04', '05', '06', '07'].map(chapterOf).filter(Boolean)
       .map(g => path.join(DOCS, g)));
   for (const f of sources) {
