@@ -9,7 +9,7 @@ problem is found or closed, and commit it.
 
 State at time of writing: this round is the instrument that asks whether a chapter's figures are printed by anything that runs, and the first paragraph of the technical chapter pinned by it.
 
-- **Item 36 is opened, with its instrument.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers. Across the eight chapters: **781** bold figures, **663** printed by the ten logs one run writes, **118** not. In 07 §3.2 it was **50**; this round pinned **15** from the run and marked two, leaving **36**. One figure was simply wrong in three places -- the camera's share was written **0.2192** where the constant is **0.21931**, and the same paragraph of the chapter quoted **0.2193** two sentences later. It reads 0.2193 everywhere now.
+- **Item 36 is opened, with its instrument.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers. Across the eight chapters: **775** bold figures, **663** printed by the ten logs one run writes, **112** not. In 07 §3.2 it was **50**; this round pinned **21** from the run, marked two, and wrote three as readings that move, leaving **32**. One figure was simply wrong in three places -- the camera's share was written **0.2192** where the constant is **0.21931**, and the same paragraph of the chapter quoted **0.2193** two sentences later. It reads 0.2193 everywhere now.
 
 - **Item 13 is closed, with the measure it asked for.** The body worn from a frog swims 4.6 m/s and never once changes its depth; no rig had ever asked what the animal it was worn from does instead, because every gait film of one of the valley's own is on land. In one lane of Mirrorlake eleven blocks deep, both bodies stood at the same depth and run for the same six seconds (`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`): the worn body covers **23.25 m** and moves **0.000 m** of depth in every one of the five seconds the lane holds it up, and one of the valley's own frogs moves no second of that watch further than the dive its own birth gave it -- **0.69** to **0.71** of it in every run taken -- and its first second moves it more than five times its last, which is a settle and not a stroke. So what moves an animal in the water is its dive and not its stroke, the two bodies of one animal agree, and the depth a swimming body holds is the depth it stopped at. The same legs lift **0.73 m** on land.
 
@@ -1831,12 +1831,13 @@ found or fixed ("used to pay", "the same spot let go", "after: none") and a reco
 not a claim; **stale**, stated as what the game does now and printed by nothing, which
 is the defect.
 
-**What it found on this tree.** Across the eight chapters, **779** bold figures, of
-which **662** are printed by the ten logs one suite run writes and **117** are not.
-In 07 §3.2 alone it was **50**; this round pinned **15** of them from the run and
-marked two more as what they are, leaving **37**. Those totals move every time a
-chapter is edited -- a figure added is a figure counted -- so they are a reading of
-this tree and not a law, and the scan is what to re-run rather than these numbers.
+**What it found on this tree.** Across the eight chapters, **775** bold figures, of
+which **663** are printed by the ten logs one suite run writes and **112** are not.
+In 07 §3.2 alone it was **50**; this round pinned **21** of them from the run, marked
+two more as what they are and wrote three as readings that move, leaving **32**. Those
+totals move every time a chapter is edited -- a figure added is a figure counted -- so
+they are a reading of this tree and not a law, and the scan is what to re-run rather
+than these numbers.
 
 **Two of the figures this round pinned move between runs of one tree, and are stated
 as what they are.** The count of pixels bluer than red with the water in the frame is
@@ -1870,6 +1871,14 @@ air's **337** to **364**, the pairing **190** to **195**, the clocks **558 of 58
   the claim draws 900x560, and the animal's three figures are now pinned at that frame
   and say which frame they are at. The person's own counts stay where they were, because
   that sentence already says they are the numbers of the lens and the model it names.
+- A figure that **moves between runs of one tree**, which no single run can pin. The
+  flank's brightness ratio reads 1.865 to 1.882 across the runs of this tree and the
+  share of the frame bluer than red counts 372,235 to 372,298 pixels; a chapter figure
+  pinned to one of those is stale the next time the suite runs. Both are now written the
+  way that survives it: the quantity's law and a statement that the reading moves -- the
+  band the flank check holds, written in the check that holds it, and the bluer share,
+  which is arithmetic on a count and does not move. This is the fourth kind, and it is
+  the only one the chapter can answer without a change to a step.
 - History that is already framed and needs no edit, but which the scan cannot tell
   from drift: the culler's **56,633**, **75,369** and **42,186** are the measurement
   of the culler that was replaced (one of them now says so in its own sentence), and
@@ -1890,7 +1899,7 @@ constant in the committed code is the same kind and is not a measurement at all:
 night's **0.42** is `ambK` in `game/src/game.js`, the number the sky's light is scaled
 by, and no run prints it because nothing moves when it is read.
 
-**What is left.** The other **37** figures of §3.2, and the **117 - 37** outside it.
+**What is left.** The other **32** figures of §3.2, and the **112 - 32** outside it.
 The order that makes progress rather than churn is one paragraph at a time, each
 figure matched to the step that owns it, and a sentence that compares two states
 answered by a step that measures both -- which is a change to the step, not to the
