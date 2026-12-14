@@ -2124,6 +2124,13 @@ chapter.
   Lengthening the person's legs moved every one of these figures at once, and that
   is the law working rather than a knob being turned: a longer leg reaches more
   ground and comes round slower, which is what the sweep above now prints.
+- **Two `docs-drift` runs at once corrupt the chapters.** `all.sh` runs
+  `docs-drift.js`, which copies every chapter, plants drift into them and puts them
+  back -- and it only restores the files it touched. Started while another one is still
+  running, the two stomp on each other's copies: this round one crashed mid-run and left
+  two chapters carrying planted drift, which `git checkout` took back. So the suite is
+  never started while a docs step is still running, and a crash of that step is checked
+  for by looking at `git status` before anything else.
 - `all.sh` writes one log per suite to `/tmp/frutaria-<name>.log`; the play
   suite's is `/tmp/frutaria-play.log`, and `grep -c "CHECK FAILED"` there
   printing `0` (grep exits 1) is the green the contract asks for. `play.js`
