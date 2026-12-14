@@ -1884,7 +1884,10 @@ the step that owns it. And a figure that is a **bound the step holds** is writte
 committed code and quoted by the chapter, and no log prints it unless the bound fails:
 the film step holds the person's share above **0.17**, the animal's to **0.6** of theirs
 and **0.5** of their pixels, and the frame to **3,000** px of body, **60** rows and
-**400** colour edges -- all of them honest, all of them invisible to this scan.
+**400** colour edges -- all of them honest, all of them invisible to this scan. A
+constant in the committed code is the same kind and is not a measurement at all: the
+night's **0.42** is `ambK` in `game/src/game.js`, the number the sky's light is scaled
+by, and no run prints it because nothing moves when it is read.
 
 **What is left.** The other **36** figures of §3.2, and the **118 - 36** outside it.
 The order that makes progress rather than churn is one paragraph at a time, each
