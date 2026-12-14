@@ -49,6 +49,14 @@ if (!logs) { console.error('no /tmp/frutaria-*.log to read -- run the suite firs
 const files = all ? fs.readdirSync(DOCS).filter(f => f.endsWith('.md')).sort()
   : (which.length ? which : ['07-art-audio-technical.md']);
 
+/* A bold span is not always one figure. "15.3-17.5" is a range written in one pair
+   of stars, and the figure pattern below does not match it at all -- so a scan that
+   only takes single figures under-counts, and its list is a floor and not a ceiling.
+   Ranges are taken separately: every number inside such a span is asked for on its
+   own, and the span is reported when either end is missing. */
+const SPAN = /\*\*([0-9][0-9,\.]*[^*]{0,14})\*\*/g;
+const NUM = /[0-9][0-9,\.]*[0-9]/g;
+
 /* every spelling a run could print of one figure: as written, without the
    group commas, and with the trailing zeros a JSON number drops */
 const spellings = (f) => {
@@ -63,29 +71,43 @@ const spellings = (f) => {
   return [...out];
 };
 
-let total = 0, printed = 0;
-const missing = [];
+const has = (fig) => spellings(fig).some(sp =>
+  new RegExp('(?<![0-9\\.])' + sp.replace(/\./g, '\\.') + '(?![0-9])').test(logs));
+
+let total = 0, printed = 0, multi = 0;
+const missing = [], ranges = [];
 for (const name of files) {
   const lines = fs.readFileSync(path.join(DOCS, name), 'utf8').split('\n');
-  const seen = new Map();
+  const seen = new Map(), spans = new Map();
   lines.forEach((line, i) => {
     for (const m of line.matchAll(/\*\*([0-9][0-9,\.]*)\*\*/g)) {
-      const fig = m[1];
-      if (!seen.has(fig)) seen.set(fig, []);
-      seen.get(fig).push(i + 1);
+      if (!seen.has(m[1])) seen.set(m[1], []);
+      seen.get(m[1]).push(i + 1);
+    }
+    for (const m of line.matchAll(SPAN)) {
+      const nums = m[1].match(NUM) || [];
+      if (nums.length < 2) continue;                       // one figure, already asked
+      if (!spans.has(m[1])) spans.set(m[1], []);
+      spans.get(m[1]).push(i + 1);
     }
   });
   for (const [fig, at] of seen) {
     total++;
-    const hit = spellings(fig).some(sp =>
-      new RegExp('(?<![0-9\\.])' + sp.replace(/\./g, '\\.') + '(?![0-9])').test(logs));
-    if (hit) printed++;
+    if (has(fig)) printed++;
     else missing.push({ file: name, fig, at });
+  }
+  for (const [span, at] of spans) {
+    multi++;
+    const nums = span.match(NUM) || [];
+    const gone = nums.filter(n => !has(n));
+    if (gone.length) ranges.push({ file: name, span, gone, at });
   }
 }
 
 console.log(`logs read: ${logFiles.length} files, ${logs.length} bytes`);
 console.log(`bold figures: ${total}, printed by a current run: ${printed}, not printed: ${missing.length}`);
 for (const m of missing) console.log(`  ${m.file}:${m.at.join(',')}  **${m.fig}**`);
+console.log(`bold ranges: ${multi} spans carry more than one number, and ${ranges.length} of them have an end no run prints`);
+for (const r of ranges) console.log(`  ${r.file}:${r.at.join(',')}  **${r.span}**  (missing ${r.gone.join(', ')})`);
 console.log('\nwhat each one is (printed / history / stale) is a reader\'s question;');
 console.log('a sentence that says "used to", "let go" or "after: none" is a record, not a claim.');
