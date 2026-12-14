@@ -1831,10 +1831,12 @@ found or fixed ("used to pay", "the same spot let go", "after: none") and a reco
 not a claim; **stale**, stated as what the game does now and printed by nothing, which
 is the defect.
 
-**What it found on this tree.** Across the eight chapters, **781** bold figures, of
-which **663** are printed by the ten logs one suite run writes and **118** are not.
+**What it found on this tree.** Across the eight chapters, **779** bold figures, of
+which **662** are printed by the ten logs one suite run writes and **117** are not.
 In 07 §3.2 alone it was **50**; this round pinned **15** of them from the run and
-marked two more as what they are, leaving **36**.
+marked two more as what they are, leaving **37**. Those totals move every time a
+chapter is edited -- a figure added is a figure counted -- so they are a reading of
+this tree and not a law, and the scan is what to re-run rather than these numbers.
 
 **Two of the figures this round pinned move between runs of one tree, and are stated
 as what they are.** The count of pixels bluer than red with the water in the frame is
@@ -1888,7 +1890,7 @@ constant in the committed code is the same kind and is not a measurement at all:
 night's **0.42** is `ambK` in `game/src/game.js`, the number the sky's light is scaled
 by, and no run prints it because nothing moves when it is read.
 
-**What is left.** The other **36** figures of §3.2, and the **118 - 36** outside it.
+**What is left.** The other **37** figures of §3.2, and the **117 - 37** outside it.
 The order that makes progress rather than churn is one paragraph at a time, each
 figure matched to the step that owns it, and a sentence that compares two states
 answered by a step that measures both -- which is a change to the step, not to the
