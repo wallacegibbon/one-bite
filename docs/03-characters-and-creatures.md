@@ -226,10 +226,10 @@ five seconds the lane holds it up; the sixth takes it out of the lane and up ove
 the shore it swam towards, which is the route the water's own ceiling sends a body
 by. One of the valley's own frogs of the same row, pottering an errand of its own in
 the same lane, moves no second of that watch further than the dive its own birth
-gave it -- **1.075 m** of a dive of **1.519**, **1.942 m** of **2.790** and
-**2.124 m** of **3.044** in the three runs taken, **0.70** of the dive in every one
-of them -- and its first second moves it more than five times what its last does,
-which is what a settle looks like and what a stroke is not. So what moves an animal in the water is its dive and not its stroke,
+gave it -- **0.69** to **0.71** of that dive in every run taken, the dive itself
+being a different number each time because the births are a spread -- and its first
+second moves it more than five times what its last does, which is what a settle looks
+like and what a stroke is not. So what moves an animal in the water is its dive and not its stroke,
 and the depth a swimming body holds is the depth it stopped at: the water's hold is
 neither a pull down nor a pull up, and the depth a worn body takes is the player's
 ask and not something a stroke owes it. The same legs lift **0.73 m** on land and
