@@ -2217,7 +2217,13 @@ chapter.
   printing `0` (grep exits 1) is the green the contract asks for. `play.js`
   prints its whole log only when the run ends, so reading that log mid-run shows
   nothing at all. One step prints a whole JSON record on one line: read that log
-  with `grep` and a `cut`, never by dumping lines of it.
+  with `grep` and a `cut`, never by dumping lines of it. Each suite now prints the
+  seconds it took beside its verdict, because a timeout about to be hit is
+  invisible until it is hit: `docs-drift` was given 180 s, took 2m56s on a loaded
+  machine, and the second of two consecutive runs came back red on that alone --
+  killed during its final clean run, after all sixty injections had been caught and
+  put back, so the tree survived it by luck rather than by design. It is given 600
+  now, for the same reason `play` is given 900.
 - To ask which step owns a number, `node tools/figurescan.js --owner 58.9 --owner
   28.6` prints the log file, the step and the key each carries it under. That is the
   question behind every figure in `docs/`: a number printed somewhere in the logs is
