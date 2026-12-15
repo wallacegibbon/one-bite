@@ -14646,6 +14646,17 @@ What was measured before any of this was fixed, over 180 frames of walking
       let sd = 20240921;
       Math.random = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
       let frames = 0, inFace = 0, through = 0, deep = 0, past = -1;
+      /* Where along the face this body turns, which no rig had printed: the frame
+         its path passes the end of the wall, and the frame it starts to climb away
+         from it. The two questions are "does it see the end coming" and "how long
+         after it gets there does it turn", and the second is a body's own gait --
+         a body in the air holds the heading it left the ground with and re-decides
+         the frame its feet are back down. `arcWide` is the ground the widest of its
+         arcs covers on this run, in metres, which is the metreage the contour
+         probes at (`reach = span`, the arc's ground, for a body whose legs are an
+         arc) and not one frame's walk. */
+      let endF = -1, endX = 0, zAtLeave = 0, leaveF = -1;
+      let airRun = 0, arcWide = 0, wasAir = false, px = c.x, pz = c.z;
       for (let i = 0; i < Math.round(secs * 60); i++) {
         c.tx = tx; c.tz = tz;
         c.update(1 / 60, p, W, g); g.time += 1 / 60; frames++;
@@ -14654,6 +14665,14 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (f.pen > 0.01) through++;
         if (f.pen > deep) deep = f.pen;
         if (past < 0 && c.x > spot.bx + 1.0) past = i;         // past the wall's face
+        const step = Math.hypot(c.x - px, c.z - pz);
+        px = c.x; pz = c.z;
+        const air = c.arcV > 0;
+        if (air && !wasAir) { if (airRun) arcWide = Math.max(arcWide, airRun); airRun = 0; }
+        if (air) airRun += step;
+        wasAir = air;
+        if (endF < 0 && c.z < z0) { endF = i; endX = c.x; }
+        else if (endF >= 0 && leaveF < 0 && c.x > endX + 0.05) { leaveF = i; zAtLeave = c.z; }
       }
       Math.random = rnd;
       wasC.forEach((cc, i) => W.set(cc[0], cc[1], cc[2], was[i]));
@@ -14662,6 +14681,9 @@ What was measured before any of this was fixed, over 180 frames of walking
       Object.assign(p, pp);
       return { frames, width, inFace, through, deep: +deep.toFixed(3),
         roundIt: past >= 0, atSecond: past >= 0 ? +(past / 60).toFixed(2) : null,
+        endF, leaveF, arcWide: +arcWide.toFixed(3),
+        framesAfterEnd: leaveF >= 0 && endF >= 0 ? leaveF - endF : null,
+        pastEnd: leaveF >= 0 && endF >= 0 ? +(z0 - zAtLeave).toFixed(3) : null,
         end: { x: +c.x.toFixed(2), z: +c.z.toFixed(2) } };
     };
     const out = [];
@@ -14678,6 +14700,17 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('and it goes round every length of wall it is sent past, as it went round them before',
     !!longWall.walls && longWall.walls.every(w => w.roundIt === true) &&
     longWall.none.roundIt === true, longWall);
+  /* Item 21 asked where along the face the animal turns, and the answer is that it
+     turns at the corner and not before it -- which is not a body with no view. It is
+     a wall that is in the way until its end: every way that climbs away from the
+     face lands inside it until the end has passed, so there is nothing to turn
+     toward before that. What the body's own view is worth is the metreage the
+     contour probes at, and for a body whose legs are an arc that is the ground its
+     arc covers (`arcWide`, printed by this same rig) and not one frame's walk. */
+  check('it turns at the end of the wall and not before it, and begins within one arc of passing it',
+    !!longWall.walls && longWall.walls.every(w => w.endF >= 0 && w.leaveF >= w.endF &&
+      w.pastEnd !== null && w.arcWide > 0.1 && w.pastEnd < w.arcWide) &&
+    !!longWall.none && longWall.none.endF >= 0 && longWall.none.leaveF >= longWall.none.endF, longWall);
 
   /* 11o. First person shows the valley, and nothing of the body wearing it. The
      view used to carry a hand: a box-built paw bolted to the corner of the lens,

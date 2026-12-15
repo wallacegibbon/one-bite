@@ -7,7 +7,9 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong.
+State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong; and it measured where along a face an animal turns, which closed item 21.
+
+- **Item 21 is closed with the measure it asked for.** An animal walked at a wall turns at the corner and not before it: the rig that takes it round now prints the frame its path passes the end of the wall and the frame it starts to climb away from it -- **212 / 267 / 480** and **215 / 308 / 520** at walls of three, five and nine cells, that is **0.078**, **0.185** and **0.221 m** past the end -- against an arc of **0.583 m** printed by the same run. That is not a body with no view: every way that climbs away from the face lands inside the wall until the end passes, so the corner is the only opening there is, and the animal takes it as soon as it arrives. Both halves of the item's premise were stale -- the contour asks a hopper eight ways about the ground its own arc covers, not four ways about one frame's walk, so the "3 cm" it was written against was never the frog's view. And at the shortest wall the animal never touches the wall: the straight line to its errand crosses the wall's column 0.25 m short of its near end.
 
 - **Item 36 is opened, and its instrument now asks the harder question.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers; `--owner N` asks the question that matters, which is which step prints a figure and under which key, because presence anywhere in ten logs is not the same as being printed by the step whose claim it is. Across the eight chapters: **780** bold figures, **670** printed by the ten logs one run writes, **110** not, and **101** bold spans carrying more than one number, **36** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **32**, and what is left there is mostly a labelled record. Four figures stated as what the game does now were wrong and are re-pinned from the runs that own them, read twice each: the veils step's four lenses (**58.9 / 76.9**, **59.1 / 77.0**, **59.4 / 77.3**, **72.4 / 78.8**, with the last band's red **28.6** and not 29.8), the straight-down triple (**67.3 / 67.2 / 67.4**), the mirror's blue over its red (**78.8** and **74.1**, not 74 and 70 -- figures copied out of a check *name* that had gone stale the same way), and the mote ring's counts, whose stated ranges excluded both of this tree's runs and which are not figures at all because the ring is scattered by an unseeded draw. Two figures pinned last round to one run were the wrong shape: the bluer count moves by **one** pixel between runs and not by a few tens, and the dry red reads **85.2** in both, so the share the chapter states is now printed by the step that owns it (`bluerShare`, **0.74**). Earlier in the item's life the camera's share was written **0.2192** where the constant is **0.21931**; it reads 0.2193 everywhere now.
 
@@ -21,7 +23,7 @@ State at time of writing: this round asked the harder question about a figure --
   `aSubmergedLensIsShownNothingAtAnAddressItHasNotReached`): set a body down at an address
   the run has never been at, **540** m from the map's centre, and all **156** of those
   directions meet the sea's skin at an address holding no mesh (nearest **5** m, farthest
-  **52**, with **2,310** chunks of the outside held elsewhere and none of them here); one
+  **52**, with **2,306** chunks of the outside held elsewhere and none of them here); one
   frame of the loop later **35**, by the twentieth -- a third of a second -- **0**, and
   **0** in every answer asked across the **480** frames the body is held there. A person
   asked to swim is carried **2.2** m in twelve seconds and crosses no chunk address; wearing
@@ -575,28 +577,47 @@ which is what is missing. The one comfort in the old observation stands: the wor
 body and the animal fail a wide wall the same way, because both are answered by the
 same contour.
 
-## 21. An animal looks three centimetres to one side when it decides which way round (found while measuring the way round)
+## 21. An animal looks three centimetres to one side when it decides which way round (found while measuring the way round; closed -- the probe is the body's own arc, and it turns at the corner because the corner is the only way until it arrives)
 
-**Open, and it is a question about how far an animal sees, not about what its body
-is.** The contour that picks a way round probes four directions at
-**`spd*dt`** to one side -- at a frog's cruise that is **3 cm**, one frame's walk.
-It works: the animal walks along a face until the face ends and then turns, at every
-length of wall tested, and the cost of the detour is the same **half a second** at
-walls of three, five and nine cells (the numbers that rig measures), which is what walking to
-the end of a wall costs. What has not been measured is what the width of those
-probes costs: an animal that sees only one frame sideways cannot begin to turn
-before the wall ends, and the walk it makes is the one a body with no view makes.
-The walls of that rig were built long -- nine cells, twenty-two body-lengths -- so
-that the length, not the turning, was what was being timed, and they showed nothing
-about this.
+**Closed, and both halves of its premise were stale.** The contour does not probe four
+directions at one frame's walk. For a body whose legs are an arc it asks eight ways
+about the ground its own arc covers -- `reach = span`, and `span` is
+`arcGround(cruiseLaunch(...))`, the metreage the launch is sized to -- and the
+four-ways-at-`spd*dt` branch is the walker's, which is a different body. So the
+"3 cm" this item was written against was never the frog's view; on the shelf the rig
+builds on, the widest arc the same animal covers is **0.583 m**, about nineteen
+times that figure, and the item's "probes sized in body-lengths rather than in
+frames" is what the code already does, in the body's own metreage.
 
-A rig for it would hold the same errand and ask where along the face the body turns,
-not whether it gets round: the distance from the end of the wall to the point where
-its path starts to leave the face, measured now against measured with probes sized
-in body-lengths rather than in frames. Before that is done nothing should be
-changed here: the numbers for a wider look are exactly as unknown as the numbers for
-the present one, and the animal in the valley reaches every errand it is given a way
-round.
+**The measurement the item asked for, which no rig had printed.** Where along the
+face does the body turn? `anAnimalWalkedAtAWallStandsOutsideItAndGoesRound` now
+records the frame its path passes the end of the wall and the frame it starts to
+climb away from it, at walls of three, five and nine cells, with the errand held:
+those are frames **212**, **267** and **480**, and the climb begins at **215**,
+**308** and **520** -- **3**, **41** and **40** frames later, and **0.078**, **0.185**
+and **0.221 m** past the end. The same three numbers came out of a desk probe written
+for the question and out of two runs of the rig, which is what makes them a figure
+rather than a reading. At the shortest wall the animal never touches the wall at all:
+the straight line to its errand crosses the wall's column **0.25 m** short of its
+near end, so it walks past and turns nothing, and the rig's "it goes round every
+length of wall" is true of that wall for a reason that has nothing to do with going
+round it.
+
+**The answer, and why it is not a defect.** The body turns at the corner and not
+before it -- and that is not a body with no view. Every way that climbs away from the
+face lands *inside* the wall until the end has passed, so there is nothing to turn
+toward before that moment: the corner is the only opening there is, and the animal
+takes it as soon as it arrives. What the delay after arriving is is the body's own
+gait, not its eyesight -- a body in the air holds the heading it left the ground with
+and re-decides the frame its feet are back down, which is what an arc is, and
+**0.67 s** at nine cells is less than one cycle of that gait.
+
+**What keeps it.** One check, in the rig that measures it: the body begins to leave
+the face no earlier than the frame it passes the end of the wall, and within one arc
+of it -- **0.221 m** against **0.583 m** at the longest wall, with the arc printed by
+the same run rather than assumed. Item 20 is the half of the old complaint that is
+still open, and it is a different question: whether an animal should keep looking at
+a wall that has no end within reach at all.
 
 ## 23. The hand is 5.5 m long whatever body is wearing it (found while closing 22)
 
