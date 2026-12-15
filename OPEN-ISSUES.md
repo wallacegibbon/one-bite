@@ -9,7 +9,7 @@ problem is found or closed, and commit it.
 
 State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong.
 
-- **Item 36 is opened, and its instrument now asks the harder question.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers; `--owner N` asks the question that matters, which is which step prints a figure and under which key, because presence anywhere in ten logs is not the same as being printed by the step whose claim it is. Across the eight chapters: **780** bold figures, **669** printed by the ten logs one run writes, **111** not, and **101** bold spans carrying more than one number, **34** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **32**, and what is left there is mostly a labelled record. Four figures stated as what the game does now were wrong and are re-pinned from the runs that own them, read twice each: the veils step's four lenses (**58.9 / 76.9**, **59.1 / 77.0**, **59.4 / 77.3**, **72.4 / 78.8**, with the last band's red **28.6** and not 29.8), the straight-down triple (**67.3 / 67.2 / 67.4**), the mirror's blue over its red (**78.8** and **74.1**, not 74 and 70 -- figures copied out of a check *name* that had gone stale the same way), and the mote ring's counts, whose stated ranges excluded both of this tree's runs and which are not figures at all because the ring is scattered by an unseeded draw. Two figures pinned last round to one run were the wrong shape: the bluer count moves by **one** pixel between runs and not by a few tens, and the dry red reads **85.2** in both, so the share the chapter states is now printed by the step that owns it (`bluerShare`, **0.74**). Earlier in the item's life the camera's share was written **0.2192** where the constant is **0.21931**; it reads 0.2193 everywhere now.
+- **Item 36 is opened, and its instrument now asks the harder question.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers; `--owner N` asks the question that matters, which is which step prints a figure and under which key, because presence anywhere in ten logs is not the same as being printed by the step whose claim it is. Across the eight chapters: **780** bold figures, **670** printed by the ten logs one run writes, **110** not, and **101** bold spans carrying more than one number, **36** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **32**, and what is left there is mostly a labelled record. Four figures stated as what the game does now were wrong and are re-pinned from the runs that own them, read twice each: the veils step's four lenses (**58.9 / 76.9**, **59.1 / 77.0**, **59.4 / 77.3**, **72.4 / 78.8**, with the last band's red **28.6** and not 29.8), the straight-down triple (**67.3 / 67.2 / 67.4**), the mirror's blue over its red (**78.8** and **74.1**, not 74 and 70 -- figures copied out of a check *name* that had gone stale the same way), and the mote ring's counts, whose stated ranges excluded both of this tree's runs and which are not figures at all because the ring is scattered by an unseeded draw. Two figures pinned last round to one run were the wrong shape: the bluer count moves by **one** pixel between runs and not by a few tens, and the dry red reads **85.2** in both, so the share the chapter states is now printed by the step that owns it (`bluerShare`, **0.74**). Earlier in the item's life the camera's share was written **0.2192** where the constant is **0.21931**; it reads 0.2193 everywhere now.
 
 - **Item 13 is closed, with the measure it asked for.** The body worn from a frog swims 4.6 m/s and never once changes its depth; no rig had ever asked what the animal it was worn from does instead, because every gait film of one of the valley's own is on land. In one lane of Mirrorlake eleven blocks deep, both bodies stood at the same depth and run for the same six seconds (`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`): the worn body covers **23.25 m** and moves **0.000 m** of depth in every one of the five seconds the lane holds it up, and one of the valley's own frogs moves no second of that watch further than the dive its own birth gave it -- **0.69** to **0.71** of it in every run taken -- and its first second moves it more than five times its last, which is a settle and not a stroke. So what moves an animal in the water is its dive and not its stroke, the two bodies of one animal agree, and the depth a swimming body holds is the depth it stopped at. The same legs lift **0.73 m** on land.
 
@@ -1837,8 +1837,8 @@ not a claim; **stale**, stated as what the game does now and printed by nothing,
 is the defect.
 
 **What it found on this tree.** Across the eight chapters, **780** bold figures, of
-which **669** are printed by the ten logs one suite run writes and **111** are not; and
-**101** bold spans carry more than one number, **34** of them with an end no run prints.
+which **670** are printed by the ten logs one suite run writes and **110** are not; and
+**101** bold spans carry more than one number, **36** of them with an end no run prints.
 In 07 §3.2 the figures are down from **50** to **32**, and **7** of its ranges have an
 end no run prints. What this pass pinned is the bed's red against the flat control the
 same step draws (**28.6** and **37.4** under the waved face, **25.2** and **33.4** asked
@@ -1848,7 +1848,12 @@ view (**14**, **17**, **18**, **42** against skies of **16.8**, **17.7**, **21.4
 **21**), and the build check's own triangle count (**1152**, where the chapter carried
 **816**). Those totals move every time a chapter is edited -- a figure added is a figure counted -- so
 they are a reading of this tree and not a law, and the scan is what to re-run rather
-than these numbers.
+than these numbers. They move for a second reason too, and this round saw it: the two
+suite runs of one unchanged tree left logs in which one more figure was printed and two
+more range ends were not, because a step's own reading moved. The tally of the
+instrument is therefore itself a figure that moves between runs of one tree, which is
+the fourth kind this item names, and it is written the same way -- as a reading, beside
+the instrument that produces it.
 
 **Two of the figures pinned that round were pinned to one run, and that was the wrong
 shape.** They were taken to move between runs of one tree, and written as spreads. On
