@@ -7,9 +7,9 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: this round is the instrument that asks whether a chapter's figures are printed by anything that runs, and the first paragraph of the technical chapter pinned by it.
+State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong.
 
-- **Item 36 is opened, with its instrument.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers. Across the eight chapters: **778** bold figures, **667** printed by the ten logs one run writes, **111** not, and **105** bold spans carrying more than one number, **40** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **31**. One figure was simply wrong in three places -- the camera's share was written **0.2192** where the constant is **0.21931**, and the same paragraph of the chapter quoted **0.2193** two sentences later. It reads 0.2193 everywhere now.
+- **Item 36 is opened, and its instrument now asks the harder question.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers; `--owner N` asks the question that matters, which is which step prints a figure and under which key, because presence anywhere in ten logs is not the same as being printed by the step whose claim it is. Across the eight chapters: **780** bold figures, **669** printed by the ten logs one run writes, **111** not, and **101** bold spans carrying more than one number, **34** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **32**, and what is left there is mostly a labelled record. Four figures stated as what the game does now were wrong and are re-pinned from the runs that own them, read twice each: the veils step's four lenses (**58.9 / 76.9**, **59.1 / 77.0**, **59.4 / 77.3**, **72.4 / 78.8**, with the last band's red **28.6** and not 29.8), the straight-down triple (**67.3 / 67.2 / 67.4**), the mirror's blue over its red (**78.8** and **74.1**, not 74 and 70 -- figures copied out of a check *name* that had gone stale the same way), and the mote ring's counts, whose stated ranges excluded both of this tree's runs and which are not figures at all because the ring is scattered by an unseeded draw. Two figures pinned last round to one run were the wrong shape: the bluer count moves by **one** pixel between runs and not by a few tens, and the dry red reads **85.2** in both, so the share the chapter states is now printed by the step that owns it (`bluerShare`, **0.74**). Earlier in the item's life the camera's share was written **0.2192** where the constant is **0.21931**; it reads 0.2193 everywhere now.
 
 - **Item 13 is closed, with the measure it asked for.** The body worn from a frog swims 4.6 m/s and never once changes its depth; no rig had ever asked what the animal it was worn from does instead, because every gait film of one of the valley's own is on land. In one lane of Mirrorlake eleven blocks deep, both bodies stood at the same depth and run for the same six seconds (`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`): the worn body covers **23.25 m** and moves **0.000 m** of depth in every one of the five seconds the lane holds it up, and one of the valley's own frogs moves no second of that watch further than the dive its own birth gave it -- **0.69** to **0.71** of it in every run taken -- and its first second moves it more than five times its last, which is a settle and not a stroke. So what moves an animal in the water is its dive and not its stroke, the two bodies of one animal agree, and the depth a swimming body holds is the depth it stopped at. The same legs lift **0.73 m** on land.
 
@@ -1807,9 +1807,10 @@ only (CJK inside string/regex literals is fine).
 
 ## 36. A figure belongs in a chapter only if a committed check prints it, and nothing that runs has ever asked (found re-reading the technical chapter; the instrument is in, the re-pinning is not finished)
 
-**Open. The instrument is committed. Of the chapters' bold figures, most are printed
-by a current run, and the ones that are not are a mix of history, arithmetic and
-genuine drift -- and telling them apart is a reader's question, not a machine's.**
+**Open, and it has now found real drift. The instrument is committed and asks the
+harder question -- who prints a figure, and under what key -- and that question found
+four figures the technical chapter stated as what the game does now and got wrong. The
+re-pinning of §3.2 is not finished; what is left in it is mostly labelled records.**
 
 The rule has always been a rule and never a check. `docs-drift.js` guards the data
 against the prose -- it plants a wrong figure in `game/data/` and asks whether the
@@ -1835,10 +1836,10 @@ found or fixed ("used to pay", "the same spot let go", "after: none") and a reco
 not a claim; **stale**, stated as what the game does now and printed by nothing, which
 is the defect.
 
-**What it found on this tree.** Across the eight chapters, **778** bold figures, of
-which **667** are printed by the ten logs one suite run writes and **111** are not; and
-**105** bold spans carry more than one number, **40** of them with an end no run prints.
-In 07 §3.2 the figures are down from **50** to **31**, and **12** of its ranges have an
+**What it found on this tree.** Across the eight chapters, **780** bold figures, of
+which **669** are printed by the ten logs one suite run writes and **111** are not; and
+**101** bold spans carry more than one number, **34** of them with an end no run prints.
+In 07 §3.2 the figures are down from **50** to **32**, and **7** of its ranges have an
 end no run prints. What this pass pinned is the bed's red against the flat control the
 same step draws (**28.6** and **37.4** under the waved face, **25.2** and **33.4** asked
 a plane, **69.6** at the mean), the spread a floor keeps at two depths (**0.305** at
@@ -1849,14 +1850,68 @@ view (**14**, **17**, **18**, **42** against skies of **16.8**, **17.7**, **21.4
 they are a reading of this tree and not a law, and the scan is what to re-run rather
 than these numbers.
 
-**Two of the figures this round pinned move between runs of one tree, and are stated
-as what they are.** The count of pixels bluer than red with the water in the frame is
-**372,235** and **372,256** in the two runs of this one -- a few tens apart, and the
-share of the frame behind them **0.74** either way, which the chapter states as
-arithmetic on those two counts. The
-dry bed's red is **85.1** and **85.2** across those two runs, a tenth apart, and the
-chapter says so beside it. A figure that moves between runs of an unchanged tree is
-not a figure; it is a spread, and it is written as one.
+**Two of the figures pinned that round were pinned to one run, and that was the wrong
+shape.** They were taken to move between runs of one tree, and written as spreads. On
+the runs of this tree they do not move the way the chapter said they did: the pixels
+bluer than red read **372,297** and **372,298**, one pixel apart and not a few tens --
+the lower end the chapter carried was an older tree's reading, so the sentence was
+describing a spread this tree does not have -- and the dry bed's red reads **85.2** in
+both runs, so the "moving by a tenth" beside it had nothing behind it. Both are pinned
+now, and the share that does not move is printed by the step that owns it
+(`bluerShare` in `lakeHasColour`, **0.74**) rather than divided by a reader.
+
+**Presence is not ownership, and the scan cannot tell the two apart.** A figure is
+called printed when any of the ten logs carries it anywhere -- and `0.74`, the share of
+a frame bluer than red, was carried by a frog's wind speed and by two joint seams while
+the step that owns the claim printed only the count behind it. `17` and `148` are
+carried by eleven and eighteen unrelated places each, and by none of the steps whose
+claims the technical chapter quotes them under. So the tool asks the other question
+too: `--owner N` names the step and the key a figure is printed under, and a figure
+with no line above it is printed by no step at all. It is still not a gate -- the
+answer to "is this the step that owns the claim" is a reader's judgement -- but it is
+the question that finds the drift, and it is what found what follows.
+
+**What the ownership question found: four figures the chapter stated as what the game
+does now, and none of them right.** All four were read off the runs that own them,
+twice each, so the difference between a figure and a spread could be told:
+
+  - The four lenses of `aLakeVeilsItsBedAlongTheRay` read **58.9 / 76.9**, **59.1 /
+    77.0**, **59.4 / 77.3** and **72.4 / 78.8** -- mean luminance and blue over red --
+    where the chapter carried 59.0/77.0, 59.2/77.1, 59.6/77.4 and 73.5/78.9, and the
+    last band's red is **28.6** and not 29.8. All eight readings are byte for byte the
+    same in both runs, so they are pinned to the decimal, and the chapter now says why
+    they can be: a mean over a few thousand pixels is not a quantity that jitters.
+    Looked at nearly straight down the same three lenses read **67.3 / 67.2 / 67.4**,
+    not 67.1/67.0/67.3.
+  - The mirror bullet's "its blue stands **74** and **70** above its red" is **78.8**
+    and **74.1** in the near and further bands today. Those two were copied out of a
+    check *name*, which is the same defect one level down: the name read "29.7 of red
+    near, 38.9 further out, under a blue that stands 74 and 70 above it", and the run
+    it was written from read 28.6, 37.4, 78.8 and 74.1. A check name that carries
+    readings goes stale the round the surface changes while the bound beside it stays
+    true, so it now names the law -- the blue at least **30** above the red near and at
+    least **20** above it further out -- and the chapter states the readings beside it.
+  - The mote ring's counts were given as ranges over two runs -- 80-106 of 586-590 and
+    23,112-27,124 of 82,369-87,584 -- and both of this tree's runs fall outside both
+    ranges (74 and 91 of 581 and 587; 19,780 and 24,452 of 83,665 and 80,077). The ring
+    is scattered by an unseeded draw, so those counts are not figures at all: the
+    chapter now states the share they divide to -- about one birth in seven, and about
+    a quarter of the samples -- and pins the three zeros the step holds, which is what
+    every run holds.
+
+**What is left in §3.2, and what kind each one is.** Of its **32** single figures and
+**7** ranges the scan still lists, the great majority are labelled records -- the
+inside-out winding's 3931 and 0.042, which the sentence says were measured "by
+reverting the winding and not by anything in the suite"; the old sphere culler's
+56,633, 75,369 and 42,186, which the sentence says are "readings of that culler"; the
+15,982,908 lookups a sweep "used to pay"; the bubbles that rose clean out of the lake,
+whose sentence ends "after: none". Two are bounds written in committed code -- the
+person's share of the frame at **0.17** and the frame's floor of **3,000** px of body --
+and no log prints a bound unless it fails. **0.6614** is arithmetic on the row's own
+index, and the sentence says so. What is genuinely open is three present-tense figures
+no step owns: **2,310** chunks of the outside held at the census, and **642** and
+**32.3** in the wet-body bullet -- that bullet's **148**, **17** and **13.2%** are
+carried by other steps and by none that measures the body it quotes.
 
 **One of them was simply wrong, in three places.** The chapter and this file both
 wrote the camera's share as **0.2192**; the constant is `2 * atan(0.9 / 5.55)` over
@@ -2137,6 +2192,10 @@ chapter.
   prints its whole log only when the run ends, so reading that log mid-run shows
   nothing at all. One step prints a whole JSON record on one line: read that log
   with `grep` and a `cut`, never by dumping lines of it.
+- To ask which step owns a number, `node tools/figurescan.js --owner 58.9 --owner
+  28.6` prints the log file, the step and the key each carries it under. That is the
+  question behind every figure in `docs/`: a number printed somewhere in the logs is
+  not the same as a number printed by the step whose claim the chapter quotes.
 - Untracked local files: `TODO.md` (gitignored notes; keep it in sync with
   this file's state), `tools/*probe*.js` (desk instruments for one question --
   kept out of the tree on purpose, `.gitignore` names the two patterns; what a

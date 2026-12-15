@@ -28,8 +28,18 @@
  *   different number, so every candidate is matched as a whole token.
  *
  * Usage: node tools/figurescan.js [chapter] [--all]
- *   chapter   the file under docs/ (default 07-art-audio-technical.md)
+ *   chapter   the file under docs/ (default 07-art-audio-technical.md), with or
+ *             without a leading `docs/`
  *   --all     every chapter in docs/
+ *   --owner N --owner N ...   the other question, asked the other way round: for
+ *             each figure given, which step of which log prints it and under
+ *             which key. This is the question the scan above cannot answer, and
+ *             the reason it only reports: a figure that is found *anywhere* in
+ *             the logs is not a figure that is printed *by the step that owns
+ *             the claim*. Two runs of one tree printed 372,297 and 372,298 for
+ *             the pixels bluer than red, and 0.74 -- the share this chapter
+ *             states -- is nowhere in any log at all, yet a substring search
+ *             finds 0.74 in a frog's wind speed. Presence is not ownership.
  * Logs are read from /tmp/frutaria-*.log, which is what `all.sh` writes.
  */
 const fs = require('fs');
@@ -39,6 +49,14 @@ const ROOT = path.join(__dirname, '..');
 const DOCS = path.join(ROOT, 'docs');
 const args = process.argv.slice(2);
 const all = args.includes('--all');
+/* --owner=N and --owner N are the same request spelled two ways, and both are
+   accepted: one is what a loop writes and the other what a hand types. */
+const ownerOf = [];
+for (let i = 0; i < args.length; i++) {
+  const v = args[i] === '--owner' ? parseFloat(args[++i])
+    : args[i].startsWith('--owner=') ? parseFloat(args[i].slice(8)) : NaN;
+  if (!Number.isNaN(v)) ownerOf.push(v);
+}
 const which = args.filter(a => !a.startsWith('--'));
 
 let logs = '';
@@ -46,8 +64,43 @@ const logFiles = fs.readdirSync('/tmp').filter(f => /^frutaria-.*\.log$/.test(f)
 for (const f of logFiles) logs += fs.readFileSync(path.join('/tmp', f), 'utf8') + '\n';
 if (!logs) { console.error('no /tmp/frutaria-*.log to read -- run the suite first'); process.exit(2); }
 
+/* The other question, and the harder one. Every log line is one step's record,
+   and a record is a tree of numbers under names, so a figure can be asked not
+   "is it anywhere" but "who prints it, and under what key". A figure whose only
+   owner is a step that does not own the claim is a figure the scan above calls
+   printed and that nothing checks. */
+if (ownerOf.length) {
+  const want = ownerOf.slice();
+  const owners = new Map(want.map(w => [w, []]));
+  for (const file of logFiles) {
+    for (const line of fs.readFileSync(path.join('/tmp', file), 'utf8').split('\n')) {
+      const cut = line.indexOf(' [');
+      if (cut < 0 || !line.includes('{')) continue;
+      const step = line.slice(0, cut);
+      let rec;
+      try { rec = JSON.parse(line.slice(line.indexOf('{'), line.lastIndexOf('}') + 1)); } catch (e) { continue; }
+      const walk = (v, p) => {
+        if (Array.isArray(v)) { v.forEach((x, k) => walk(x, p + '[' + k + ']')); return; }
+        if (v && typeof v === 'object') { for (const k in v) walk(v[k], p ? p + '.' + k : k); return; }
+        if (typeof v !== 'number') return;
+        for (const w of want) if (Math.abs(v - w) < 1e-9) owners.get(w).push(`${file}  ${step}  ${w} = ${p}`);
+      };
+      walk(rec, '');
+    }
+  }
+  for (const w of want) {
+    const hits = owners.get(w);
+    if (!hits.length) console.log(`${w}: no step prints it`);
+    else for (const h of hits.slice(0, 8)) console.log(h);
+    if (hits.length > 8) console.log(`${w}: ${hits.length} places carry it, the first ${8} above`);
+  }
+  console.log('\na figure is only checked by the step whose claim it is, and a name with');
+  console.log('no line above it is printed by no step at all -- which is the question the scan cannot ask.');
+  process.exit(0);
+}
+
 const files = all ? fs.readdirSync(DOCS).filter(f => f.endsWith('.md')).sort()
-  : (which.length ? which : ['07-art-audio-technical.md']);
+  : (which.length ? which.map(f => f.replace(/^docs\//, '')) : ['07-art-audio-technical.md']);
 
 /* A bold span is not always one figure. "15.3-17.5" is a range written in one pair
    of stars, and the figure pattern below does not match it at all -- so a scan that

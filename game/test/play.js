@@ -1502,7 +1502,13 @@ const { sim } = require('./simwait');
     g._camFrame = null; g.render();
     p.x = was.x; p.y = was.y; p.z = was.z; p.yaw = was.yaw; p.pitch = was.pitch; p.vy = was.vy;
     p.form = was.form; g.time = was.time; g.mode = was.mode; g._camFrame = was.frame;
-    return { px: w * h, changed, bluer, share: +(changed / (w * h)).toFixed(3), waterTris,
+    /* The share this chapter states is printed here rather than divided by a
+       reader. `bluer` moves by one pixel between the runs of one tree and the
+       share of the frame behind it does not move at all, so the share is the
+       figure and the count is not -- and a claim the suite is supposed to hold
+       should not need arithmetic to be held. */
+    return { px: w * h, changed, bluer, bluerShare: +(bluer / (w * h)).toFixed(2),
+      share: +(changed / (w * h)).toFixed(3), waterTris,
       redRatio, blueRatio,
       red: { wet: +(rW / over.length).toFixed(1), dry: +(rD / over.length).toFixed(1) },
       blue: { wet: +(bW / over.length).toFixed(1), dry: +(bD / over.length).toFixed(1) } };
@@ -8080,7 +8086,13 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('and it is still the same bed 10 cm up: the murk does not arrive or leave with the surface line',
     sOver && sHigh && Math.abs(sUnder.bed.near.lum - sHigh.bed.near.lum) < 10 &&
     Math.abs(sUnder.bed.near.bmr - sHigh.bed.near.bmr) < 8, { under: sUnder && sUnder.bed.near, high: sHigh && sHigh.bed.near });
-  check('a bed looked at along 7 degrees of slope has walked 14 m of lake: its red is gone -- 29.7 of red near, 38.9 further out, under a blue that stands 74 and 70 above it',
+  /* A check names the law it holds and not the reading it saw: the readings
+     below are a mean over a few thousand pixels of a waved surface, and a name
+     that carries them goes stale the round the surface changes, while the bound
+     beside it goes on being true. This name used to carry 29.7, 38.9, 74 and 70,
+     which the same run read 28.6, 37.4, 78.8 and 74.1 -- four figures wrong in
+     the one place a failing check would have been read from. */
+  check('a bed looked at along 7 degrees of slope has walked 14 m of lake: its red is gone, and the blue stands far above it',
     sAlong && sAlong.bed.near.red < 40 && sAlong.bed.mid.red < 45 &&
     sAlong.bed.near.red < sAlong.bed.near.bmr - 30 && sAlong.bed.mid.red < sAlong.bed.mid.bmr - 20,
     sAlong && sAlong.bed);
