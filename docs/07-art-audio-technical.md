@@ -183,8 +183,11 @@ All code is classic `<script src>` global scripts hanging off the `window.FRUTAR
   address they meet it. Set a body down at an address the run has never been at, **540** m
   from the map's centre, and the answer is total: **156** of **156** directions meet the
   sea's surface at an address with nothing meshed there, the nearest **5** m from the lens
-  and the farthest **52** -- with **2,306** chunks of the outside held elsewhere, none of
-  them here. One frame of the loop later it is **35**; by the twentieth -- a third of a
+  and the farthest **52** -- with the whole of the outside held elsewhere, every chunk
+  of it the world was holding when the body was put down, and not one of them at the
+  address it was put down at. How many chunks that is the step prints, and the count
+  moves by a handful between the runs of the suite, so what is held here is that the
+  outside is held whole and that none of it is there, and not a number. One frame of the loop later it is **35**; by the twentieth -- a third of a
   second -- it is **0**, and it stays **0** in every one of the **25** answers asked across
   the **480** frames the body is held at that address. Asked to swim, a person is carried
   **2.2 m** in twelve seconds and crosses no chunk address at all, and none of the **37**

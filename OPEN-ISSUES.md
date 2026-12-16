@@ -23,7 +23,7 @@ State at time of writing: this round asked the harder question about a figure --
   `aSubmergedLensIsShownNothingAtAnAddressItHasNotReached`): set a body down at an address
   the run has never been at, **540** m from the map's centre, and all **156** of those
   directions meet the sea's skin at an address holding no mesh (nearest **5** m, farthest
-  **52**, with **2,306** chunks of the outside held elsewhere and none of them here); one
+  **52**, with the whole of the outside held elsewhere and not one chunk of it at the address it was put down at -- a count the step prints and that moves by a handful between the runs of the suite, so no figure is pinned to ithere and none of them here); one
   frame of the loop later **35**, by the twentieth -- a third of a second -- **0**, and
   **0** in every answer asked across the **480** frames the body is held there. A person
   asked to swim is carried **2.2** m in twelve seconds and crosses no chunk address; wearing
@@ -1938,6 +1938,18 @@ index, and the sentence says so. What is genuinely open is three present-tense f
 no step owns: **2,310** chunks of the outside held at the census, and **642** and
 **32.3** in the wet-body bullet -- that bullet's **148**, **17** and **13.2%** are
 carried by other steps and by none that measures the body it quotes.
+
+**And the instrument caught me pinning a figure that moves.** The census paragraph of
+§3.2 said the world held **2,310** chunks of the outside elsewhere; two runs of
+`node game/test/play.js` at the desk both printed **2,306**, so it was re-pinned to
+2,306 and written into this file -- and the next two runs of `all.sh` printed
+**2,310** again. The count is what the world happens to be holding when the step runs,
+so it moves between runs of the suite, and the two runs that "confirmed" it were two
+runs of one command rather than two runs of the thing that writes the log a chapter is
+checked against. Two runs of the same command are not two runs of the suite, and a
+figure that is a state count is a reading whichever command printed it. The paragraph
+now states the law -- the outside is held whole elsewhere, and not one chunk of it at
+the address the body was put down at -- and says the count is printed and moves.
 
 **One of them was simply wrong, in three places.** The chapter and this file both
 wrote the camera's share as **0.2192**; the constant is `2 * atan(0.9 / 5.55)` over
