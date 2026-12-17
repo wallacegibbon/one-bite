@@ -14618,7 +14618,13 @@ What was measured before any of this was fixed, over 180 frames of walking
     const crowdWas = g.creatures, herdWas = g.herdCentres && g.herdCentres.frog;
     const pp = { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz };
     const res = { spot };
-    const run = (width, secs) => {
+    /* `mode` 'behind' puts the errand dead behind the wall -- the wall is between
+       the body and the target, and neither end of it is anywhere the body goes --
+       which is the half of item 20 no rig asked. `hold` is how many seconds the
+       errand is held on the road rather than left to the wander; past that the
+       animal owns it again, which is the only way "does it try again at all" can be
+       asked, because a held errand cannot be re-picked. */
+    const run = (width, secs, mode, hold) => {
       /* one wall: one column wide, three blocks tall, `width` cells long, built
          out of the ground it stands on -- and put back exactly as it was after.
          With `width` 0 nothing is built, and the same question is asked of the
@@ -14637,7 +14643,8 @@ What was measured before any of this was fixed, over 180 frames of walking
       /* stood in front of the middle of it, sent past the far end of it, and the
          errand held there every frame: the road, not the wandering */
       const c = fresh(spot.x, spot.gy + 0.0005, z0 + (width - 1) / 2 + 0.5);
-      const tx = spot.bx + 2.5, tz = spot.bz - width / 2 - 1.5;
+      const zStart = z0 + (width - 1) / 2 + 0.5;
+      const tx = spot.bx + 2.5, tz = mode === 'behind' ? zStart : spot.bz - width / 2 - 1.5;
       c.tx = tx; c.tz = tz; c.yaw = Math.atan2(tx - c.x, -(tz - c.z));
       g.creatures = [c];
       if (g.herdCentres) g.herdCentres.frog = { x: c.x, z: c.z, n: 1 };
@@ -14656,13 +14663,31 @@ What was measured before any of this was fixed, over 180 frames of walking
          probes at (`reach = span`, the arc's ground, for a body whose legs are an
          arc) and not one frame's walk. */
       let endF = -1, endX = 0, zAtLeave = 0, leaveF = -1;
+      const deepFrames = [];
       let airRun = 0, arcWide = 0, wasAir = false, px = c.x, pz = c.z;
+      /* and, for the errand behind the wall: how far along the face it gets, how
+         many times the code gives the errand up -- which is the write of the body's
+         own feet into tx/tz -- how many errands that produces, and whether it ever
+         gets to the far side. A held errand cannot be re-picked, so the second half
+         of item 20 is asked only after `hold` seconds. */
+      const holdF = hold === undefined ? Math.round(secs * 60) : Math.round(hold * 60);
+      let along = 0, alongAt = -1, gaveUp = 0, gaveUpAt = -1, errands = 0;
+      let wasErrand = tx.toFixed(2) + ',' + tz.toFixed(2);
       for (let i = 0; i < Math.round(secs * 60); i++) {
-        c.tx = tx; c.tz = tz;
+        if (i < holdF) { c.tx = tx; c.tz = tz; }
         c.update(1 / 60, p, W, g); g.time += 1 / 60; frames++;
+        if (c.tx === c.x && c.tz === c.z && c.pause > 0) { gaveUp++; if (gaveUpAt < 0) gaveUpAt = i; }
+        const key = c.tx.toFixed(2) + ',' + c.tz.toFixed(2);
+        if (key !== wasErrand) { errands++; wasErrand = key; }
+        const d = Math.abs(c.z - zStart);
+        if (d > along) { along = d; alongAt = i; }
         const f = faceDeep(c, asked);
         if (f.any) inFace++;
         if (f.pen > 0.01) through++;
+        /* and whether the frames it is in the wall are frames of an arc still
+           flying or frames of a body standing on the ground -- which is the
+           difference between a launch that landed short and a body that walked in */
+        if (f.pen > 0.01) { deepFrames.push({ i, pen: +f.pen.toFixed(3), air: c.arcV > 0 ? 1 : 0, y: +(c.y - (spot.gy + 0.0005)).toFixed(2) }); }
         if (f.pen > deep) deep = f.pen;
         if (past < 0 && c.x > spot.bx + 1.0) past = i;         // past the wall's face
         const step = Math.hypot(c.x - px, c.z - pz);
@@ -14679,11 +14704,13 @@ What was measured before any of this was fixed, over 180 frames of walking
       g.creatures = crowdWas;
       if (g.herdCentres) g.herdCentres.frog = herdWas;
       Object.assign(p, pp);
-      return { frames, width, inFace, through, deep: +deep.toFixed(3),
+      return { frames, width, mode: mode || 'past', hold: hold === undefined ? secs : hold,
+        inFace, through, deep: +deep.toFixed(3),
         roundIt: past >= 0, atSecond: past >= 0 ? +(past / 60).toFixed(2) : null,
         endF, leaveF, arcWide: +arcWide.toFixed(3),
         framesAfterEnd: leaveF >= 0 && endF >= 0 ? leaveF - endF : null,
         pastEnd: leaveF >= 0 && endF >= 0 ? +(z0 - zAtLeave).toFixed(3) : null,
+        along: +along.toFixed(2), alongAt, gaveUp, gaveUpAt, errands, deepFrames: deepFrames.slice(0, 12),
         end: { x: +c.x.toFixed(2), z: +c.z.toFixed(2) } };
     };
     const out = [];
@@ -14691,6 +14718,11 @@ What was measured before any of this was fixed, over 180 frames of walking
     /* the control: the same body, the same held errand, nothing built */
     res.walls = out;
     res.none = run(0, 40);
+    /* item 20: the errand dead behind the wall, held half a minute and then the
+       animal's own for the rest of the watch, and the same wall with the errand
+       held the whole time -- which is the case that cannot be re-picked at all. */
+    res.behind = run(9, 120, 'behind', 30);
+    res.held = run(9, 120, 'behind', 120);
     return res;
   });
   check('a body walked at a wall it cannot climb is never drawn inside it, at three lengths of wall',
@@ -14711,6 +14743,20 @@ What was measured before any of this was fixed, over 180 frames of walking
     !!longWall.walls && longWall.walls.every(w => w.endF >= 0 && w.leaveF >= w.endF &&
       w.pastEnd !== null && w.arcWide > 0.1 && w.pastEnd < w.arcWide) &&
     !!longWall.none && longWall.none.endF >= 0 && longWall.none.leaveF >= longWall.none.endF, longWall);
+  /* Item 20, measured rather than argued. What the rig now prints about a body held
+     at an errand it cannot reach is a record, and what it holds is three things. The
+     body gets to the far side once the errand is its own again, and a body held at
+     it for the whole watch does not. And the penetration of the wall is held to a
+     backstop rather than to a law, because the law -- a body is never drawn inside
+     the wall that is stopping it -- is item 37 and it is open: the worst frame of
+     this run reads 0.094 m, on the ground and not in the air, and a check that
+     pinned that number would be holding a defect green. */
+  check('a body sent at a wall with the errand dead behind it gets to the far side once the errand is its own, and one held at it does not',
+    !!longWall.behind && longWall.behind.roundIt === true &&
+    !!longWall.held && longWall.held.roundIt === false, longWall);
+  check('and neither of them is drawn into that wall by more than a backstop allows',
+    !!longWall.behind && longWall.behind.deep < 0.15 && longWall.behind.inFace < 120 &&
+    !!longWall.held && longWall.held.deep < 0.15, longWall);
 
   /* 11o. First person shows the valley, and nothing of the body wearing it. The
      view used to carry a hand: a box-built paw bolted to the corner of the lens,

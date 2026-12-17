@@ -7,7 +7,11 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong; and it measured where along a face an animal turns, which closed item 21.
+State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong; it measured where along a face an animal turns, which closed item 21; and item 20's rig, asked the half no rig had asked, measured that an animal held at an errand it cannot reach repeats rather than gives up -- and found item 37 on the way.
+
+- **Item 20 is measured, and item 37 is opened by it.** With the errand held **dead behind** a nine-cell wall for a whole two-minute watch, an animal covers **1.21 m** of the face, never reaches the far side, gives the errand up **60** times and re-picks it **234** times -- every re-pick landing behind the same wall. Released to the animal after half a minute it covers **13.54 m**, gives up **77** times, and reaches the far side at **85.47 s**. So it does not keep looking and it does not give up: it repeats, because nothing in the frame remembers that this wall stopped it. **Item 37** is what the same rig found while asking it: with the errand its own, the body's box is inside the wall's column on 55 frames, more than a centimetre in on 45, worst **0.094 m**, in standing frames at height 0.00 and creeping in at about 0.18 m/s rather than arriving -- the other half of the old complaint, in the first case in which a body actually presses on the wall. The check holds a backstop (`deep < 0.15`), and says it is one.
+
+- **The suite's own harness was the last red thing, and it was a timeout about to be hit.** `all.sh` gave `docs-drift` 180 seconds and that step -- sixty runs of `docs-sync` -- takes 2m56s on a loaded machine, so two consecutive runs of one unchanged tree gave one green and one red; it was killed during its final clean run, after all sixty injections had been caught and put back, so the chapters survived it rather than being restored by it. It is given 600 now, for the same reason `play` is given 900, and every suite prints the seconds it took beside its verdict.
 
 - **Item 21 is closed with the measure it asked for.** An animal walked at a wall turns at the corner and not before it: the rig that takes it round now prints the frame its path passes the end of the wall and the frame it starts to climb away from it -- **212 / 267 / 480** and **215 / 308 / 520** at walls of three, five and nine cells, that is **0.078**, **0.185** and **0.221 m** past the end -- against an arc of **0.583 m** printed by the same run. That is not a body with no view: every way that climbs away from the face lands inside the wall until the end passes, so the corner is the only opening there is, and the animal takes it as soon as it arrives. Both halves of the item's premise were stale -- the contour asks a hopper eight ways about the ground its own arc covers, not four ways about one frame's walk, so the "3 cm" it was written against was never the frog's view. And at the shortest wall the animal never touches the wall: the straight line to its errand crosses the wall's column 0.25 m short of its near end.
 
@@ -23,7 +27,7 @@ State at time of writing: this round asked the harder question about a figure --
   `aSubmergedLensIsShownNothingAtAnAddressItHasNotReached`): set a body down at an address
   the run has never been at, **540** m from the map's centre, and all **156** of those
   directions meet the sea's skin at an address holding no mesh (nearest **5** m, farthest
-  **52**, with the whole of the outside held elsewhere and not one chunk of it at the address it was put down at -- a count the step prints and that moves by a handful between the runs of the suite, so no figure is pinned to ithere and none of them here); one
+  **52**, with the whole of the outside held elsewhere and not one chunk of it at the address it was put down at -- a count the step prints and that moves by a handful between the runs of the suite, so no figure is pinned to it); one
   frame of the loop later **35**, by the twentieth -- a third of a second -- **0**, and
   **0** in every answer asked across the **480** frames the body is held there. A person
   asked to swim is carried **2.2** m in twelve seconds and crosses no chunk address; wearing
@@ -549,33 +553,37 @@ and -- the only mutation of a `.js` file anywhere in the suite -- one number cha
 square: the sea's beaches round the island are ground the same column rule builds, and a census of them would
 walk streamed chunks, so the valley-wide half of the old sentence -- "every shore this valley has" -- was
 dropped rather than measured.
-## 20. An animal at a wall with no way round gives the errand up (found with a desk probe; the wall rig does not ask it)
+## 20. An animal at a wall with no way round gives the errand up (found with a desk probe; measured now -- it does not give up, it repeats)
 
-**Open, and the only part of the old complaint that is still unmeasured.** The
-other half of that complaint -- a body drawn through the wall that was stopping it
--- is closed: the rectangle a body is drawn with is now the rectangle its movement
-asks. This is the half no rig asks, read at the built two-metre
-bank with a hand-written probe rather than by the suite: an animal walked at a wall
-neither its legs nor a lift can take walks about **1.5 m** along the face and then
-gives the errand up, because the contour finds no step and the law falls through to
-`this.tx = this.x; this.tz = this.z; this.pause = 0.5` -- a fresh errand half a
-second later, in a body that is standing three metres from the thing it was walking
-to.
+**Measured, and the decision it was waiting on is still open.** The rig that takes a
+body round a wall now asks the half no rig had asked: the errand held **dead behind**
+the wall, so the wall is between the body and the target and neither end of it is
+anywhere the body goes. Two cases, one nine-cell wall, a two-minute watch, and the
+errand released to the animal after half a minute in the first of them (a held errand
+cannot be re-picked, so "does it try again" can only be asked of one that is not held):
 
-The rig that closed the first half (`anAnimalWalkedAtAWallStandsOutsideItAndGoesRound`) asks the
-same body at walls of three, five and nine cells with the errand held past the far
-end, and every one of those walls has an end and a way round: the animal went round
-all three, on the old tree and the new, in a time that follows the length of the
-wall. So the complaint is *not* reproduced there, and it is not answered either.
-What it would take to measure it is the same rig with the errand held on the far
-side of the wall instead of past its end -- a target the wall is between the body
-and, with no gap at either end of it within the window -- and the two questions
-"how far along the face does it get, and does it try again at all". A dog does not
-give up at a fence; whether *this* animal should keep looking is a decision about
-what an animal is, and it should be made against a measurement of what it costs now,
-which is what is missing. The one comfort in the old observation stands: the worn
-body and the animal fail a wide wall the same way, because both are answered by the
-same contour.
+  - **Held the whole watch.** It covers **1.21 m** of the face and never reaches the
+    far side. The contour gives the errand up **60** times -- the write of the body's
+    own feet into `tx`/`tz` -- and the animal re-picks it **234** times, every re-pick
+    landing behind the same wall. It walks half a metre to the face, stands, gives up,
+    picks the same errand again, and does it sixty times in two minutes.
+  - **Released after half a minute.** It covers **13.54 m** of the face, gives up
+    **77** times, and does reach the far side -- at **85.47 s** of the watch.
+
+So the animal does not keep looking, and it does not give up either: it **repeats**.
+What is missing is not effort but memory -- nothing in the frame remembers that this
+wall stopped it, so the errand that gets picked next is one the same wall stops. That
+is the decision this item has been waiting on, and it is now a decision against a
+number rather than against an impression: sixty attempts at one wall in two minutes,
+each of them covering half a metre.
+
+**And the rig found something else while asking it, which is item 37.** With the
+errand the animal's own, its box ends up **0.094 m** inside the wall over **45** frames
+of the 7,200 it watches -- on the ground and not in the air, and creeping in rather
+than arriving. The rig's own law, that a body is never drawn inside the wall that is
+stopping it, holds at walls of three, five and nine cells with the errand past the end
+because in those cases the body goes round and never touches the face; this is the
+first case in which it does touch, and it does not hold there.
 
 ## 21. An animal looks three centimetres to one side when it decides which way round (found while measuring the way round; closed -- the probe is the body's own arc, and it turns at the corner because the corner is the only way until it arrives)
 
@@ -2007,6 +2015,40 @@ The order that makes progress rather than churn is one paragraph at a time, each
 figure matched to the step that owns it, and a sentence that compares two states
 answered by a step that measures both -- which is a change to the step, not to the
 chapter.
+
+## 37. A body wandering at a wall ends up inside it, on the ground and not in the air (found by item 20's rig; open)
+
+**Open, and it is the other half of the old complaint in a case no rig had asked.**
+`anAnimalWalkedAtAWallStandsOutsideItAndGoesRound` holds that a body walked at a wall
+it cannot climb is never drawn inside it, at walls of three, five and nine cells and
+with nothing built at all. Every one of those cases has an end and a way round, so
+the body goes round and never touches the face -- and the law holds without ever being
+tested against a body that presses on the wall. Item 20's rig asks that case: the errand
+dead behind the wall, released to the animal after half a minute.
+
+**What it reads.** Over the 7,200 frames of that watch the body's box is inside the
+wall's column on **55** frames, more than a centimetre in on **45** of them, and the
+worst of them is **0.094 m**. The frames are standing frames: `arcV` is zero and the
+body's height above the ground it stands on is **0.00** in every one recorded. And the
+penetration does not arrive, it **creeps** -- the first twelve of those frames read
+0.010, 0.014, 0.017, 0.020, 0.023, 0.026, 0.030, 0.033, 0.036, 0.039, 0.041, 0.044 m,
+which is about 0.18 m/s of ground walked into a wall that is three blocks tall. So this
+is not a launch that landed short, and it is not a body falling onto an edge; it is a
+body on its feet, moving into the wall a frame at a time.
+
+**What is not known, and what the next round has to start with.** Nothing in this file
+says yet which law moves it. The candidates in `Creature.update` are the ones that move
+a body without an arc: the climb (`climbTo` / `climbRate`), the crowd shove, and the
+step the contour takes -- and the contour's own branch for a body whose legs are an arc
+turns rather than steps, which is why the three walls it was written against never
+showed this. The rig prints the twelve frames with the penetration, the body's air
+state and its height, so the next round starts from a record and not from a guess.
+
+**What keeps it, for now.** A backstop, and it says so: the check holds `deep < 0.15`
+and fewer than 120 frames inside the column. A check that pinned **0.094** would be
+holding a defect green, and a check that held the law would be red on a tree whose
+every other measurement is sound. The backstop is the honest shape while the law is
+open: it catches anything much worse, and it does not claim the small number is right.
 
 ## Key facts a new session needs
 
