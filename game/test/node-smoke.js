@@ -216,23 +216,33 @@ const extents = (modelId, sc) => {
     const c = new F.Creature(sp, 80, 14, 106);
     v.pace.push(c.pace); v.diveTo.push(c.diveTo); v.diveRate.push(c.diveRate);
   }
-  const ask = (name, lo, hi) => {
+  /* The bands the creature constructor draws from, restated here as the bounds
+     the field promises: a pace 0.85-1.25 times the cruise its row gives, a depth
+     1.5-4 m under the level the water holds a resting body at, and that cycle
+     turning on a 0.05-0.15 rad/s clock.
+
+     The band is printed beside the share it is a share of, because the share
+     alone answers no question. Both chapters that quote these used to pin the
+     three percentages -- 99.6, 99.9, 99.7 -- and the constructor draws them
+     with `Math.random`, so they are not a figure of this tree at all: pages run
+     off it read the pace at 98.1, 99.6 and 99.6 and the cycle at 96.2, 99.2 and
+     99.4, and the suite's own run reads 98.9 and 99.5 where the chapters said
+     99.9 and 99.7. What holds from run to run is the band and the floor under
+     it, so those are what is printed and what the chapters state. */
+  const BANDS = { pace: [0.85, 1.25, 'x cruise'], diveTo: [1.5, 4, 'm'], diveRate: [0.05, 0.15, 'rad/s'] };
+  const FLOOR = 90;  // % of the band the 200 draws have to cover; below it goes red
+  const ask = (name) => {
+    const [lo, hi, unit] = BANDS[name];
     const a = v[name];
     const out = a.filter(x => !(x >= lo && x <= hi));
     if (out.length) bad.push(`${name}: ${out.length}/${a.length} 个出生值落在 ${lo}-${hi} 之外`);
     const s = Math.max.apply(null, a) - Math.min.apply(null, a);
     const pct = (100 * s / (hi - lo)).toFixed(1);
     // a spread that does not cover the band is one line with a jitter on it
-    if (s < (hi - lo) * 0.9) bad.push(`${name}: ${a.length} 次出生只铺到 ${pct}% 的带 (${s.toFixed(3)} / ${hi - lo})`);
-    return pct;
+    if (s < (hi - lo) * FLOOR / 100) bad.push(`${name}: ${a.length} 次出生只铺到 ${pct}% 的带 (${s.toFixed(3)} / ${hi - lo})`);
+    return `${name}=${lo}-${hi}${unit} 覆盖${pct}% 下限${FLOOR}%`;
   };
-  /* the bands the creature constructor draws from, restated here as the bounds
-     the field promises: a pace 0.85-1.25 times the cruise its row gives, a depth
-     1.5-4 m under the level the water holds a resting body at, and that cycle
-     turning on a 0.05-0.15 rad/s clock */
-  const pct = ['pace', 'diveTo', 'diveRate']
-    .map(k => k + '=' + ask(k, { pace: [0.85, 1.25], diveTo: [1.5, 4], diveRate: [0.05, 0.15] }[k][0],
-                            { pace: [0.85, 1.25], diveTo: [1.5, 4], diveRate: [0.05, 0.15] }[k][1]));
+  const pct = ['pace', 'diveTo', 'diveRate'].map(ask);
   console.log('出生个体差异', pct.join(' '), bad.length ? '!! ' + bad.join(' ') : 'OK 每个身体带着自己的 pace/下潜深度/下潜周期');
   if (bad.length) process.exitCode = 1;
 }
@@ -274,9 +284,15 @@ const gl = {
   createBuffer: () => ({}), bindBuffer() {}, bufferData() {}, deleteBuffer() {}
 };
 
+/* The seed the authored square is built from. It is named here once because
+   three things ask about it -- the world the rest of this file measures, the
+   fresh array the island repeat is built in, and the pin the hash is held to --
+   and a chapter that names the seed has to be able to read it off the run. */
+const SEED = 20261008;
+
 const t0 = Date.now();
 const w = new F.World(F.WORLD.w, F.WORLD.h, F.WORLD.d);
-F.generate(w, 20261008);
+F.generate(w, SEED);
 const t1 = Date.now();
 
 let tris = 0;
@@ -531,7 +547,7 @@ console.log('水方块', water);
      only honest way to compare this world's ground with the one the game had
      before any island rule existed. */
   const again = new F.World(F.WORLD.w, F.WORLD.h, F.WORLD.d);
-  F.generate(again, 20261008);
+  F.generate(again, SEED);
   let moved = 0;
   for (let n = ORD; n >= 1; n--) {
     const b = F.isleRecord(n), a = rows[n - 1];
@@ -579,7 +595,7 @@ console.log('水方块', water);
      holds is determinism -- two builds of one seed agreeing, and a change to the
      island rule not reaching the authored square -- and a pinned value only says
      which world was built and when the liquid rows were split. */
-  const PINNED = 418283224;        // seed 20261008, read on the tree that split sea from lake
+  const PINNED = 418283224;        // seed SEED, read on the tree that split sea from lake
 
   if (!raised.length) bad.push('no island is raised at all');
   if (leaked) bad.push(`${leaked} islands answered from the wrong world's seed`);
@@ -594,6 +610,12 @@ console.log('水方块', water);
     if (dens[i] >= dens[i - 1]) bad.push(`band ${i} km holds ${dens[i].toFixed(2)} islands per km2, band ${i - 1} holds ${dens[i - 1].toFixed(2)}`);
   if (hashHere !== PINNED || hashAgain !== PINNED)
     bad.push(`the authored array changed: ${hashHere} now, ${hashAgain} in a second build of the same seed, where ${PINNED} was read out before the island rule`);
+  /* The cell count, the seed, both builds and the pin are printed together:
+     the chapter quotes all of them as one sentence, and a check that holds a
+     figure without printing it leaves a reader nothing to read -- which is the
+     same hole the birth shares above had, and for the same reason. */
+  console.log('主数组', w.blocks.length, '格 seed', SEED, '哈希', hashHere, '二次构建', hashAgain, '基线', PINNED,
+    hashHere === PINNED && hashAgain === PINNED ? 'OK' : '!!');
   const types = raised.reduce((m, r) => (m[r.type] = (m[r.type] || 0) + 1, m), {});
   console.log('外海岛屿', raised.length, '座已升起',
     Object.entries(types).map(([k, v]) => k + ' ' + v).join(' '),
