@@ -19,7 +19,33 @@ for (const f of files) fs.copyFileSync(path.join(DOCS, f), path.join(BAK, f));
    chapter that was only *read* is of no use here, and it is a small hazard: a
    file is stale the moment anyone else writes it. */
 const touched = new Set();
-const restore = () => { for (const f of touched) fs.copyFileSync(path.join(BAK, f), path.join(DOCS, f)); };
+/* Files this script *creates* rather than edits, and which therefore have no copy
+   to be restored from: a stray markdown file in docs/ is one of the injections, and
+   a run killed while it is there leaves a file the chapters are not allowed to have. */
+const created = new Set();
+const restore = () => {
+  if (!fs.existsSync(BAK)) return;             // the backups are taken away at the end of a run
+  for (const f of touched) fs.copyFileSync(path.join(BAK, f), path.join(DOCS, f));
+  for (const f of created) { try { fs.unlinkSync(path.join(ROOT, 'docs', f)); } catch (e) { /* already gone */ } }
+};
+/* A run that does not reach its end must not leave the chapters carrying planted
+   drift, and the only thing that used to put them back was the last line of this
+   file. Confirmed, not argued: `timeout -s TERM 25 node game/test/docs-drift.js`
+   left `docs/05-backpack-and-storage.md` carrying a wrong slot count in the tree,
+   and the next run of `docs-sync` would have called that a drift in the chapters
+   rather than a plant of this one. `all.sh` gives this step 600 seconds because a
+   loaded machine takes 2m56s for it, which is a timeout that can be hit -- and the
+   two injections that *remove* a chapter would have left one missing. So the put
+   back is registered against the signals that end a run, and against a throw. */
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(sig, () => { restore(); process.exit(1); });
+}
+process.on('uncaughtException', (e) => {
+  console.log(e && e.stack ? e.stack : String(e));
+  restore();
+  process.exit(1);
+});
+process.on('exit', () => { try { restore(); } catch (e) { /* the backups may be gone */ } });
 const plant = (p, text) => { touched.add(path.basename(p)); fs.writeFileSync(p, text); };
 const run = () => {
   try { const out = execSync('node game/test/docs-sync.js', { cwd: ROOT, encoding: 'utf8' }); return { code: 0, out }; }
@@ -172,6 +198,7 @@ drop('04-fruit-and-transformation.md', 'missing chapter 04');
 // a stray markdown file left directly in docs/ (the eight numbered docs are the only .md that belong there)
 {
   fs.writeFileSync(path.join(ROOT, 'docs', 'stray.md'), '# stray\n');
+  created.add('stray.md');          // no copy to restore from, so it is tracked as created
   const r = run();
   tally('loose md in docs/', r);
   fs.unlinkSync(path.join(ROOT, 'docs', 'stray.md'));

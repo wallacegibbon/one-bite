@@ -1629,7 +1629,7 @@ const { sim } = require('./simwait');
   check('and the grazing frame is the blue-dominant mirror of a daytime sky: blue 131.5 standing 53 above its own red, and 36 above the blue of the face looking down into the water',
     mirror.graze && mirror.steep && mirror.graze.blue > mirror.steep.blue + 10 &&
     mirror.graze.blue > mirror.graze.red + 30, mirror);
-  check('but the sky comes back with the sun still in it: the face that looks along the water keeps its red (78.4 against the 43.9 of the face looking down into it), and it is that lower face the column has taken the red out of, blue standing 2.2 times its red against 1.7',
+  check('but the sky comes back with the sun still in it: the face that looks along the water keeps more of its red than the face looking down into it, and it is that lower face the column has taken the red out of, blue standing 2.2 times its red against 1.7',
     mirror.graze && mirror.steep && mirror.graze.red > mirror.steep.red + 10 &&
     mirror.steep.blue / mirror.steep.red > mirror.graze.blue / mirror.graze.red + 0.2, mirror);
 
@@ -4792,7 +4792,7 @@ What was measured before any of this was fixed, over 180 frames of walking
      angle the bend states -- and so does the frame with no water in it at all.
      What the water does keep out of the frame is everything else: the mean, the
      colour, and 2.4 points of the share over 200. That is what is held now. */
-  check('every ray from that lens hits water first, and the water keeps the sky out of the rest of it: 0.92% of the frame over 200 where a lake that is not there puts 3.3% there, a mean of 99.9 against 146.7, blue over red by 114.7 against 32.9',
+  check('every ray from that lens hits water first, and the water keeps the sky out of the rest of it: less of the frame over 200 than a lake that is not there leaves, a lower mean, and red less over blue than the same lens out of the water,7 against 32.9',
     lensUnder.tilt && lensUnder.tilt.px.waterFirst === lensUnder.tilt.px.n &&
     lensUnder.tilt.px.over200 < lensUnder.tilt.bare.over200 - 1 &&
     lensUnder.tilt.px.meanLum < lensUnder.tilt.bare.meanLum - 30 &&
@@ -7291,7 +7291,7 @@ What was measured before any of this was fixed, over 180 frames of walking
      multiplied by the water and the face and clip once at the end, while a
      straight frame multiplies a framebuffer that clipped before the water ever
      got to it. */
-  check('and the same face asked of air holds that moon at the angle it stands at -- 50.13 where it stands at 50.11, outside the 48.6 the cone closes at -- a disc 786 pixels wide of 180, against the window\'s 324 of 254',
+  check('and the same face asked of air holds that moon at the angle it stands at -- within half a degree of it, outside the angle the cone closes at -- a disc wider and dimmer than the window\'s, which is the fold itself',
     !!nightWindow.moonOff && nightWindow.moonOff.meanTheta > nightWindow.law.criticalDeg &&
     Math.abs(nightWindow.moonOff.meanTheta - nightWindow.law.moonThetaDeg) < 0.5 &&
     Math.abs(nightWindow.moonOff.azAtMax - nightWindow.law.moonAzDeg) < 2 &&
@@ -8214,13 +8214,13 @@ What was measured before any of this was fixed, over 180 frames of walking
     return back({ K: probeCol ? W.liquidRowUnder(probeCol.x, probeCol.surf, probeCol.z).fogK : null,
       veilLum, rows });
   });
-  check('the bed 6 m down has merged into the water: a seventh of its own relief survives (1.14 of spread against the 8.13 that bed has with nothing the water does left in the frame), and its brightness is the water itself',
+  check('the bed 6 m down has merged into the water: under a fifth of its own relief survives, and its brightness is the water itself',
     !!clarity.rows.d6 && clarity.rows.d6.drySd > 5 && clarity.rows.d6.keep < 0.2 &&
     Math.abs(clarity.rows.d6.mean - clarity.veilLum) < 3, clarity);
   check('while the bed 4 m down is still a bed: it keeps three tenths of its relief and stands over the colour of the water itself',
     !!clarity.rows.d4 && clarity.rows.d4.drySd > 5 && clarity.rows.d4.keep > 0.2 &&
     clarity.rows.d4.mean > clarity.veilLum + 2, clarity);
-  check('and the deeper the bed, the less of it survives the way up: 0.297 of the relief at 4 m, 0.14 at 6 m. Two metres more of lake costs a factor of 2.1 in what the eye reads as a floor -- less than the 3.3 a single column of water would take, because the patch a lens holds is a stretch of bed and not one depth: its far half is seen through a longer, more slanted leg, and it is the ordering and the disappearance that this holds, not a Beer law measured on one ray',
+  check('and the deeper the bed, the less of it survives the way up: the shallower of the two keeps more than half again what the deeper one keeps, which is what the check holds and not a factor -- less than the 3.3 a single column of water would take, because the patch a lens holds is a stretch of bed and not one depth: its far half is seen through a longer, more slanted leg, and it is the ordering and the disappearance that this holds, not a Beer law measured on one ray',
     !!clarity.rows.d4 && !!clarity.rows.d6 && clarity.rows.d6.keep * 1.5 < clarity.rows.d4.keep, clarity);
 
 
@@ -19322,7 +19322,7 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('both readings are the body\u0027s own greens at two strengths, not two unrelated surfaces',
     !flank.error && [0, 1, 2].every((i) => Math.abs(share(flank.left)[i] - share(flank.right)[i]) <= 0.125),
     { left: flank.left, right: flank.right, shareL: share(flank.left), shareR: share(flank.right) });
-  check('the head end reads clearly brighter than the taper end, past what the base colours alone (1.23) could give',
+  check('the head end reads clearly brighter than the taper end, past what the base colours alone could give',
     !flank.error && flank.ratio > 1.3 && flank.ratio < 2.0, flank);
 
 

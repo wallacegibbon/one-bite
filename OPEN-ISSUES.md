@@ -2325,6 +2325,30 @@ at **0** in every case.
   killed during its final clean run, after all sixty injections had been caught and
   put back, so the tree survived it by luck rather than by design. It is given 600
   now, for the same reason `play` is given 900.
+- **A check *name* is prose, and five of them carried readings nobody printed.**
+  Scanned: every decimal in every `check('...')` across `game/test/*.js`, asked of the ten
+  logs. Eight did not appear anywhere; five of those were readings that had moved -- the
+  mirror's grazing red (78.4 against today's 78.6), the lens under the water (0.92%, 99.9
+  against 146.7, where today it is 0.98%, 106 against 145.4), the moon held at the angle it
+  stands at (50.13, a disc 786 of 180 against the window's 324 of 254, where today it is
+  50.14, 790 of 189 against 330 of 254), and two in the lake-clarity step (0.297 of the
+  relief at 4 m and a factor of 2.1, where today it is 0.305 and 2.2; and 1.14 of spread
+  against 8.13, where today it is 1.15 against 8.41). All five now name the law the check
+  holds instead of the reading it saw. The two that remain unprinted are arithmetic on a
+  printed figure -- 60.45 is 90 - 29.55, the sun's own elevation off the vertical -- and one
+  constant of the palette (1.23), which came out of its name for the same reason.
+- The moon paragraph of 07 §3.2 quoted the fold through a brightness threshold as **324**
+  against **786** and **0.41**; the step prints **330** against **790**, which is **0.42**.
+  The law beside it is arithmetic and does not move: `ior * cos 35.14 / cos 50.11` is 1.70,
+  so 0.59 of the angle and 0.35 of the area.
+- **`tools/apply-comments.js` and its two snapshots are gone.** They translated CJK
+  comments in `game/` to English, aligned `tools/comments.json` with
+  `tools/comment-map.en.json` *by index*, and both snapshots were frozen on the day the
+  translation was done -- so the alignment has been broken by every comment edited since,
+  and the tool can now only replace nothing. `tools/extract-comments.js` stays and is gate
+  one: it prints `[]` with `occurrences: 0, unique: 0`, which is the check that the
+  translation stays done. The 424 lines of CJK left in `game/` are string literals, which
+  are game content and stay Chinese.
 - To ask which step owns a number, `node tools/figurescan.js --owner 58.9 --owner
   28.6` prints the log file, the step and the key each carries it under. That is the
   question behind every figure in `docs/`: a number printed somewhere in the logs is
