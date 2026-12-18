@@ -14685,15 +14685,18 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (f.any) inFace++;
         if (f.pen > 0.01) through++;
         /* and whether the frames it is in the wall are frames of an arc still
-           flying or frames of a body standing on the ground -- which is the
-           difference between a launch that landed short and a body that walked in.
-           Item 37 opens on those frames, and the twelve of them carry every field of
-           the body that could have moved it, so the next round starts from a record
-           rather than from a guess: the step this frame took, the climb, the side it
-           had begun round, the pause, the velocity it arrived with, and the heading. */
+           flying or frames of a body standing on the ground, and where its centre
+           stands from the face. Item 37 was read off these twelve frames and they
+           said the body does not move: dx, dz, vx, vy and vz all zero, no climb, no
+           side, the pause counting down, and the heading turning -- so the drawn box
+           rotates into the wall rather than the body walking into it. They are kept
+           because the question they answer is the one a future round would otherwise
+           have to instrument again. */
         if (f.pen > 0.01) {
           deepFrames.push({ i, pen: +f.pen.toFixed(3), air: c.arcV > 0 ? 1 : 0,
             y: +(c.y - (spot.gy + 0.0005)).toFixed(2),
+            x: +c.x.toFixed(3), z: +c.z.toFixed(3),
+            offFace: +(spot.bx - c.x).toFixed(3),
             dx: +(c.x - px).toFixed(4), dz: +(c.z - pz).toFixed(4),
             vy: +c.vy.toFixed(3), vx: +(c.vx || 0).toFixed(3), vz: +(c.vz || 0).toFixed(3),
             climb: c.climbTo === null ? null : [c.climbTo[0], c.climbTo[2], c.climbRate],
@@ -14755,20 +14758,22 @@ What was measured before any of this was fixed, over 180 frames of walking
     !!longWall.walls && longWall.walls.every(w => w.endF >= 0 && w.leaveF >= w.endF &&
       w.pastEnd !== null && w.arcWide > 0.1 && w.pastEnd < w.arcWide) &&
     !!longWall.none && longWall.none.endF >= 0 && longWall.none.leaveF >= longWall.none.endF, longWall);
-  /* Item 20, measured rather than argued. What the rig now prints about a body held
-     at an errand it cannot reach is a record, and what it holds is three things. The
-     body gets to the far side once the errand is its own again, and a body held at
-     it for the whole watch does not. And the penetration of the wall is held to a
-     backstop rather than to a law, because the law -- a body is never drawn inside
-     the wall that is stopping it -- is item 37 and it is open: the worst frame of
-     this run reads 0.094 m, on the ground and not in the air, and a check that
-     pinned that number would be holding a defect green. */
+  /* Item 20 and item 37, measured rather than argued. The errand a body picks is
+     now asked whether its own cell is stone -- a question asked of every body and
+     not only of one that swims -- and that is what these two cases read. A body
+     sent at a wall with the errand dead behind it is never drawn inside it at all:
+     it was drawn inside it before, because it was sent to places it could not
+     stand and walked up to the face of the wall to try. A body held at that errand
+     for the whole watch is never drawn through it either; the two frames it reads
+     as a touch are a hair (0.001 m), and `through` is the rig's own word for more
+     than a centimetre. */
   check('a body sent at a wall with the errand dead behind it gets to the far side once the errand is its own, and one held at it does not',
     !!longWall.behind && longWall.behind.roundIt === true &&
     !!longWall.held && longWall.held.roundIt === false, longWall);
-  check('and neither of them is drawn into that wall by more than a backstop allows',
-    !!longWall.behind && longWall.behind.deep < 0.15 && longWall.behind.inFace < 120 &&
-    !!longWall.held && longWall.held.deep < 0.15, longWall);
+  check('and neither of them is drawn inside the wall that is stopping it',
+    !!longWall.behind && longWall.behind.inFace === 0 && longWall.behind.through === 0 &&
+    longWall.behind.deep === 0 && !!longWall.held && longWall.held.through === 0 &&
+    longWall.held.deep < 0.01, longWall);
 
   /* 11o. First person shows the valley, and nothing of the body wearing it. The
      view used to carry a hand: a box-built paw bolted to the corner of the lens,

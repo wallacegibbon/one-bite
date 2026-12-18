@@ -1498,13 +1498,20 @@
                 }
                 if (!inFront) continue;
               } else { cx = ux; cz = uz; }
-              /* and the body's own cell at the body's own height: an errand into
-                 a column that answers wet with the body's cell stone is an
-                 errand to stand in the stone, and the correction's way out of
-                 the stone is sixteen metres up the pillar (see the step
-                 gate's cell ask). */
-              if (this.isAquatic() && (waterColumn(world, cx, cz) < 0 ||
-                  bodyInSolid(world, this, cx, cz))) continue;
+              /* and the body's own cell at the body's own height: an errand to
+                 stand in the stone is not an errand, and that is a question asked
+                 of every body and not only of one that swims. It used to be asked
+                 of the swimming only, on the reason that a column answering wet
+                 with the body's cell stone is an errand up a pillar sixteen metres
+                 (see the step gate's cell ask) -- which is true of a body in water
+                 and equally true of a body on foot: a frog's disc is fourteen metres
+                 wide, it is drawn against the bank of a lake and against the faces
+                 of the sunken tower, and eight picks in a row that all landed in
+                 stone leave it with the in-disc sample and an errand into the bank
+                 anyway. The wet ask stays with the swimming, because a body that
+                 cannot leave the water must not be sent somewhere it would have to. */
+              if (bodyInSolid(world, this, cx, cz)) continue;
+              if (this.isAquatic() && waterColumn(world, cx, cz) < 0) continue;
               /* And of the places it might go, the one with most room in it. An
                  errand into the middle of a clump of its own kind is an errand to
                  stand inside a neighbour: the ten lamps picked from a disc round the
