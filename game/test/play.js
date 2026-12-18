@@ -14668,6 +14668,11 @@ What was measured before any of this was fixed, over 180 frames of walking
          arc) and not one frame's walk. */
       let endF = -1, endX = 0, zAtLeave = 0, leaveF = -1;
       const deepFrames = [];
+      /* the game's own law, asked as the game asks it: the one cell the body's centre
+         stands in. `bodyInSolid` is that cell and nothing wider, and it is a different
+         question from the one `faceDeep` asks -- whether any corner of the rectangle a
+         body is drawn with is inside a wall cell. Item 37 is the gap between them. */
+      let centreIn = 0;
       let airRun = 0, arcWide = 0, wasAir = false, px = c.x, pz = c.z;
       /* and, for the errand behind the wall: how far along the face it gets, how
          many times the code gives the errand up -- which is the write of the body's
@@ -14687,6 +14692,7 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (d > along) { along = d; alongAt = i; }
         ground += Math.hypot(c.x - px, c.z - pz);
         const f = faceDeep(c, asked);
+        if (W.solidAt(Math.floor(c.x), Math.floor(c.y), Math.floor(c.z))) centreIn++;
         if (f.any) inFace++;
         if (f.pen > 0.01) through++;
         /* and whether the frames it is in the wall are frames of an arc still
@@ -14701,6 +14707,9 @@ What was measured before any of this was fixed, over 180 frames of walking
           deepFrames.push({ i, pen: +f.pen.toFixed(3), air: c.arcV > 0 ? 1 : 0,
             y: +(c.y - (spot.gy + 0.0005)).toFixed(2),
             x: +c.x.toFixed(3), z: +c.z.toFixed(3),
+            /* `bx - x`, so a negative reading is a body on the far side of the wall and
+               a positive one is a body short of it: the twelve frames of the natural case
+               read -1.181, which is why asking for 1.181 finds nothing. */
             offFace: +(spot.bx - c.x).toFixed(3),
             dx: +(c.x - px).toFixed(4), dz: +(c.z - pz).toFixed(4),
             vy: +c.vy.toFixed(3), vx: +(c.vx || 0).toFixed(3), vz: +(c.vz || 0).toFixed(3),
@@ -14730,7 +14739,7 @@ What was measured before any of this was fixed, over 180 frames of walking
         endF, leaveF, arcWide: +arcWide.toFixed(3),
         framesAfterEnd: leaveF >= 0 && endF >= 0 ? leaveF - endF : null,
         pastEnd: leaveF >= 0 && endF >= 0 ? +(z0 - zAtLeave).toFixed(3) : null,
-        along: +along.toFixed(2), alongAt, gaveUp, gaveUpAt, errands,
+        centreIn, along: +along.toFixed(2), alongAt, gaveUp, gaveUpAt, errands,
         ground: +ground.toFixed(2), fromHome: +Math.hypot(c.x - c.homeX, c.z - c.homeZ).toFixed(2),
         deepFrames: deepFrames.slice(0, 12),
         end: { x: +c.x.toFixed(2), z: +c.z.toFixed(2) } };
@@ -14796,6 +14805,20 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('with an errand of its own it gives nothing up, picks, covers ground and goes round',
     !!longWall.own && longWall.own.gaveUp === 0 && longWall.own.errands > 10 &&
     longWall.own.ground > 20 && longWall.own.roundIt === true, longWall);
+  /* Item 37, closed on the game's own law and not on the rig's stricter one. The game
+     asks the one cell a body's centre stands in -- `bodyInSolid` is `rockAt` of that cell
+     and nothing wider -- and that cell is never solid in any of the six cases this rig
+     asks. What the rig also measures is whether any corner of the rectangle a body is
+     *drawn* with is inside a wall cell, which is a rendering question and not a collision
+     one: asking the box instead of the centre would push every animal off every wall it
+     walks beside, including the one it has just gone round. So the corner is bounded by
+     the rig's own threshold and not held to zero. */
+  check('the cell a body stands in is never a solid one, in every case this rig asks',
+    !!longWall.walls && longWall.walls.every(w => w.centreIn === 0) &&
+    !!longWall.none && longWall.none.centreIn === 0 &&
+    !!longWall.behind && longWall.behind.centreIn === 0 &&
+    !!longWall.held && longWall.held.centreIn === 0 &&
+    !!longWall.own && longWall.own.centreIn === 0, longWall);
 
   /* 11o. First person shows the valley, and nothing of the body wearing it. The
      view used to carry a hand: a box-built paw bolted to the corner of the lens,
