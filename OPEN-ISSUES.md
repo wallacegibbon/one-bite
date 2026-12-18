@@ -581,8 +581,19 @@ So the animal does not keep looking, and it does not give up either: it **repeat
 What is missing is not effort but memory -- nothing in the frame remembers that this
 wall stopped it, so the errand that gets picked next is one the same wall stops. That
 is the decision this item has been waiting on, and it is now a decision against a
-number rather than against an impression: sixty attempts at one wall in two minutes,
-each of them covering half a metre.
+number rather than against an impression: fifty-nine attempts at one wall in two
+minutes, each of them covering half a metre.
+
+**What the game itself creates, and what only the rig does.** A land animal's errand
+comes from one place -- the pick from the disc round its own ground -- and that pick is
+now asked whether the destination's own cell is stone, so it is never sent into a wall.
+It can still be sent *across* one: open ground beyond a wall is a legal place to stand,
+and an animal that walks at it goes round when the wall has an end within reach (item
+21) and stalls when it has not. A held errand is what makes the fifty-nine visible, and
+the only errands the game holds are a body swimming a ring -- and that branch already
+asks about the water and about stone. So the repeat is real for an animal on foot whose
+errand lies beyond a wall it will not walk to the end of, and the rig is what makes it
+readable rather than what causes it.
 
 **And the rig found something else while asking it, which was item 37 and is now
 closed.** With the errand the animal's own its box ended up **0.094 m** inside the wall
