@@ -14686,8 +14686,20 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (f.pen > 0.01) through++;
         /* and whether the frames it is in the wall are frames of an arc still
            flying or frames of a body standing on the ground -- which is the
-           difference between a launch that landed short and a body that walked in */
-        if (f.pen > 0.01) { deepFrames.push({ i, pen: +f.pen.toFixed(3), air: c.arcV > 0 ? 1 : 0, y: +(c.y - (spot.gy + 0.0005)).toFixed(2) }); }
+           difference between a launch that landed short and a body that walked in.
+           Item 37 opens on those frames, and the twelve of them carry every field of
+           the body that could have moved it, so the next round starts from a record
+           rather than from a guess: the step this frame took, the climb, the side it
+           had begun round, the pause, the velocity it arrived with, and the heading. */
+        if (f.pen > 0.01) {
+          deepFrames.push({ i, pen: +f.pen.toFixed(3), air: c.arcV > 0 ? 1 : 0,
+            y: +(c.y - (spot.gy + 0.0005)).toFixed(2),
+            dx: +(c.x - px).toFixed(4), dz: +(c.z - pz).toFixed(4),
+            vy: +c.vy.toFixed(3), vx: +(c.vx || 0).toFixed(3), vz: +(c.vz || 0).toFixed(3),
+            climb: c.climbTo === null ? null : [c.climbTo[0], c.climbTo[2], c.climbRate],
+            side: c.roundSide ? [c.roundSide[0], c.roundSide[1]] : null,
+            pause: +c.pause.toFixed(2), st: c.state, yaw: +c.yaw.toFixed(3) });
+        }
         if (f.pen > deep) deep = f.pen;
         if (past < 0 && c.x > spot.bx + 1.0) past = i;         // past the wall's face
         const step = Math.hypot(c.x - px, c.z - pz);

@@ -9,7 +9,7 @@ problem is found or closed, and commit it.
 
 State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong; it measured where along a face an animal turns, which closed item 21; and item 20's rig, asked the half no rig had asked, measured that an animal held at an errand it cannot reach repeats rather than gives up -- and found item 37 on the way.
 
-- **Item 20 is measured, and item 37 is opened by it.** With the errand held **dead behind** a nine-cell wall for a whole two-minute watch, an animal covers **1.21 m** of the face, never reaches the far side, gives the errand up **60** times and re-picks it **234** times -- every re-pick landing behind the same wall. Released to the animal after half a minute it covers **13.54 m**, gives up **77** times, and reaches the far side at **85.47 s**. So it does not keep looking and it does not give up: it repeats, because nothing in the frame remembers that this wall stopped it. **Item 37** is what the same rig found while asking it: with the errand its own, the body's box is inside the wall's column on 55 frames, more than a centimetre in on 45, worst **0.094 m**, in standing frames at height 0.00 and creeping in at about 0.18 m/s rather than arriving -- the other half of the old complaint, in the first case in which a body actually presses on the wall. The check holds a backstop (`deep < 0.15`), and says it is one.
+- **Item 20 is measured, and item 37 is opened by it.** With the errand held **dead behind** a nine-cell wall for a whole two-minute watch, an animal covers **1.21 m** of the face, never reaches the far side, gives the errand up **60** times and re-picks it **234** times -- every re-pick landing behind the same wall. Released to the animal after half a minute it covers **13.54 m**, gives up **77** times, and reaches the far side at **85.47 s**. So it does not keep looking and it does not give up: it repeats, because nothing in the frame remembers that this wall stopped it. **Item 37** is what the same rig found while asking it: with the errand its own, the body's box is inside the wall's column on 55 frames, more than a centimetre in on 45, worst **0.094 m**, in standing frames at height 0.00 -- and the cause is now read off those frames: the body does **not** move (`dx`, `dz`, `vx`, `vy`, `vz` all zero, no climb, no side, `pause` counting down), its heading turns +0.015 rad a frame, and the drawn box is oriented by that heading, so a corner of it sweeps into the wall at 0.004 m a frame. The first version of the item called this the body walking in at 0.18 m/s; that was the growth of the penetration read as a speed and the rig's own frames contradict it. What is missing is the ask: `bodyInSolid` is computed only while a body is in an arc, so a body standing in a wander pause and turning is never asked about the space its turned box now holds. The check holds a backstop (`deep < 0.15`) and says it is one.
 
 - **The suite's own harness was the last red thing, and it was a timeout about to be hit.** `all.sh` gave `docs-drift` 180 seconds and that step -- sixty runs of `docs-sync` -- takes 2m56s on a loaded machine, so two consecutive runs of one unchanged tree gave one green and one red; it was killed during its final clean run, after all sixty injections had been caught and put back, so the chapters survived it rather than being restored by it. It is given 600 now, for the same reason `play` is given 900, and every suite prints the seconds it took beside its verdict.
 
@@ -2016,39 +2016,53 @@ figure matched to the step that owns it, and a sentence that compares two states
 answered by a step that measures both -- which is a change to the step, not to the
 chapter.
 
-## 37. A body wandering at a wall ends up inside it, on the ground and not in the air (found by item 20's rig; open)
+## 37. A body standing at the face of a wall turns, and nothing asks it about the space its turned box now occupies (found by item 20's rig; open -- and its first written cause was wrong)
 
-**Open, and it is the other half of the old complaint in a case no rig had asked.**
-`anAnimalWalkedAtAWallStandsOutsideItAndGoesRound` holds that a body walked at a wall
-it cannot climb is never drawn inside it, at walls of three, five and nine cells and
-with nothing built at all. Every one of those cases has an end and a way round, so
-the body goes round and never touches the face -- and the law holds without ever being
-tested against a body that presses on the wall. Item 20's rig asks that case: the errand
-dead behind the wall, released to the animal after half a minute.
+**Open. The cause is now read off the record, and the first thing written here about
+it was wrong.** `anAnimalWalkedAtAWallStandsOutsideItAndGoesRound` holds that a body
+walked at a wall it cannot climb is never drawn inside it, at walls of three, five and
+nine cells and with nothing built at all. Every one of those cases has an end and a way
+round, so the body goes round and never touches the face -- and the law holds without
+ever being tested against a body that presses on the wall. Item 20's rig asks that case:
+the errand dead behind the wall, released to the animal after half a minute.
 
-**What it reads.** Over the 7,200 frames of that watch the body's box is inside the
-wall's column on **55** frames, more than a centimetre in on **45** of them, and the
-worst of them is **0.094 m**. The frames are standing frames: `arcV` is zero and the
-body's height above the ground it stands on is **0.00** in every one recorded. And the
-penetration does not arrive, it **creeps** -- the first twelve of those frames read
-0.010, 0.014, 0.017, 0.020, 0.023, 0.026, 0.030, 0.033, 0.036, 0.039, 0.041, 0.044 m,
-which is about 0.18 m/s of ground walked into a wall that is three blocks tall. So this
-is not a launch that landed short, and it is not a body falling onto an edge; it is a
-body on its feet, moving into the wall a frame at a time.
+**What it reads.** Over the 7,200 frames of that watch the body's drawn box is inside
+the wall's column on **55** frames, more than a centimetre in on **45** of them, and the
+worst of them is **0.094 m**. The rig now prints the twelve deepest of those frames with
+every field of the body that could have moved it, and they say the body **does not move**:
+`dx` and `dz` are **0** in all twelve, `vx`, `vy` and `vz` are **0**, there is no climb and
+no side begun round, the body is at height **0.00** above the ground it stands on, its
+state is `wander` and its `pause` is counting down from **7.09**. What moves is the
+heading: it turns **+0.015 rad** a frame, and the penetration grows **0.003 m** a frame.
 
-**What is not known, and what the next round has to start with.** Nothing in this file
-says yet which law moves it. The candidates in `Creature.update` are the ones that move
-a body without an arc: the climb (`climbTo` / `climbRate`), the crowd shove, and the
-step the contour takes -- and the contour's own branch for a body whose legs are an arc
-turns rather than steps, which is why the three walls it was written against never
-showed this. The rig prints the twelve frames with the penetration, the body's air
-state and its height, so the next round starts from a record and not from a guess.
+**So the cause is the box turning, not the body walking.** The rectangle a body is drawn
+with is oriented by its heading (`bodyCells` in `game/src/body.js` builds it from
+`sin(yaw)` and `cos(yaw)`), so a corner of it sits about 0.27 m from the centre and sweeps
+0.27 x 0.015 = **0.004 m** a frame as the heading turns -- which is the growth the record
+shows. The first version of this item said the body was "moving into the wall a frame at a
+time" at 0.18 m/s; that number was the growth of the penetration read as a speed, and the
+rig's own frames contradict it. A commit message cannot be amended, so the correction is
+here: the body stands, and its box rotates into the wall.
 
-**What keeps it, for now.** A backstop, and it says so: the check holds `deep < 0.15`
-and fewer than 120 frames inside the column. A check that pinned **0.094** would be
-holding a defect green, and a check that held the law would be red on a tree whose
-every other measurement is sound. The backstop is the honest shape while the law is
-open: it catches anything much worse, and it does not claim the small number is right.
+**What is missing is the ask, not a law that is being broken.** Every law that *moves* a
+body asks `bodyInSolid` about the axis-aligned box of the rectangle it would occupy --
+which is larger than the rectangle, so a body is never *put* anywhere its turned box
+clips. But that ask belongs to the branches that move it: `intoRock` is computed and used
+only while `inArc` is true, and a body standing in a wander pause neither arcs nor steps,
+so nothing asks it about the space its turning box now holds. A body pressed to a face and
+turning there is therefore free to sweep a corner into it, and the worst of that sweep is
+0.094 m.
+
+**What is not decided, and is the item's real question.** Whether a body should be held
+off the face by the reach of its own turned box -- which is what the ask above would do if
+it were asked while standing -- or whether a corner of a collision box may clip a wall the
+body's centre stands clear of. The first is truer to a solid body; the second is what a
+renderer would want if the wall's near face occludes the corner, which from most lenses it
+does. The rig prints the frames either way, so the decision is against a record and not
+against an impression. **What keeps it now** is a backstop that says it is one: the check
+holds `deep < 0.15` and fewer than 120 frames inside the column, because pinning **0.094**
+would be holding a defect green and holding the law would be red on a tree whose every
+other measurement is sound.
 
 ## Key facts a new session needs
 
