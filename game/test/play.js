@@ -14606,9 +14606,13 @@ What was measured before any of this was fixed, over 180 frames of walking
     const faceDeep = (c, asked) => window.__bodyFaceDepth(c, asked
       ? (bx, by, bz) => asked.has(bx + ',' + by + ',' + bz)
       : (bx, by, bz) => W.solidAt(bx, by, bz));
-    const fresh = (x, y, z) => {
+    const fresh = (x, y, z, pause) => {
       const c = new N.Creature(ROW, x, y, z);
-      Object.assign(c, { state: 'wander', pause: 9999, orbit: null, pace: 1, sleeping: false,
+      /* `pause` is how long before this body picks an errand of its own. The held
+         cases give it a pause longer than any watch, so the road is what the body
+         chases; the case that asks what the game itself does gives it the pause the
+         species picks at, so the errand is the animal's own from the first second. */
+      Object.assign(c, { state: 'wander', pause: pause === undefined ? 9999 : pause, orbit: null, pace: 1, sleeping: false,
         homeX: c.x, homeZ: c.z, hovering: false, buoy: 0, hopT: 0, wind: 0, speed: 0, t: 0,
         diveTo: 1.6, diveRate: 0.1, phase: 0, alarm: 0, bank: 0, bend: 0, tilt: 0, held: 0,
         airAmt: 0, crouch: 0, squash: 0, climbTo: null, climbRate: 0, gait: null,
@@ -14642,8 +14646,8 @@ What was measured before any of this was fixed, over 180 frames of walking
       wasC.forEach(cc => W.set(cc[0], cc[1], cc[2], fill));
       /* stood in front of the middle of it, sent past the far end of it, and the
          errand held there every frame: the road, not the wandering */
-      const c = fresh(spot.x, spot.gy + 0.0005, z0 + (width - 1) / 2 + 0.5);
       const zStart = z0 + (width - 1) / 2 + 0.5;
+      const c = fresh(spot.x, spot.gy + 0.0005, zStart, mode === 'own' ? 1 : undefined);
       const tx = spot.bx + 2.5, tz = mode === 'behind' ? zStart : spot.bz - width / 2 - 1.5;
       c.tx = tx; c.tz = tz; c.yaw = Math.atan2(tx - c.x, -(tz - c.z));
       g.creatures = [c];
@@ -14670,8 +14674,8 @@ What was measured before any of this was fixed, over 180 frames of walking
          own feet into tx/tz -- how many errands that produces, and whether it ever
          gets to the far side. A held errand cannot be re-picked, so the second half
          of item 20 is asked only after `hold` seconds. */
-      const holdF = hold === undefined ? Math.round(secs * 60) : Math.round(hold * 60);
-      let along = 0, alongAt = -1, gaveUp = 0, gaveUpAt = -1, errands = 0;
+      const holdF = mode === 'own' ? 0 : (hold === undefined ? Math.round(secs * 60) : Math.round(hold * 60));
+      let along = 0, alongAt = -1, gaveUp = 0, gaveUpAt = -1, errands = 0, ground = 0;
       let wasErrand = tx.toFixed(2) + ',' + tz.toFixed(2);
       for (let i = 0; i < Math.round(secs * 60); i++) {
         if (i < holdF) { c.tx = tx; c.tz = tz; }
@@ -14681,6 +14685,7 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (key !== wasErrand) { errands++; wasErrand = key; }
         const d = Math.abs(c.z - zStart);
         if (d > along) { along = d; alongAt = i; }
+        ground += Math.hypot(c.x - px, c.z - pz);
         const f = faceDeep(c, asked);
         if (f.any) inFace++;
         if (f.pen > 0.01) through++;
@@ -14725,7 +14730,9 @@ What was measured before any of this was fixed, over 180 frames of walking
         endF, leaveF, arcWide: +arcWide.toFixed(3),
         framesAfterEnd: leaveF >= 0 && endF >= 0 ? leaveF - endF : null,
         pastEnd: leaveF >= 0 && endF >= 0 ? +(z0 - zAtLeave).toFixed(3) : null,
-        along: +along.toFixed(2), alongAt, gaveUp, gaveUpAt, errands, deepFrames: deepFrames.slice(0, 12),
+        along: +along.toFixed(2), alongAt, gaveUp, gaveUpAt, errands,
+        ground: +ground.toFixed(2), fromHome: +Math.hypot(c.x - c.homeX, c.z - c.homeZ).toFixed(2),
+        deepFrames: deepFrames.slice(0, 12),
         end: { x: +c.x.toFixed(2), z: +c.z.toFixed(2) } };
     };
     const out = [];
@@ -14738,6 +14745,12 @@ What was measured before any of this was fixed, over 180 frames of walking
        held the whole time -- which is the case that cannot be re-picked at all. */
     res.behind = run(9, 120, 'behind', 30);
     res.held = run(9, 120, 'behind', 120);
+    /* And what the game itself does: the same wall standing in the same ground, and
+       an errand that is the animal's own from the first second -- picked from the disc
+       round its own ground, re-picked when it is given up, never held. This is the case
+       item 20's decision has to be made against, because a held errand is not something
+       the game creates for a body on foot. */
+    res.own = run(9, 120, 'own');
     return res;
   });
   check('a body walked at a wall it cannot climb is never drawn inside it, at three lengths of wall',
@@ -14774,6 +14787,15 @@ What was measured before any of this was fixed, over 180 frames of walking
     !!longWall.behind && longWall.behind.inFace === 0 && longWall.behind.through === 0 &&
     longWall.behind.deep === 0 && !!longWall.held && longWall.held.through === 0 &&
     longWall.held.deep < 0.01, longWall);
+  /* Item 20's decision, made against a number rather than an impression. A held errand
+     is not something the game creates for a body on foot -- its errands come from the
+     pick round its own ground, re-picked when they are given up -- so the case the
+     decision has to be made against is this one: the same wall standing in the same
+     ground, and an errand the animal owns from the first second. It gives nothing up,
+     it picks, it covers ground, and it goes round the wall. */
+  check('with an errand of its own it gives nothing up, picks, covers ground and goes round',
+    !!longWall.own && longWall.own.gaveUp === 0 && longWall.own.errands > 10 &&
+    longWall.own.ground > 20 && longWall.own.roundIt === true, longWall);
 
   /* 11o. First person shows the valley, and nothing of the body wearing it. The
      view used to carry a hand: a box-built paw bolted to the corner of the lens,

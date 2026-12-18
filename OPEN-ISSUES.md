@@ -9,7 +9,7 @@ problem is found or closed, and commit it.
 
 State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong; it measured where along a face an animal turns, which closed item 21; and item 20's rig measured that an animal held at an errand it cannot reach repeats rather than gives up, and found item 37 -- a body drawn inside the wall that is stopping it -- whose cause was one ask written for a swimmer only, now asked of every body.
 
-- **Item 37 is closed by one line widened, and item 20 is measured against it.** A body sent at a wall with the errand dead behind it was drawn **inside** that wall -- 55 frames in the column, 45 more than a centimetre in, worst **0.094 m** -- and the rig's twelve frames said why the body was there: it was not moving (`dx`, `dz`, `vx`, `vy`, `vz` all zero, no climb, no side, `pause` counting down), its heading was turning +0.015 rad a frame, and the drawn box is oriented by that heading, so a corner swept into the wall. The reason it stood at the face was upstream of the turn: an errand is picked from a disc 14 m wide, and the ask about the destination's own cell was written for a swimmer only, so a frog was sent into the bank and walked up to the face to try it. `bodyInSolid` is now asked of every body's destination, before the wet ask, which stays with the swimming. After it the body is never drawn inside the wall at all -- **0** frames in the column, **0** through it -- and reaches the far side at **45.23 s** instead of **85.47 s**, with **43** give-ups instead of **77**. The three walls and the control do not move at all. Item 20's own figures are re-pinned against it: held at an unreachable errand the animal covers **1.01 m** of the face, gives up **59** times and re-picks **232** times, and never gets round.
+- **Item 20 is closed by a decision against a number, and item 37 is open again with its framing corrected.** A held errand is not something the game creates for a body on foot, so the case the decision has to be made against is the same wall in the same ground with an errand the animal owns from the first second: it gives up **nothing**, picks **26** errands, covers **74.61 m**, ends **4.12 m** from its own ground and goes round the wall at **10.78 s**. An animal that is not held does not loop -- it walks, picks, goes round and keeps moving -- so **no memory of a wall that stopped it is added**, and the fifty-nine attempts that looked like a loop were what a held errand does to a body that cannot re-pick. Item 37 is open again because its first closure was too strong: `bodyInSolid` asks the **one cell the body's centre** is in, while the rig measures whether any corner of the **drawn box** is in a wall cell -- two laws, and the rig holds the stricter. The natural case reads **36** frames in the column and **0.04 m**, with the body standing **1.181 m past** the column on the far side of it and its box reaching back as the heading turns.
 
 - **The suite's own harness was the last red thing, and it was a timeout about to be hit.** `all.sh` gave `docs-drift` 180 seconds and that step -- sixty runs of `docs-sync` -- takes 2m56s on a loaded machine, so two consecutive runs of one unchanged tree gave one green and one red; it was killed during its final clean run, after all sixty injections had been caught and put back, so the chapters survived it rather than being restored by it. It is given 600 now, for the same reason `play` is given 900, and every suite prints the seconds it took beside its verdict.
 
@@ -553,7 +553,7 @@ and -- the only mutation of a `.js` file anywhere in the suite -- one number cha
 square: the sea's beaches round the island are ground the same column rule builds, and a census of them would
 walk streamed chunks, so the valley-wide half of the old sentence -- "every shore this valley has" -- was
 dropped rather than measured.
-## 20. An animal at a wall with no way round gives the errand up (found with a desk probe; measured now -- it does not give up, it repeats)
+## 20. An animal at a wall with no way round gives the errand up (found with a desk probe; closed -- the animal it measures does not repeat, and the repeat was an errand the rig was holding)
 
 **Measured, and the decision it was waiting on is still open.** The rig that takes a
 body round a wall now asks the half no rig had asked: the errand held **dead behind**
@@ -577,23 +577,22 @@ and **1.01 m** against **13.54 m**, **77** give-ups and **85.47 s**: the release
 took nearly twice as long and gave up nearly twice as often, because a share of its
 errands were places it could not stand.
 
-So the animal does not keep looking, and it does not give up either: it **repeats**.
-What is missing is not effort but memory -- nothing in the frame remembers that this
-wall stopped it, so the errand that gets picked next is one the same wall stops. That
-is the decision this item has been waiting on, and it is now a decision against a
-number rather than against an impression: fifty-nine attempts at one wall in two
-minutes, each of them covering half a metre.
+**The decision, made against a number: no memory is added.** A held errand is not
+something the game creates for a body on foot -- its errands come from the pick round its
+own ground, re-picked when they are given up -- so the case the decision has to be made
+against is the same wall standing in the same ground with an errand the animal owns from
+the first second. The rig now runs that case (`res.own`, one hundred and twenty seconds):
+it gives up **nothing** -- `gaveUp` is **0**, and the first give-up it would have recorded
+never arrives -- it picks **26** errands, covers **74.61 m**, ends **4.12 m** from the
+ground it was born on, and goes round the wall at **10.78 s**. An animal that is not held
+does not loop; it walks, it picks, it goes round, and it keeps moving.
 
-**What the game itself creates, and what only the rig does.** A land animal's errand
-comes from one place -- the pick from the disc round its own ground -- and that pick is
-now asked whether the destination's own cell is stone, so it is never sent into a wall.
-It can still be sent *across* one: open ground beyond a wall is a legal place to stand,
-and an animal that walks at it goes round when the wall has an end within reach (item
-21) and stalls when it has not. A held errand is what makes the fifty-nine visible, and
-the only errands the game holds are a body swimming a ring -- and that branch already
-asks about the water and about stone. So the repeat is real for an animal on foot whose
-errand lies beyond a wall it will not walk to the end of, and the rig is what makes it
-readable rather than what causes it.
+What the fifty-nine attempts were, then, is what a **held** errand does to a body: it
+cannot be re-picked, so the body tries the same wall until the contour retires it and the
+rig puts it back. The only errands the game holds are a body swimming a ring, and that
+branch already asks about the water and about stone. So nothing is remembered about a wall
+that stopped a body, and nothing needs to be: the case that looked like a loop was a rig
+holding an errand, and the case the game actually runs is the one above.
 
 **And the rig found something else while asking it, which was item 37 and is now
 closed.** With the errand the animal's own its box ended up **0.094 m** inside the wall
@@ -2039,50 +2038,38 @@ figure matched to the step that owns it, and a sentence that compares two states
 answered by a step that measures both -- which is a change to the step, not to the
 chapter.
 
-## 37. A body drawn inside the wall that is stopping it (found by item 20's rig; closed -- the errand was asked about stone for a swimmer only)
+## 37. A body standing beside a wall has a corner of its drawn box in the wall's cell, and the game's own law does not ask about that (found by item 20's rig; open -- and its first closure was too strong)
 
-**Closed. The body was never sent anywhere it could stand, and so it stood at the
-face of the wall trying.** Item 20's rig found a body whose drawn box was inside the
-wall on **55** frames of a 7,200-frame watch, more than a centimetre in on **45**, worst
-**0.094 m**. The twelve deepest of those frames said the body does not move -- `dx`,
-`dz`, `vx`, `vy` and `vz` all zero, no climb, no side begun round, at height **0.00**,
-state `wander`, `pause` counting down from **7.09** -- while its heading turned
-**+0.015 rad** a frame and the penetration grew **0.003 m** a frame. The rectangle a
-body is drawn with is oriented by that heading (`bodyCells` in `game/src/body.js`), so a
-corner sits 0.27 m from the centre and sweeps 0.27 x 0.015 = **0.004 m** a frame: the box
-rotated into the wall, and the body stood still. The first version of this item called
-that the body walking in at 0.18 m/s, which was the growth of the penetration read as a
-speed.
+**Open. The ask that was missing turned out to be a different one, and the closure
+written last round was too strong.** What is measured is the reach of the **drawn box**
+into a wall cell: whether any corner of the rectangle a body is drawn with stands inside
+a cell of the wall. What the **game** asks is one cell -- `bodyInSolid(w, c, x, z)` is
+`rockAt(w, floor(x), floor(c.y), floor(z))`, the cell the body's **centre** is in, not the
+cells its box covers. Those are two laws, and the rig holds the stricter one.
 
-**What the standing was for.** The rig's centre stood **0.182 m** from the face, and the
-question is why it was there at all. An errand is picked from a disc **14 m** wide round
-the ground a body was born on, and the one ask about the destination's own cell was
-written for a swimmer: `if (this.isAquatic() && (waterColumn(...) < 0 ||
-bodyInSolid(...))) continue;`. A frog's disc is drawn against the bank of Mirrorlake and
-against the faces of the sunken tower, so a pick could land in stone, and eight picks in
-a row that all landed in stone fell through to the in-disc sample -- an errand into the
-bank, walked up to and tried. The body stood at the face because it was sent to the face.
+**What the two cases read.** A body held at an errand dead behind a nine-cell wall is
+never drawn inside it at all -- 0 frames in the column, 0 through it -- since the errand
+pick was widened to ask every body's destination about stone (below). A body with an
+errand of its own, the same wall in the same ground, reads **36** frames in the column and
+**0.04 m** at the worst, and the rig's twelve frames say where it is standing: **1.181 m
+past** the wall's column, on the far side of it, `dx` and `dz` zero, `air` zero, at height
+0.00, `pause` counting down, heading turning. Its centre is in a cell of air. Its box
+reaches back into the wall's cell by a couple of centimetres as the heading turns.
 
-**The law, and it is one line wider.** `bodyInSolid` is now asked of **every** body's
-destination, before the wet ask, and the wet ask stays with the swimming because a body
-that cannot leave the water must not be sent somewhere it would have to. A body on foot
-was never asked, on the reason that a column answering wet with the body's cell stone is
-an errand sixteen metres up a pillar -- which is equally true of a body on foot and a
-wall.
+**So the visible quantity and the legal one are not the same number.** A body may stand
+right beside a wall -- half a body-length off it, which is as close as a body can stand to
+a wall it cannot climb -- and by the game's law it is nowhere near solid, while by the
+measure a lens would see it is clipping the wall by up to 0.04 m. Before the errand pick
+was widened the same measure read **0.094 m** over 45 frames, with the body 0.182 m from
+the face: that much was an errand into the bank walked up to and tried, and it is gone.
+What is left is the corner of a proxy box beside a wall, and the question is whether a
+body should be held off a wall by the reach of its own box -- which is what asking the
+box instead of the centre would do -- or whether a corner of a collision proxy may enter a
+cell the body's centre stands clear of.
 
-**What it reads after.** In the case that found it, the body is never drawn inside the
-wall at all: **0** frames in the column, **0** through it, **0.000 m** deep. It reaches
-the far side at **45.23 s** where it took **85.47 s**, having given the errand up **43**
-times instead of **77**. The three walls and the control do not move at all -- the same
-6.32, 7.22 and 10.92 s, the same 212/267/480 and 215/308/520, the same 0.078, 0.185 and
-0.221 m -- because those errands lie past the end of the wall and were never in stone.
-
-**What is not claimed.** A body held at an errand it cannot reach still reads **two**
-frames in the column, at **0.001 m**: a touch of the box against the face, not a
-penetration, and `through` -- the rig's own word for more than a centimetre -- holds at
-**0**. A standing body's box turns with its heading and nothing asks it about the space
-it turns into; at a hair that is a body touching a wall, which is what a body next to a
-wall does.
+**What keeps it.** The check holds `through === 0` (the rig's own word for more than a
+centimetre in) on both held cases, and holds `deep === 0` on the one where it is 0. It does
+not hold the natural case's 0.04 m as a law, because it is not one yet.
 
 ## Key facts a new session needs
 
