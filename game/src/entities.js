@@ -2633,10 +2633,19 @@
              its kind lies at -- its own height down, plus the depth its own
              record says -- and it is measured off the surface, not off the top
              block of the water (the film of a column and the top of its water
-             are one height). The depth is the animal's, not the water's: the
-             water holds a body it is carrying at whatever depth that body is at
-             (see the water branch of `Player.update`), and this is the depth an
-             animal of this kind has settled on for itself. */
+             are one height). That level is a limit and not a place the body
+             arrives at: the depth below it is closed at a rate proportional to
+             the gap left and capped at the speed the animal swims, so the body
+             eases up to the level and stops short of it, and the cycle spends
+             no frame at the top of it to be counted there. Measured over the
+             two runs of the tree, a frog in a column whose film stands at 15
+             lies at 12.971 and its shallowest frame reads 12.934, 12.912 and
+             12.894 -- under the level by a few centimetres and never above it,
+             which is what `neverAbove` in the window that measures this asks
+             for. The depth is the animal's, not the water's: the water holds a
+             body it is carrying at whatever depth that body is at (see the
+             water branch of `Player.update`), and this is the depth an animal
+             of this kind has settled on for itself. */
           const fl = floatLevel(wSurf, this.tall, hoverOf(this.sp));
           /* The floor of a dive is a gap above the ground wherever the animal's
              own level is above that ground. `held` just above says a

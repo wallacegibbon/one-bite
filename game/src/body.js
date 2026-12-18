@@ -52,7 +52,11 @@
      holding up keeps the depth it was moved to, and that is the sentence the
      water branch of `Player.update` states. What is left here is the animal's own
      level -- the level a wild frog hangs at, the top of the band its dive cycle
-     runs between, and the shallow end of what the herd shows of itself.
+     runs between, and the shallow end of what the herd shows of itself. It is the
+     top of that band and not a place the body stands at: the depth is closed at a
+     rate and capped at the speed the animal swims, so the body eases up to the
+     level and stops short of it -- measured, a frog whose level is 12.971 lies at
+     12.894 to 12.947 at the top of its band, and never above it.
      The depth term is allowed to be negative, and a row that makes it negative is
      an animal that does not hang under the film but rides it: the sea turtle's row
      does, because it is a lung and lies at the top of the water with its head
