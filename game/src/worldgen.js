@@ -1078,7 +1078,6 @@
      ordinals whose feet reach it */
   N.ISLES = ISLES;
   N.ISLE_TYPES = ISLE_TYPES;
-  N.islePosition = islePos;
   N.isleRecord = isleAt;
   N.islesNear = islesNear;
   /* the pile standing over an address and how far it lifts the ground there: the

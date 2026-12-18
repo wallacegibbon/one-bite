@@ -2337,6 +2337,15 @@ at **0** in every case.
   holds instead of the reading it saw. The two that remain unprinted are arithmetic on a
   printed figure -- 60.45 is 90 - 29.55, the sun's own elevation off the vertical -- and one
   constant of the palette (1.23), which came out of its name for the same reason.
+- **Where item 36's work is, chapter by chapter.** Of the bold figures in each chapter,
+  the ones no run prints: 00 has none, 01 has **0** of 2, 02 has **0** of 64, 03 has
+  **58** of 373, 04 has **2** of 46, 05 has **0** of 2, 06 has none, and 07 has
+  **132** of 759. So the work is in two chapters and not in the other six, and inside 07 it
+  is in §3.2. `node tools/figurescan.js <chapter>` is what to run; the counts move whenever
+  a chapter is edited.
+- Two exports were dead and are gone: `N.FLAP` in `models.js` (the table is read inside that
+  file, and `N.FLAP_RATE` stays) and `N.islePosition` in `worldgen.js` (`islePos` is read
+  inside that file). Nothing in `game/` nor in any test named either.
 - The moon paragraph of 07 §3.2 quoted the fold through a brightness threshold as **324**
   against **786** and **0.41**; the step prints **330** against **790**, which is **0.42**.
   The law beside it is arithmetic and does not move: `ior * cos 35.14 / cos 50.11` is 1.70,

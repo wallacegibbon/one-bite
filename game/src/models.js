@@ -1431,7 +1431,6 @@
      stroke -- or answer one by changing it -- has to be able to reach them.
      play.js reads the arc off the matrices and reads this table to know what it
      was looking at; nothing there holds a copy of the numbers. */
-  N.FLAP = FLAP;
   N.FLAP_RATE = FLAP_RATE;
   N.gaitStride = gaitStride;
   N.walkMove = walkMove;
