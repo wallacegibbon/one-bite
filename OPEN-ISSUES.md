@@ -15,7 +15,7 @@ State at time of writing: this round asked the harder question about a figure --
 
 - **Item 21 is closed with the measure it asked for.** An animal walked at a wall turns at the corner and not before it: the rig that takes it round now prints the frame its path passes the end of the wall and the frame it starts to climb away from it -- **212 / 267 / 480** and **215 / 308 / 520** at walls of three, five and nine cells, that is **0.078**, **0.185** and **0.221 m** past the end -- against an arc of **0.583 m** printed by the same run. That is not a body with no view: every way that climbs away from the face lands inside the wall until the end passes, so the corner is the only opening there is, and the animal takes it as soon as it arrives. Both halves of the item's premise were stale -- the contour asks a hopper eight ways about the ground its own arc covers, not four ways about one frame's walk, so the "3 cm" it was written against was never the frog's view. And at the shortest wall the animal never touches the wall: the straight line to its errand crosses the wall's column 0.25 m short of its near end.
 
-- **Item 36 is opened, and its instrument now asks the harder question.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers; `--owner N` asks the question that matters, which is which step prints a figure and under which key, because presence anywhere in ten logs is not the same as being printed by the step whose claim it is. Across the eight chapters: **780** bold figures, **670** printed by the ten logs one run writes, **110** not, and **101** bold spans carrying more than one number, **36** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **32**, and what is left there is mostly a labelled record. Four figures stated as what the game does now were wrong and are re-pinned from the runs that own them, read twice each: the veils step's four lenses (**58.9 / 76.9**, **59.1 / 77.0**, **59.4 / 77.3**, **72.4 / 78.8**, with the last band's red **28.6** and not 29.8), the straight-down triple (**67.3 / 67.2 / 67.4**), the mirror's blue over its red (**78.8** and **74.1**, not 74 and 70 -- figures copied out of a check *name* that had gone stale the same way), and the mote ring's counts, whose stated ranges excluded both of this tree's runs and which are not figures at all because the ring is scattered by an unseeded draw. Two figures pinned last round to one run were the wrong shape: the bluer count moves by **one** pixel between runs and not by a few tens, and the dry red reads **85.2** in both, so the share the chapter states is now printed by the step that owns it (`bluerShare`, **0.74**). Earlier in the item's life the camera's share was written **0.2192** where the constant is **0.21931**; it reads 0.2193 everywhere now.
+- **Item 36 is opened, and its instrument now asks the harder question.** `tools/figurescan.js` reads a chapter and asks whether any log a suite run wrote carries each of its bold numbers; `--owner N` asks the question that matters, which is which step prints a figure and under which key, because presence anywhere in ten logs is not the same as being printed by the step whose claim it is. Across the eight chapters: **780** bold figures, **672** printed by the ten logs one run writes, **108** not, and **101** bold spans carrying more than one number, **32** of them with an end no run prints. In 07 §3.2 the figures are down from **50** to **32**, and what is left there is mostly a labelled record. Four figures stated as what the game does now were wrong and are re-pinned from the runs that own them, read twice each: the veils step's four lenses (**58.9 / 76.9**, **59.1 / 77.0**, **59.4 / 77.3**, **72.4 / 78.8**, with the last band's red **28.6** and not 29.8), the straight-down triple (**67.3 / 67.2 / 67.4**), the mirror's blue over its red (**78.8** and **74.1**, not 74 and 70 -- figures copied out of a check *name* that had gone stale the same way), and the mote ring's counts, whose stated ranges excluded both of this tree's runs and which are not figures at all because the ring is scattered by an unseeded draw. Two figures pinned last round to one run were the wrong shape: the bluer count moves by **one** pixel between runs and not by a few tens, and the dry red reads **85.2** in both, so the share the chapter states is now printed by the step that owns it (`bluerShare`, **0.74**). Earlier in the item's life the camera's share was written **0.2192** where the constant is **0.21931**; it reads 0.2193 everywhere now.
 
 - **Item 13 is closed, with the measure it asked for.** The body worn from a frog swims 4.6 m/s and never once changes its depth; no rig had ever asked what the animal it was worn from does instead, because every gait film of one of the valley's own is on land. In one lane of Mirrorlake eleven blocks deep, both bodies stood at the same depth and run for the same six seconds (`game/test/play.js`, `aStrokeCarriesTheBodyAlongAndNotUp`): the worn body covers **23.25 m** and moves **0.000 m** of depth in every one of the five seconds the lane holds it up, and one of the valley's own frogs moves no second of that watch further than the dive its own birth gave it -- **0.69** to **0.71** of it in every run taken -- and its first second moves it more than five times its last, which is a settle and not a stroke. So what moves an animal in the water is its dive and not its stroke, the two bodies of one animal agree, and the depth a swimming body holds is the depth it stopped at. The same legs lift **0.73 m** on land.
 
@@ -1866,9 +1866,9 @@ not a claim; **stale**, stated as what the game does now and printed by nothing,
 is the defect.
 
 **What it found on this tree.** Across the eight chapters, **780** bold figures, of
-which **670** are printed by the ten logs one suite run writes and **110** are not; and
-**101** bold spans carry more than one number, **36** of them with an end no run prints.
-In 07 §3.2 the figures are down from **50** to **32**, and **7** of its ranges have an
+which **672** are printed by the ten logs one suite run writes and **108** are not; and
+**101** bold spans carry more than one number, **32** of them with an end no run prints.
+In 07 §3.2 the figures are down from **50** to **28**, and **7** of its ranges have an
 end no run prints. What this pass pinned is the bed's red against the flat control the
 same step draws (**28.6** and **37.4** under the waved face, **25.2** and **33.4** asked
 a plane, **69.6** at the mean), the spread a floor keeps at two depths (**0.305** at
@@ -1933,7 +1933,7 @@ twice each, so the difference between a figure and a spread could be told:
     a quarter of the samples -- and pins the three zeros the step holds, which is what
     every run holds.
 
-**What is left in §3.2, and what kind each one is.** Of its **32** single figures and
+**What is left in §3.2, and what kind each one is.** Of its **28** single figures and
 **7** ranges the scan still lists, the great majority are labelled records -- the
 inside-out winding's 3931 and 0.042, which the sentence says were measured "by
 reverting the winding and not by anything in the suite"; the old sphere culler's
@@ -1942,10 +1942,13 @@ reverting the winding and not by anything in the suite"; the old sphere culler's
 whose sentence ends "after: none". Two are bounds written in committed code -- the
 person's share of the frame at **0.17** and the frame's floor of **3,000** px of body --
 and no log prints a bound unless it fails. **0.6614** is arithmetic on the row's own
-index, and the sentence says so. What is genuinely open is three present-tense figures
-no step owns: **2,310** chunks of the outside held at the census, and **642** and
-**32.3** in the wet-body bullet -- that bullet's **148**, **17** and **13.2%** are
-carried by other steps and by none that measures the body it quotes.
+index, and the sentence says so. The three present-tense figures that were open when
+this item was last written are now done: **642** and **32.3** in the wet-body bullet
+are re-pinned to what `wetHalfTheBody` prints (**661** pixels below the surface line and
+**36.7** of average shift, with **2,681** pixels of silhouette every one of which still
+reads), and **2,310** at the census is gone as a figure and stands as the law it was
+standing in for. That bullet's **148**, **17** and **13.2%** are marked as a record,
+because no rig draws the body last any more and nothing prints them.
 
 **And the instrument caught me pinning a figure that moves.** The census paragraph of
 §3.2 said the world held **2,310** chunks of the outside elsewhere; two runs of
