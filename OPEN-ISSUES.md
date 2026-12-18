@@ -9,9 +9,9 @@ problem is found or closed, and commit it.
 
 State at time of writing: this round asked the harder question about a figure -- which step prints it, and under what key -- and that question found four figures the technical chapter states as what the game does now, all four of them wrong; it measured where along a face an animal turns, which closed item 21; and item 20's rig measured that an animal held at an errand it cannot reach repeats rather than gives up, and found item 37 -- a body drawn inside the wall that is stopping it -- whose cause was one ask written for a swimmer only, now asked of every body.
 
-- **Items 20 and 37 are both closed, on numbers.** Item 20: a held errand is not something the game creates for a body on foot, so the case its decision has to be made against is the same wall with an errand the animal owns from the first second -- it gives up **nothing**, picks **26** errands, covers **74.61 m**, ends **4.12 m** from its own ground and goes round the wall at **10.78 s**. An animal that is not held does not loop, so **no memory of a wall that stopped it is added**. Item 37: two laws were being confused -- the game asks the **one cell a body's centre** stands in and the rig asks whether any corner of the **drawn box** is in a wall cell. The first holds in all six cases the rig asks (**0** every one, now a check); the second reads **0.04 m** over 36 frames with the body standing beside the wall it has just gone round, and holding a body off a wall by the reach of its own box would mean no animal could stand within half a body-length of any wall. The corner is bounded by the rig's own threshold instead: `through`, more than a centimetre in, holds at **0**.
+- **The instrument had a hole bigger than the ones it was built to find, and it is closed.** A bold figure written with its unit inside the stars -- `**7.05 s**`, `**172.1 m**` -- was taken by neither pattern, so every such figure in the eight chapters was invisible to the tool that was supposed to find unprinted figures. One pattern now takes every bold span and asks for the numbers inside it. The count went from 780 figures to **1233**, and the unprinted from 108 to **208**; in 07 §3.2, from 28 to **36**.
 
-- **The suite's own harness was the last red thing, and it was a timeout about to be hit.** `all.sh` gave `docs-drift` 180 seconds and that step -- sixty runs of `docs-sync` -- takes 2m56s on a loaded machine, so two consecutive runs of one unchanged tree gave one green and one red; it was killed during its final clean run, after all sixty injections had been caught and put back, so the chapters survived it rather than being restored by it. It is given 600 now, for the same reason `play` is given 900, and every suite prints the seconds it took beside its verdict.
+- **Items 20 and 37 are both closed, on numbers.**- **The suite's own harness was the last red thing, and it was a timeout about to be hit.** `all.sh` gave `docs-drift` 180 seconds and that step -- sixty runs of `docs-sync` -- takes 2m56s on a loaded machine, so two consecutive runs of one unchanged tree gave one green and one red; it was killed during its final clean run, after all sixty injections had been caught and put back, so the chapters survived it rather than being restored by it. It is given 600 now, for the same reason `play` is given 900, and every suite prints the seconds it took beside its verdict.
 
 - **Item 21 is closed with the measure it asked for.** An animal walked at a wall turns at the corner and not before it: the rig that takes it round now prints the frame its path passes the end of the wall and the frame it starts to climb away from it -- **212 / 267 / 480** and **215 / 308 / 520** at walls of three, five and nine cells, that is **0.078**, **0.185** and **0.221 m** past the end -- against an arc of **0.583 m** printed by the same run. That is not a body with no view: every way that climbs away from the face lands inside the wall until the end passes, so the corner is the only opening there is, and the animal takes it as soon as it arrives. Both halves of the item's premise were stale -- the contour asks a hopper eight ways about the ground its own arc covers, not four ways about one frame's walk, so the "3 cm" it was written against was never the frog's view. And at the shortest wall the animal never touches the wall: the straight line to its errand crosses the wall's column 0.25 m short of its near end.
 
@@ -1884,10 +1884,20 @@ found or fixed ("used to pay", "the same spot let go", "after: none") and a reco
 not a claim; **stale**, stated as what the game does now and printed by nothing, which
 is the defect.
 
-**What it found on this tree.** Across the eight chapters, **780** bold figures, of
-which **672** are printed by the ten logs one suite run writes and **108** are not; and
-**101** bold spans carry more than one number, **32** of them with an end no run prints.
-In 07 §3.2 the figures are down from **50** to **28**, and **7** of its ranges have an
+**The hole in the instrument, and it was the bigger one.** A bold figure written with
+its unit inside the stars -- `**7.05 s**`, `**172.1 m**`, `**31.2 m**` -- was taken by
+neither pattern: the single-figure pattern needs the stars to close right after the
+number, and the span pattern threw a span away for carrying one number. So every such
+figure in the chapters was invisible, and there are a great many of them. One pattern now
+takes every bold span and asks for the numbers inside it, and the span is a range only
+when it carries more than one. The count went from **780** figures to **1233**, and the
+unprinted from **108** to **208**.
+
+**What it found on this tree, under that pattern.** Across the eight chapters, **1233**
+bold figures, of which **1025** are printed by the ten logs one suite run writes and
+**208** are not; and **101** bold spans carry more than one number, **32** of them with an
+end no run prints.
+In 07 §3.2 the figures are down from **50** to **36** under the wider pattern, and **7** of its ranges have an
 end no run prints. What this pass pinned is the bed's red against the flat control the
 same step draws (**28.6** and **37.4** under the waved face, **25.2** and **33.4** asked
 a plane, **69.6** at the mean), the spread a floor keeps at two depths (**0.305** at
@@ -1968,6 +1978,19 @@ are re-pinned to what `wetHalfTheBody` prints (**661** pixels below the surface 
 reads), and **2,310** at the census is gone as a figure and stands as the law it was
 standing in for. That bullet's **148**, **17** and **13.2%** are marked as a record,
 because no rig draws the body last any more and nothing prints them.
+
+**What the wider pattern surfaced first, in 03.** The paragraph about a walker going
+round a wall carries the rig's crossing times as what the game does now -- **6.28 s** for
+a wall three cells long, **7.05 s** for five and **9.50 s** for nine, and **4.83 s** over
+the same ground with nothing built -- and the rig reads **6.32**, **7.22**, **10.92** and
+**4.5** today. It also pairs those with the previous tree's **5.65**, **6.52** and **8.93**
+and calls the difference **0.63**, **0.53** and **0.57 s**, "the same at every length of
+wall". That last claim is a comparison of two trees, and it no longer holds: against the
+same previous figures today's readings differ by 0.67, 0.70 and 1.98. So this paragraph is
+not a set of substitutions -- re-pinning the present-tense figures breaks the arithmetic
+beside them -- and it needs rewriting: the readings the rig gives now, and the comparison
+kept as the record of the day it was made, with the reason the rig's own times move (the
+gait and the ground move with it).
 
 **And the instrument caught me pinning a figure that moves.** The census paragraph of
 §3.2 said the world held **2,310** chunks of the outside elsewhere; two runs of

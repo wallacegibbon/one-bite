@@ -132,16 +132,24 @@ const missing = [], ranges = [];
 for (const name of files) {
   const lines = fs.readFileSync(path.join(DOCS, name), 'utf8').split('\n');
   const seen = new Map(), spans = new Map();
+  /* One pattern, and it takes every bold span: the numbers inside it are asked for,
+     and the span is a range only when it carries more than one. The pattern this
+     replaced asked for `**0.42**` and nothing else, so a figure written with its unit
+     inside the stars -- `**7.05 s**` -- was taken by neither: the single-figure pattern
+     needs the stars to close right after the number, and the span pattern threw the
+     span away for carrying one number. Three crossing times in 03 were written that
+     way, all three of them stale, and the scan called none of them missing. */
   lines.forEach((line, i) => {
-    for (const m of line.matchAll(/\*\*([0-9][0-9,\.]*)\*\*/g)) {
-      if (!seen.has(m[1])) seen.set(m[1], []);
-      seen.get(m[1]).push(i + 1);
-    }
     for (const m of line.matchAll(SPAN)) {
       const nums = m[1].match(NUM) || [];
-      if (nums.length < 2) continue;                       // one figure, already asked
-      if (!spans.has(m[1])) spans.set(m[1], []);
-      spans.get(m[1]).push(i + 1);
+      if (!nums.length) continue;
+      if (nums.length === 1) {
+        if (!seen.has(nums[0])) seen.set(nums[0], []);
+        seen.get(nums[0]).push(i + 1);
+      } else {
+        if (!spans.has(m[1])) spans.set(m[1], []);
+        spans.get(m[1]).push(i + 1);
+      }
     }
   });
   for (const [fig, at] of seen) {
