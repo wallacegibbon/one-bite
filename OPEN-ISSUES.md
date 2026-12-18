@@ -1979,18 +1979,22 @@ reads), and **2,310** at the census is gone as a figure and stands as the law it
 standing in for. That bullet's **148**, **17** and **13.2%** are marked as a record,
 because no rig draws the body last any more and nothing prints them.
 
-**What the wider pattern surfaced first, in 03.** The paragraph about a walker going
-round a wall carries the rig's crossing times as what the game does now -- **6.28 s** for
-a wall three cells long, **7.05 s** for five and **9.50 s** for nine, and **4.83 s** over
-the same ground with nothing built -- and the rig reads **6.32**, **7.22**, **10.92** and
-**4.5** today. It also pairs those with the previous tree's **5.65**, **6.52** and **8.93**
-and calls the difference **0.63**, **0.53** and **0.57 s**, "the same at every length of
-wall". That last claim is a comparison of two trees, and it no longer holds: against the
-same previous figures today's readings differ by 0.67, 0.70 and 1.98. So this paragraph is
-not a set of substitutions -- re-pinning the present-tense figures breaks the arithmetic
-beside them -- and it needs rewriting: the readings the rig gives now, and the comparison
-kept as the record of the day it was made, with the reason the rig's own times move (the
-gait and the ground move with it).
+**What the wider pattern surfaced first, in 03 -- and it is rewritten now.** The
+paragraph about a walker going round a wall carried the rig's crossing times as what the
+game does now -- 6.28 s for a wall three cells long, 7.05 for five and 9.50 for nine, and
+4.83 over the same ground with nothing built -- where the rig reads **6.32**, **7.22**,
+**10.92** and **4.5**. It also paired those with the previous tree's 5.65, 6.52 and 8.93 and
+called the difference 0.63, 0.53 and 0.57 s, "the same at every length of wall". That claim
+is a comparison of two trees and it does not hold today: against the same three old figures
+today's readings differ by more, and not by the same amount. So it was not substitutions --
+re-pinning the present-tense figures breaks the arithmetic beside them -- it was a
+rewriting: the readings the rig gives now, the comparison kept as the record of the day it
+was made with the reason the rig's own times move, the turn point this rig measures (the
+body passes the end of the wall at frames **212**, **267** and **480** and begins to climb
+away at **215**, **308** and **520**, that is **0.078**, **0.185** and **0.221 m** past it,
+against an arc of **0.583 m**), and the two cases item 20 and item 37 measured -- which had
+lived in this file only, and which now live in the chapter too, because a measured claim
+about the game belongs in docs/ and not in a queue.
 
 **And the instrument caught me pinning a figure that moves.** The census paragraph of
 §3.2 said the world held **2,310** chunks of the outside elsewhere; two runs of
