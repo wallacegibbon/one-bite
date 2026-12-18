@@ -12366,7 +12366,14 @@ What was measured before any of this was fixed, over 180 frames of walking
       climbTo: wild.climbTo, climbRate: wild.climbRate, orbit: wild.orbit };
     const herdWas = g.herdCentres && g.herdCentres.frog;
     if (g.herdCentres) g.herdCentres.frog = { x: lake.x, z: lake.z, n: 1 };
-    wild.x = lake.x; wild.z = lake.z; wild.y = bed + 0.05; wild.vy = 0;
+    /* and it is put down at the depth its own row states and not on the lakebed:
+       the band this window measures is the band the animal's own cycle works, and
+       put down on the bed the first held frames of the watch are the rise off it,
+       which is what the deep end used to read -- **6.280** for a frog and
+       **6.370** for a turtle, both of them the floor of the hold and neither of
+       them a dive. Where the animal is put down is reported beside the band. */
+    const atLevel = (c) => N.floatLevel(wt + 1, c.tall, N.hoverOf(c.sp));
+    wild.x = lake.x; wild.z = lake.z; wild.y = atLevel(wild); wild.vy = 0;
     wild.homeX = wild.x; wild.homeZ = wild.z; wild.state = 'wander'; wild.sleeping = false;
     wild.fright = 0; wild.pause = 9999;
     /* The ring the water keeps it in is set aside for the window: the ring
@@ -12398,15 +12405,28 @@ What was measured before any of this was fixed, over 180 frames of walking
        that fails for the wrong reason. The pair of ends is still the law: `held`
        says the water is carrying this body at this frame, and at every one of
        those frames the body is asked to lie between them. */
+    /* The two ends are read against the level the animal's own row states in the
+       column it is standing in at that frame, and against the room the column
+       gives it there. Without that pair the deep end is a number with nothing
+       beside it to say what it is: measured, a frog put down on the lakebed of
+       this column reads its deep end at **6.280** and a turtle at **6.370**, and
+       neither of those is the bottom of a dive -- they are the height the first
+       held frame of the watch finds them at, on the way up off the bed they were
+       put down on, and both sit at the floor of the hold rather than at the dive
+       their own record drew. The dive is `diveTo`, drawn between 1.5 and 4.0 m at
+       birth, and the room is the distance from that level down to the floor the
+       water states -- **6.756 m** for a frog in this column, **8.525 m** for a
+       turtle -- so a deep end of 6.691 m and 8.380 m is the water's floor being
+       reported as the animal's choice. The level and the room are printed beside
+       the ends so the reading says which of the two it is. */
     const bandOf = (c) => {
       let lo = 1e9, hi = -1e9, held = 0, overCeil = 0, underFloor = 0, deep = null, shallow = null;
+      let lvlHi = 0, lvlLo = 0, roomLo = 0;
       for (let i = 0; i < 8400; i++) {
         c.tx = c.x; c.tz = c.z;        // and no notion of walking off the column
         c.update(1 / 60, p, W, g);
         if (!c.held) continue;
         held++;
-        if (c.y > hi) { hi = c.y; shallow = { y: +c.y.toFixed(3), at: [+c.x.toFixed(1), +c.z.toFixed(1)] }; }
-        if (c.y < lo) { lo = c.y; deep = { y: +c.y.toFixed(3), at: [+c.x.toFixed(1), +c.z.toFixed(1)] }; }
         const cx = Math.floor(c.x), cz = Math.floor(c.z);
         const wt = N.waterTop(W, cx, cz, W.h - 1);
         const gy = N.standY(W, cx, cz, c.y);
@@ -12415,12 +12435,22 @@ What was measured before any of this was fixed, over 180 frames of walking
         // half-body above it where the animal's own level is above that ground,
         // and the 5 cm its feet ask for where it is not
         const bed = fl > gy ? N.bedFloor(gy, c.tall) : gy + 0.05;
+        if (c.y > hi) { hi = c.y; shallow = { y: +c.y.toFixed(3), at: [+c.x.toFixed(1), +c.z.toFixed(1)] }; lvlHi = fl; }
+        if (c.y < lo) { lo = c.y; deep = { y: +c.y.toFixed(3), at: [+c.x.toFixed(1), +c.z.toFixed(1)] }; lvlLo = fl; roomLo = Math.max(0, fl - bed); }
         if (c.y > N.surfCeiling(wt + 1, c.tall) + 1e-6) overCeil++;
         if (c.y < bed - 1e-6) underFloor++;
       }
       return { y: +c.y.toFixed(3), x: +c.x.toFixed(2), z: +c.z.toFixed(2), tall: +c.tall.toFixed(3),
         shallow: +hi.toFixed(3), deep: +lo.toFixed(3), shallowAt: shallow && shallow.at,
-        deepAt: deep && deep.at, heldFrames: held, overCeil, underFloor };
+        deepAt: deep && deep.at, heldFrames: held, overCeil, underFloor,
+        /* the level its own row states in the column it lies shallowest in, how
+           far under that level its shallowest frame is, and whether it is ever
+           above it -- the animal's own drive, not the water, is what takes it
+           there -- and then the same level at its deepest frame with the dive it
+           worked from there and the room the column gave it to do it in. */
+        level: +lvlHi.toFixed(3), underLevel: +(lvlHi - hi).toFixed(3),
+        neverAbove: hi <= lvlHi + 1e-6 ? 1 : 0,
+        levelDeep: +lvlLo.toFixed(3), dive: +(lvlLo - lo).toFixed(3), room: +roomLo.toFixed(3) };
     };
     const wildBand = bandOf(wild);
     out.wild = wildBand;
@@ -12452,7 +12482,7 @@ What was measured before any of this was fixed, over 180 frames of walking
         climbTo: wildT.climbTo, climbRate: wildT.climbRate, orbit: wildT.orbit };
       const herdT = g.herdCentres && g.herdCentres.turtle;
       if (g.herdCentres) g.herdCentres.turtle = { x: lake.x, z: lake.z, n: 1 };
-      wildT.x = lake.x; wildT.z = lake.z; wildT.y = bed + 0.05; wildT.vy = 0;
+      wildT.x = lake.x; wildT.z = lake.z; wildT.y = atLevel(wildT); wildT.vy = 0;
       wildT.homeX = wildT.x; wildT.homeZ = wildT.z; wildT.state = 'wander';
       wildT.sleeping = false; wildT.fright = 0; wildT.pause = 9999; wildT.orbit = null;
       /* the same two minutes the frog's band is read over, and the same reading:
@@ -12526,6 +12556,19 @@ What was measured before any of this was fixed, over 180 frames of walking
     !buoy.error && buoy.wild.heldFrames > 600 &&
     buoy.wild.shallow - buoy.wild.deep > 0.3 &&
     buoy.wild.overCeil === 0 && buoy.wild.underFloor === 0, buoy.wild);
+  /* The ends of that band, asked of the two things that decide them and in that
+     order. The shallow end is the animal's: its own drive takes it to the level
+     its own row states and nothing takes it above that level. The deep end is the
+     animal's ask bounded by the water's room -- the dive it drew at birth, and no
+     further than the distance from that level down to the floor the column states
+     for a body of its shape. Neither end is a figure about the bed the animal
+     happened to be put down on, which is what the reading used to be: put on the
+     lakebed of this column, the deep end was **6.280** for a frog and **6.370**
+     for a turtle, both of them the floor of the hold, and neither of them a dive. */
+  check('the two ends of that band are the animal\'s own and the water\'s in that order: its shallowest frame is at or under the level its own row states for it in the column it lies there in and within a hand\'s width of it, and its deepest frame is the dive it worked from that level and no further than the room the column gives it',
+    !buoy.error && buoy.wild.neverAbove === 1 &&
+    buoy.wild.underLevel >= 0 && buoy.wild.underLevel < 0.25 &&
+    buoy.wild.dive > 0.3 && buoy.wild.dive <= buoy.wild.room + 1e-6, buoy.wild);
   /* A body set wholly under the film, a hair of its crown under it, and let go of:
      it stays a hair under. It is not pulled down through the lake to the depth its
      row states -- that was the old law. The window used to be built the other way
@@ -12704,6 +12747,15 @@ What was measured before any of this was fixed, over 180 frames of walking
     buoy.wildTurtle.heldFrames > 600 &&
     buoy.wildTurtle.shallow - buoy.wildTurtle.deep > 0.3 &&
     buoy.wildTurtle.overCeil === 0 && buoy.wildTurtle.underFloor === 0, buoy.wildTurtle);
+  /* the same two ends asked the same way of the second animal, because the two
+     rows differ only in the depth they state and a law read off one row and not
+     the other is not a law: a row that lies at the film is asked by the same
+     arithmetic, and its deep end is its own dive bounded by the same room. */
+  check('and the same pair is asked of the second animal: its shallowest frame at or under the level its own row states for it and within a hand\'s width of it, its deepest frame the dive it worked and no further than the room that water gives it',
+    !buoy.error && !buoy.wildTurtle.error && buoy.wildTurtle.neverAbove === 1 &&
+    buoy.wildTurtle.underLevel >= 0 && buoy.wildTurtle.underLevel < 0.25 &&
+    buoy.wildTurtle.dive > 0.3 &&
+    buoy.wildTurtle.dive <= buoy.wildTurtle.room + 1e-6, buoy.wildTurtle);
   /* The two ends of the water's hold are one pair, and an animal's row is allowed
      to put its body at the film but not past the reach of its own stroke: a row
      that set an animal higher than the highest point its hold can carry it to
