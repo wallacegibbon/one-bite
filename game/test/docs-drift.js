@@ -1,10 +1,18 @@
 /* Drift test: inject known errors into docs/ and confirm docs-sync.js reports each one. */
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const ROOT = path.join(__dirname, '..', '..');
-const DOCS = path.join(ROOT, 'docs');
-const BAK = path.join(ROOT, '.docs-backup');
+/* Where this process plants its drift and keeps the copy it restores from. Set
+   when this process is one of the shards below, and then both point inside a copy
+   of the chapters made for it -- which is the reason the shards can run beside
+   each other at all: the chapters in the tree are never the ones a shard drifts,
+   so a shard cannot undo an edit made to a chapter while the suite is running, and
+   a shard that is killed cannot leave planted drift in the tree. */
+const SHARD = process.env.FRUTARIA_DRIFT_SHARD;
+const DOCS = SHARD ? process.env.FRUTARIA_DOCS : path.join(ROOT, 'docs');
+const BAK = SHARD ? process.env.FRUTARIA_BAK : path.join(ROOT, '.docs-backup');
 
 const files = fs.readdirSync(DOCS).filter(f => f.endsWith('.md'));
 fs.rmSync(BAK, { recursive: true, force: true });
@@ -48,8 +56,14 @@ process.on('uncaughtException', (e) => {
 process.on('exit', () => { try { restore(); } catch (e) { /* the backups may be gone */ } });
 const plant = (p, text) => { touched.add(path.basename(p)); fs.writeFileSync(p, text); };
 const run = () => {
-  try { const out = execSync('node game/test/docs-sync.js', { cwd: ROOT, encoding: 'utf8' }); return { code: 0, out }; }
-  catch (e) { return { code: e.status, out: (e.stdout || '') + (e.stderr || '') }; }
+  /* The directory docs-sync reads is handed to it rather than assumed, so a shard
+     asks the checker about the copy it planted drift in and the parent asks about
+     the chapters in the tree. Same checker, same rules, one knob. */
+  try {
+    const out = execSync('node game/test/docs-sync.js', { cwd: ROOT, encoding: 'utf8',
+      env: Object.assign({}, process.env, { FRUTARIA_DOCS: DOCS }) });
+    return { code: 0, out };
+  } catch (e) { return { code: e.status, out: (e.stdout || '') + (e.stderr || '') }; }
 };
 /* A checker that died is not a checker that reported. `docs-sync` prints its
    report, and when it has problems a line beginning with the cross followed by
@@ -170,15 +184,77 @@ const DRIFTS = [
 ];
 
 let missed = 0;
-for (const [file, from, to, label] of DRIFTS) {
+/* How many of these run at once. Each one is a whole `docs-sync` run -- about 2.9s
+   of it spent asking the world the data generates -- and 54 of them in a row was
+   2m54s, the longest single suite in the run. Four is what the machine takes:
+   they are all computing, so a fifth would only queue behind the others. */
+const SHARDS = 4;
+
+const plantDrift = ([file, from, to, label]) => {
   const p = path.join(DOCS, file);
   const md = fs.readFileSync(p, 'utf8');
-  if (!md.includes(from)) { failed(label, `"${from}" is not in ${file}`); continue; }
+  if (!md.includes(from)) { failed(label, `"${from}" is not in ${file}`); return; }
   plant(p, md.replace(from, to));
   const r = run();
   tally(label, r);
   restore();
+};
+
+if (SHARD) {
+  /* A copy that is not sound would make every run below fail for a reason that has
+     nothing to do with the drift planted in it -- and `seen` scores a run that
+     merely says something as caught. So the copy is asked to be consistent before
+     anything is planted in it, and a copy that is not is a setup failure for every
+     injection in it rather than a result. */
+  const clean = run();
+  const mine = DRIFTS.filter((_, i) => i % SHARDS === +SHARD);
+  if (!(clean.code === 0 && clean.out.includes('全部一致'))) {
+    for (const d of mine) failed(d[3], 'the copy this shard was given is not consistent');
+    console.log(`SHARD_JSON ${JSON.stringify({ shard: +SHARD, made, missed })}`);
+    process.exitCode = 1;
+    return;
+  }
+  for (const d of mine) plantDrift(d);
+  console.log(`SHARD_JSON ${JSON.stringify({ shard: +SHARD, made, missed })}`);
+  process.exitCode = missed ? 1 : 0;
+  return;   // the copy is thrown away by the parent; there is nothing to restore
 }
+
+/* The parent: a copy of the chapters per shard, the shards beside each other, and
+   the tally the chapters quote. What may NOT run beside them is the one injection
+   further down this file that mutates `game/src/body.js` rather than a chapter --
+   a shard running `docs-sync` at the same moment would read the mutated source and
+   be scored as having caught its own drift when it had caught somebody else's. */
+const copies = [];
+for (let i = 0; i < SHARDS; i++) {
+  const dir = path.join(os.tmpdir(), `frutaria-drift-${process.pid}-${i}`);
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of files) fs.copyFileSync(path.join(DOCS, f), path.join(dir, f));
+  copies.push(dir);
+}
+process.on('exit', () => {
+  for (const dir of copies) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (e) { /* already gone */ } }
+});
+/* The shards are let go together and collected at the end: `spawnSync` blocks, so
+   a loop of it ran the four one after another and bought nothing -- 2m57s for the
+   same 54 runs. Started together they overlap, and the injections below run in
+   this process while they do, because those five touch the chapters in the tree
+   and a shard touches its own copy, so the two cannot see each other. */
+const shards = copies.map((dir, i) => new Promise((resolve) => {
+  const bak = `${dir}-bak`;
+  const child = spawn(process.execPath, [path.join(__dirname, 'docs-drift.js')], {
+    cwd: ROOT,
+    env: Object.assign({}, process.env, {
+      FRUTARIA_DRIFT_SHARD: String(i), FRUTARIA_DOCS: dir, FRUTARIA_BAK: bak
+    })
+  });
+  let out = '';
+  child.stdout.on('data', (d) => { out += d; });
+  child.stderr.on('data', (d) => { out += d; });
+  child.on('close', () => resolve({ i, out, bak }));
+  child.on('error', (e) => resolve({ i, out: String(e && e.stack ? e.stack : e), bak }));
+}));
 
 /* Two chapters taken away, and a different one each time: the first injection
    asks whether the checker survives a chapter that is not on disk, the second
@@ -224,34 +300,52 @@ drop('04-fruit-and-transformation.md', 'missing chapter 04');
   plant(p, bak);
 }
 
-// the shore shelf quoted by the code that leans on it: the water law in body.js
-// and the two bodies in entities.js state how many lake columns are one cell of
-// water over ground, and docs-sync asks every one of those numbers of the world.
-// Mutating one of them in the source -- not in a chapter -- is the only way to
-// show that guard has teeth. The water law's quote is the one mutated here.
-{
-  const p = path.join(ROOT, 'game', 'src', 'body.js');
-  const bak = fs.readFileSync(p, 'utf8');
-  const drifted = bak.replace('138 columns of Mirrorlake are that shelf', '137 columns of Mirrorlake are that shelf');
-  if (drifted === bak) failed('the one-block shore shelf the entity code quotes', 'the shelf count is not where body.js states it');
-  else {
-    let r;
-    fs.writeFileSync(p, drifted);
-    try { r = run(); } finally { fs.writeFileSync(p, bak); }
-    tally('the one-block shore shelf the entity code quotes', r);
+Promise.all(shards).then((results) => {
+  for (const r of results) {
+    const out = (r.out || '').trim();
+    if (out) console.log(out);
+    const j = out.match(/SHARD_JSON (\{.*\})/);
+    if (!j) { failed(`shard ${r.i}`, 'the shard printed no tally'); continue; }
+    const parsed = JSON.parse(j[1]);
+    for (const label of parsed.made) made.push(label);
+    missed += parsed.missed;
+    try { fs.rmSync(r.bak, { recursive: true, force: true }); } catch (e) { /* already gone */ }
   }
-}
 
-fs.rmSync(BAK, { recursive: true, force: true });
+  /* The shore shelf quoted by the code that leans on it: the water law in body.js
+     and the two bodies in entities.js state how many lake columns are one cell of
+     water over ground, and docs-sync asks every one of those numbers of the world.
+     Mutating one of them in the source -- not in a chapter -- is the only way to
+     show that guard has teeth. The water law's quote is the one mutated here.
 
-const clean = run();
-console.log(`\nafter restore: exit=${clean.code}`);
-/* A clean tree has to be reported consistent, not merely silent: a run that
-   throws exits non-zero like any failure, and a checker that has said nothing
-   cannot have found anything. The total is the length of the list `tally` writes
-   to, so the number any document quotes is a number this run counted rather than
-   one written down by hand. */
-const cleanSaid = clean.code === 0 && clean.out.includes('全部一致');
-console.log(`${made.length} injections made, ${made.length - missed} of them reported by name, ${missed} not detected`);
-console.log(missed ? `\n✘ ${missed} drift(s) not detected` : '\n✔ every injected drift was detected');
-process.exitCode = (missed || !cleanSaid) ? 1 : 0;
+     This one runs after the shards and alone, and the reason is not tidiness: it
+     drifts a file every other run reads, so a shard running `docs-sync` at the same
+     moment would read the drifted source, say something, and be scored as having
+     caught its own drift when it had caught this one instead. */
+  {
+    const p = path.join(ROOT, 'game', 'src', 'body.js');
+    const bak = fs.readFileSync(p, 'utf8');
+    const drifted = bak.replace('138 columns of Mirrorlake are that shelf', '137 columns of Mirrorlake are that shelf');
+    if (drifted === bak) failed('the one-block shore shelf the entity code quotes', 'the shelf count is not where body.js states it');
+    else {
+      let r;
+      fs.writeFileSync(p, drifted);
+      try { r = run(); } finally { fs.writeFileSync(p, bak); }
+      tally('the one-block shore shelf the entity code quotes', r);
+    }
+  }
+
+  fs.rmSync(BAK, { recursive: true, force: true });
+
+  const clean = run();
+  console.log(`\nafter restore: exit=${clean.code}`);
+  /* A clean tree has to be reported consistent, not merely silent: a run that
+     throws exits non-zero like any failure, and a checker that has said nothing
+     cannot have found anything. The total is the length of the list `tally` writes
+     to, so the number any document quotes is a number this run counted rather than
+     one written down by hand. */
+  const cleanSaid = clean.code === 0 && clean.out.includes('全部一致');
+  console.log(`${made.length} injections made, ${made.length - missed} of them reported by name, ${missed} not detected`);
+  console.log(missed ? `\n\u2718 ${missed} drift(s) not detected` : '\n\u2714 every injected drift was detected');
+  process.exitCode = (missed || !cleanSaid) ? 1 : 0;
+});

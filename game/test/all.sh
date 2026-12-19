@@ -4,10 +4,14 @@ cd "$(dirname "$0")/../.."
 fail=0
 
 # The suites used to run one after another, which paid for all of them: 8m03s on
-# this tree, of which docs-drift (2m54s), input (2m27s) and play (1m47s) are 89%.
+# this tree. `docs-drift` has since been cut from 2m54s to 1m06s by running its
+# fifty-four table injections four at a time in a copy of the chapters each, so
+# what is left is `input` (2m27s) and `play` (1m47s), and they are not the same
+# kind of work either.
 #
 # What the measurement says, and why the schedule is shaped the way it is:
-#   - `docs-drift` is the only suite that computes: 2m54s of CPU for 174s of wall.
+#   - `docs-drift` is the only suite that computes. It used to be the whole run's
+#     longest pole at 2m54s; it is now 1m06s and no longer sets the pace.
 #   - `input` is the opposite. It spends 2m30s of wall time on **2.2 seconds of
 #     CPU**, because it waits for the world to live about 40 seconds of game time
 #     and the page hands it 0.4-0.7 of a world-second per wall-second -- measured

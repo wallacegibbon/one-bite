@@ -14,7 +14,10 @@ const base = path.join(__dirname, '..');
 for (const f of ['data/fruits.js', 'data/creatures.js', 'data/world.js', 'data/player.js', 'data/i18n.js']) require(path.join(base, f));
 const N = window.FRUTARIA;
 
-const DOCS = path.join(base, '..', 'docs');
+/* The chapters this checker reads. Handed in by `docs-drift` when it runs this
+   checker once per injection in a copy of its own, so that the chapters in the
+   tree are never the ones a shard drifts; left alone, this is the set of chapters. */
+const DOCS = process.env.FRUTARIA_DOCS || path.join(base, '..', 'docs');
 const problems = [];
 const ok = [];
 const bad = (what, a, b) => problems.push(`${what}: 文档=${JSON.stringify(a)} 数据=${JSON.stringify(b)}`);
