@@ -957,18 +957,15 @@
     update(dt) {
       if (!this.ready) return;
       this.player.dead = false;      // the stop sign a death raised lasts exactly one tick
-      /* Clamp so a stalled tab cannot teleport the camera. It reaches the camera and
-         nothing else: `this.dt` is read by `shootCamera` alone, and the physics is
-         handed the frame's own `dt` -- the player at `update(dt)`, the herd at
-         `c.update(dt, ...)`, the particles at `particles.update(dt)`, and the world
-         clock at `this.time += dt`. So a stalled tab moves the physics as far as it
-         moves the clock, and the height a hop delivers is a figure of the frame step:
-         the same legs throw 1.129 m at 1/60 s and 1.012 m at this clamp, which is
-         under the one-metre risers this valley's shores are made of (OPEN-ISSUES 38).
-         Clamping the physics as well would make the world run in slow motion on a
-         machine below 20 fps, and every timing measurement in the suite is taken
-         against the world's clock, so that is a decision about the game and not a
-         line to move here. */
+      /* A second clamp of a number the loop has already clamped: `src/main.js` hands
+         `update` `Math.min(0.05, frame)`, so the physics -- the player, the herd, the
+         particles, and the world clock at `this.time += dt` -- already runs on a frame
+         step no larger than this one. What `this.dt` is for is the camera: `shootCamera`
+         reads it and nothing else does. The clamp is doing its work and the cost of it
+         is not here: below 20 fps the world lives fewer seconds than the wall does, and
+         the height a hop delivers falls with the frame step -- the frog's fullest
+         extension delivers **1.012 m** at this step against **1.129 m** at 1/60 s, and a
+         one-metre riser is past it (OPEN-ISSUES 38). */
       this.dt = Math.min(dt, 0.05);
       this.frames = (this.frames || 0) + 1;
       this._fpsT = (this._fpsT || 0) + dt; this._fpsN = (this._fpsN || 0) + 1;

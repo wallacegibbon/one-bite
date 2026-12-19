@@ -7,9 +7,9 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: pinning a figure the chapters state turned up item **38**, and it is about an animal. The frog's reach -- **1.03 m**, the line between a step and a wall for it -- was stated in 03 and 04 and printed by no run, and printing it showed why: `arcApex` is this world's integration stepped frame by frame, so a coarser frame delivers less height from the same legs. At **1/60 s** the fullest extension delivers **1.129 m** and the reach is **1.029 m**, so a one-metre riser is a step; at the frame step the game's own loop clamps to it delivers **1.012 m** and the reach is **0.912 m**, and the riser is a wall. The **138** one-block shore columns of Mirrorlake are therefore a step only above roughly **42 fps**. The clamp that was supposed to prevent this reaches the camera alone -- `this.dt` is read by `shootCamera` and nothing else, and the physics is handed the frame's own `dt`. The comment now says what the clamp does. `aBodyWalkedIntoABankStandsOnItsFeet` prints the reach at both frame steps beside the banks it builds, and one check asks the line at the rig's own rate. The decision about whether to clamp the physics or make the height frame-rate independent is not taken, and item **38** says what each way out costs.
+State at time of writing: pinning a figure two chapters state turned up item **38**, and it is about an animal. The frog's reach -- **1.03 m**, the line between a step and a wall for it -- was stated in 03 and 04 and printed by no run, and printing it showed why it cannot be pinned to one frame step and called the animal: `arcApex` is this world's integration stepped frame by frame, so a coarser frame delivers less height from the same legs. At **1/60 s** the fullest extension delivers **1.129 m** and the reach is **1.029 m**, so a one-metre riser is a step; at the frame step the loop actually clamps to it delivers **1.012 m** and the reach is **0.912 m**, and the riser is a wall. The **138** one-block shore columns of Mirrorlake are therefore a step only above roughly **41 fps**, and the suite's own page runs at **7.7-13.6 fps**. The clamp is not missing -- `src/main.js` hands `update` a clamped frame, and `game.js` clamps the same number again for the camera alone -- the cost of it is what nothing was built for. `aBodyWalkedIntoABankStandsOnItsFeet` prints the reach at both frame steps beside the banks it builds, and one check asks the line at the rig's own rate. A first version of this round claimed the clamp never reached the physics; reading `src/main.js` showed that was false, and the claim is corrected here and in the comment it was written into.
 
-- **A figure two chapters pin can be a figure of the frame step, and printing it is what shows that.** 03 and 04 both state the frog's fullest extension reaches **1.03 m** and that this is the line between a step and a wall for it, and no run printed either number. `aBodyWalkedIntoABankStandsOnItsFeet` now prints the top the row's launches deliver at the frame rate the rig steps at -- **0.733** and **1.129** -- and the reach over them, **1.029**, beside the clamped pair, **0.637**, **1.012** and **0.912**, so the dependence is on the record and not in a comment. The check asks the line at the rig's own rate: one metre inside the legs and **1.2 m** past them. Nothing about the game moved; what moved is that the chapter's figure now says which frame step it belongs to.
+- **A figure two chapters pin can be a figure of the frame step, and printing it is what shows that.** 03 and 04 both state the frog's fullest extension reaches **1.03 m** and that this is the line between a step and a wall for it, and no run printed either number. `aBodyWalkedIntoABankStandsOnItsFeet` now prints the top the row's launches deliver at the frame rate the rig steps at -- **0.733** and **1.129** -- and the reach over them, **1.029**, beside the pair at the clamp the loop runs on, **0.637**, **1.012** and **0.912**, so the dependence is on the record and not in a comment. The check asks the line at the rig's own rate: one metre inside the legs and **1.2 m** past them. Nothing about the game moved; what moved is that the chapter's figure now says which frame step it belongs to. The claim this round first wrote into `game/src/game.js` -- that the clamp never reached the physics -- was false: `src/main.js` clamps the frame before `update` is called, so the physics runs on the clamped step and `game.js` clamps the same number a second time for `shootCamera` alone. The comment now says that.
 
 - **A count that depends on which read of the ground it uses is not a count until the read is the game's own.** The first version of item 23's probe asked `groundY` for the cells a body can stand on, and `groundY` answers "the highest solid thing in this column" -- for a column with a spruce in it, the top of the tree, ten metres above a fruit hanging at the foot of its own trunk. It also cannot see the floor of a room, because a scan from the top of a column answers the roof over it. Asked that way, **26** of the valley's **49** fruit blocks came out unreachable. Asking every cell instead -- air, rock under it, room over it -- is the read 03 already says the walk gate does not use, and the same world gives **40** of **49**. The other reading the count rests on is the ray: leaves are solid to a raycast, so a fruit inside a crown is not seen from outside it, and a census that let the line through foliage would have counted fruit nothing can pick. A worn turtle body is a **1.5 m** square and the animal inside it is **0.850 m** across to the shell, so the band between the two is what the question was about -- and the world's gaps are whole blocks, which is what makes it a count and not a sample: a gap narrower than the box is a gap of exactly one cell, and one cell is wider than the shell, so the band *is* the one-cell gaps. `game/test/node-smoke.js` now counts them over the water this animal swims at the heights its own dip works over, and the answer is **108** of the **21,620** cells it can actually be in -- **0.5%** -- over **2,958** columns with room for it at all, and all **108** lie inside the region flooded from the middle of the sea rather than being sealed crevices. The price of the box is small, so the box stays the whole animal with its wings out; what is counted is places and not errands, and that is the limit of it. The suite is at its floor, **4m52s** twice on the committed tree against **8m03s** when the round that asked for speed started, and the rest of this round went through item **36** reading chapters against the runs that own them.
 
@@ -2173,51 +2173,55 @@ swimmer only. That is gone. What is left is the corner of a collision proxy besi
 is touching, bounded by the rig's own threshold: `through`, more than a centimetre in, holds
 at **0** in every case.
 
-## 38. The height a hop delivers is a figure of the frame step, and the loop's clamp does not reach the physics it says it protects (found while pinning the frog's reach; open -- the measurement is taken, the decision is not)
+## 38. The height a hop delivers falls with the frame step, and the valley's one-metre shores are past it below about 41 fps (found while pinning the frog's reach; open -- the measurement is taken, the decision is not)
 
-`game.js` clamps the frame at `this.dt = Math.min(dt, 0.05)` under a comment that said
-the clamp keeps a stalled tab from teleporting "the camera or the physics". It reaches
-the camera and nothing else: `this.dt` is read by `shootCamera` alone, and the physics
-is handed the frame's own `dt` -- the player, the herd, the particles, and the world
-clock at `this.time += dt`. The comment now says what the clamp does and points here.
-
-What that costs is not abstract, and it is about an animal. `arcApex` is this world's
-integration stepped frame by frame, so a coarser frame delivers less height from the
-same legs, and the frog's own row is what the valley's shores are measured against:
+03 and 04 both state that the frog's fullest extension reaches **1.03 m** and that this
+is the line between a step and a wall for it, and no run printed either number. Printing
+them is what showed why they cannot be pinned to one frame step and call it the animal:
+`arcApex` is this world's integration stepped frame by frame, so a coarser frame
+delivers less height from the same legs.
 
 | frame step | top the fullest extension delivers | the reach over it | a one-metre riser |
 |---|---|---|---|
 | 1/60 s | **1.129 m** | **1.029 m** | a step |
 | 1/30 s | **1.070 m** | **0.970 m** | a wall |
-| 0.05 s (the clamp) | **1.012 m** | **0.912 m** | a wall |
+| 0.05 s | **1.012 m** | **0.912 m** | a wall |
 | 1/13.6 s | **0.933 m** | **0.833 m** | a wall |
 | 1/7.7 s | **0.758 m** | **0.658 m** | a wall |
 
-So the **138** one-block shore columns of Mirrorlake -- the shelves 03 says the animal
-climbs with its legs, and the premise of the float law and the launch branch -- are a
-step only above roughly **42 fps**, and walls below it. The suite's own page runs at
-**7.7-13.6 fps** (measured when the schedule was cut), which is why no rig had seen
-this: every rig that asks the frog about a bank steps the world by hand at **1/60**,
-and `aBodyWalkedIntoABankStandsOnItsFeet` now prints the reach at both frame steps
-beside the banks it builds, so the pair is on the record and the check asks the line
-at the rig's own rate (**1.03 m**, one metre inside it and **1.2 m** past it).
+The clamp is not missing and is not the defect: `src/main.js` hands `update`
+`Math.min(0.05, frame)`, so the physics -- the player, the herd, the particles and the
+world clock -- already runs on a frame step no larger than that, and `game.js` clamps the
+same number a second time for `shootCamera` alone. The defect is what the clamp costs.
+Below 20 fps the world lives fewer seconds than the wall does, which is what `simwait.js`
+was built for, **and** the hop delivers less height, which nothing was built for. The
+**138** one-block shore columns of Mirrorlake -- the shelves 03 says the animal climbs
+with its legs, and the premise of the float law and the launch branch -- are a step only
+above roughly **41 fps**, and walls below it. The suite's own page runs at **7.7-13.6 fps**
+(measured when the schedule was cut), so in the page the tests drive, at the frame step it
+actually runs on, the shores are walls.
 
-What would settle it is a decision, not a measurement, and the two ways out are not
-the same size:
+No rig had seen this because every rig that asks the frog about a bank steps the world by
+hand at **1/60**: `aBodyWalkedIntoABankStandsOnItsFeet` now prints the reach at both frame
+steps beside the banks it builds -- **0.733** and **1.129** at the rig's own rate, **0.637**
+and **1.012** at the clamp -- and one check asks the line at the rig's own rate, one metre
+inside the legs and **1.2 m** past them.
 
-- **clamp the physics as well as the clock**, which is what the comment claimed. Then
-  the world runs in slow motion on a machine below 20 fps, the clock and the physics
-  agree, and `simwait.js` -- which waits on the world's clock -- starts meaning what
-  its own comment says. The cost is wall time: `input` waits for about 40 seconds of
-  world time, which at 7.7 fps would take about 104 seconds instead of about 40, and
-  every day-long step in `play` slows with it.
-- **make the delivered height frame-rate independent** by substepping the rise, which
-  is what "as close to the physical world's laws as possible" would ask for. It moves
-  every figure the hop has: **0.73**, **1.03**, **6.924**, **7.307** and the bank
-  measurements that exist because of them.
+What would settle it is a decision, and one of the two ways out this item first listed is
+void: the physics is already clamped, so there is nothing to clamp. What is left is
 
-Neither is taken. The reach is printed at both frame steps so the next round does not
-have to rediscover it.
+- **make the delivered height frame-rate independent**, by substepping the rise, which is
+  what "as close to the physical world's laws as possible" would ask for. It moves every
+  figure the hop has -- **0.73**, **1.03**, **6.924**, **7.307** -- and the bank
+  measurements that exist because of them, and it makes the parabola's **0.78** and **1.19**
+  the numbers the frames deliver, which is the claim 03 argues against.
+- **raise the row's `max` so the reach clears a metre at the clamp as well**, which keeps
+  the integration and changes one number on one record -- but it makes the animal's fullest
+  extension something measured at a frame rate rather than at the animal's own legs.
+- **leave it and say so**, which is what the chapters now do: the reach is printed at both
+  frame steps and neither is called the animal's without the frame step beside it.
+
+The reach is printed at both frame steps so the next round does not have to rediscover it.
 
 ## Key facts a new session needs
 
