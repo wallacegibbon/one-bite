@@ -1231,7 +1231,12 @@
          scale the data gives it. A body is not a point, and a rule that only
          asks about the cell a body's feet are in lets a body walk into a room
          with a low roof and stand there with its head in the beam. */
-      this.tall = (N.MODEL_H[spec.model] || 4) * (spec.scale || 0.2);
+      /* Both answered, and neither number was anyone's: `MODEL_H` is built from the
+         models and answers every animal's model, and every creature row states its
+         own scale. A miss here is not a wrong height but `undefined` times a scale,
+         which is NaN -- a body the world cannot place. `test/node-smoke.js` holds
+         the line that every animal's model is answered. */
+      this.tall = N.MODEL_H[spec.model] * spec.scale;
       /* And how wide the same body is: the rectangle its own trunk takes up, at
          the scale the data gives it, with the offset that rectangle sits at from
          the origin the body is drawn about. A body is not only tall, and a rule

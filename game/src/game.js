@@ -574,7 +574,11 @@
     addItem(kind, id, fresh) {
       const d = kind === 'fruit' ? FRU[id] : kind === 'pit' ? FRU[id] : PLANT[id];
       if (!d) return false;
-      const it = { kind, id, fresh: fresh !== undefined ? fresh : (RAR[d.rarity].fresh || 9999), maxFresh: RAR[d.rarity].fresh || 9999 };
+      /* Both lookups answer: every rarity in the table states its own freshness, so
+         the 9999 was a number no record carries and a miss would have handed back
+         an item that never spoils instead of failing. `test/node-smoke.js` holds
+         the line that every fruit's and plant's rarity is answered by the table. */
+      const it = { kind, id, fresh: fresh !== undefined ? fresh : RAR[d.rarity].fresh, maxFresh: RAR[d.rarity].fresh };
       if (!this.canFit(this.inv, it)) { this.logMsg(N.t('log.packFull', { u: this.used(), c: this.cap() }), 'bad'); return false; }
       this.inv.push(it);
       this.dexFruit[id] = true;

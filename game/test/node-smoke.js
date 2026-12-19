@@ -1286,3 +1286,29 @@ console.log('水方块', water);
   console.log('世界 seed', lit, bad.length ? '!! 第二份常数 ' + bad.join(', ') : 'OK 只写在 data/world.js');
   if (bad.length) process.exitCode = 1;
 }
+
+/* The tables the data builds answer every record that indexes them. A lookup that
+   misses does not fail loudly: `N.MODEL_H[spec.model] * spec.scale` with a model the
+   table does not carry is `undefined` times a scale, which is NaN, and a NaN height
+   is a body the world cannot place; and a rarity the table does not carry handed back
+   `undefined` for an item's freshness. Both of those lookups used to carry a number
+   in front of them -- `|| 4` on the model height and `|| 9999` on a freshness -- and
+   neither number belonged to any record, so a miss produced a body of the wrong
+   height or an item that never spoils rather than a failure. This asks instead: every
+   animal's model is answered by `MODEL_H`, every fruit's and plant's rarity by
+   `RARITY`, and every fruit names an animal that has a row. It lives here and not in
+   `test/reach.js` because the first table is built by `src/models.js`, which that
+   file does not load. */
+{
+  const miss = [];
+  for (const c of F.CREATURES) if (!F.MODEL_H[c.model]) miss.push(`creature ${c.id}: model ${c.model}`);
+  for (const f of F.FRUITS) {
+    if (!F.RARITY[f.rarity]) miss.push(`fruit ${f.id}: rarity ${f.rarity}`);
+    if (f.creature && !F.CREATURES.some(o => o.id === f.creature)) miss.push(`fruit ${f.id}: creature ${f.creature}`);
+  }
+  for (const p of (F.PLANTS || [])) if (!F.RARITY[p.rarity]) miss.push(`plant ${p.id}: rarity ${p.rarity}`);
+  console.log('外键 lookup', miss.length ? '!! ' + miss.join(', ') : 'OK',
+    ' animals', F.CREATURES.length, ' fruits', F.FRUITS.length, ' plants', (F.PLANTS || []).length,
+    ' MODEL_H', Object.keys(F.MODEL_H).join('/'), ' RARITY', Object.keys(F.RARITY).join('/'));
+  if (miss.length) process.exitCode = 1;
+}
