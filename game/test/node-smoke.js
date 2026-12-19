@@ -1047,3 +1047,90 @@ console.log('水方块', water);
   console.log('果窖穹顶', wet ? '!! ' + wet + ' 列漏天' : 'OK');
   if (wet) process.exitCode = 1;
 }
+
+/* The box a sea turtle is kept in, and what it costs the animal in this valley
+   (OPEN-ISSUES 30). A worn turtle body is 1.5 m across and 0.45 m tall -- the form
+   states that square -- while the animal inside it is 0.850 m across to the shell
+   and 0.813 m to the reach of its own flippers, so `size` states a span with a body
+   a little over half it inside. That is not wrong and nothing was retuned: the box
+   is what the water's hold, the collision and the camera's framing all read, and one
+   number sizing a body is the standing rule. What was never counted is the price.
+   The world's gaps are whole blocks, so a gap narrower than a 1.5 m box is a gap of
+   exactly one cell -- and one cell is wider than the shell, so the band between the
+   two is precisely the one-cell gaps. This counts them over the water this animal
+   swims, at the heights its own dip works over, and reports the share. A valley that
+   grew full of one-cell slots would start charging the animal for a box its eye does
+   not see, and this is where that would show. */
+{
+  const row = F.CREATURE_BY_ID.turtle;
+  const tall = F.MODEL_H[row.model] * row.scale;
+  const box = F.FRUITS.find(f => f.id === 'turtlemelon').form.size[0];
+  const liquid = (x, y, z) => { const b = w.get(x, y, z); return !!(b && F.BLOCKS[b] && F.BLOCKS[b].liquid); };
+  const rock = (x, y, z) => { const b = w.get(x, y, z); return !!(b && F.BLOCKS[b] && !F.BLOCKS[b].liquid); };
+  /* the column's own numbers, asked once: the film, the ground under it, the level
+     the animal's row hangs it at and the floor the water holds a body of its shape
+     at. A column with no room is a shore shelf the animal stands on, not water it
+     swims in, and it is not counted. */
+  const col = new Map();
+  for (let x = 1; x < w.w - 1; x++) for (let z = 1; z < w.d - 1; z++) {
+    let film = -1;
+    for (let y = w.h - 1; y >= 0; y--) if (liquid(x, y, z)) { film = y; break; }
+    if (film < 0) continue;
+    let bed = -1;
+    for (let y = film; y >= 0; y--) if (rock(x, y, z)) { bed = y; break; }
+    if (bed < 0) continue;
+    const hang = F.floatLevel(film + 1, tall, F.hoverOf(row));
+    const floor = hang > bed ? F.bedFloor(bed, tall) : bed + 0.05;
+    if (hang <= floor) continue;
+    col.set(x + ',' + z, { film, bed, hang, floor, lo: Math.ceil(floor), hi: Math.floor(hang) });
+  }
+  /* the open span through a cell along one axis: how many consecutive empty cells
+     run through it before a solid, counted both ways from the cell itself. */
+  const span = (x, y, z, dx, dz) => {
+    let n = 0;
+    for (let s = 0; s < 8; s++) { if (rock(x + dx * s, y, z + dz * s)) break; n++; }
+    for (let s = 1; s < 8; s++) { if (rock(x - dx * s, y, z - dz * s)) break; n++; }
+    return n;
+  };
+  const swim = (x, y, z) => {
+    const c = col.get(x + ',' + z);
+    return !!c && liquid(x, y, z) && y >= c.lo && y <= c.hi;
+  };
+  let cells = 0, tight = 0;
+  for (const [k, c] of col) {
+    const [x, z] = k.split(',').map(Number);
+    for (let y = c.lo; y <= c.hi; y++) {
+      if (!liquid(x, y, z)) continue;
+      cells++;
+      if (Math.min(span(x, y, z, 1, 0), span(x, y, z, 0, 1)) < box) tight++;
+    }
+  }
+  /* and the region the animal can actually be in, flooded from the middle of the
+     sea: a slot sealed off from it is a place nothing is ever asked to pass
+     through, and counting it would make the number mean less than it reads. */
+  const cx = w.w >> 1, cz = w.d >> 1;
+  const seen = new Set(), stack = [];
+  for (let y = 0; y < w.h; y++) if (swim(cx, y, cz)) { stack.push([cx, y, cz]); seen.add(cx + ',' + y + ',' + cz); }
+  while (stack.length) {
+    const [x, y, z] = stack.pop();
+    for (const [dx, dy, dz] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
+      const nx = x + dx, ny = y + dy, nz = z + dz;
+      if (nx < 0 || ny < 0 || nz < 0 || nx >= w.w || ny >= w.h || nz >= w.d) continue;
+      const k = nx + ',' + ny + ',' + nz;
+      if (seen.has(k) || !swim(nx, ny, nz)) continue;
+      seen.add(k); stack.push([nx, ny, nz]);
+    }
+  }
+  let reach = 0, reachTight = 0;
+  for (const k of seen) {
+    const [x, y, z] = k.split(',').map(Number);
+    reach++;
+    if (Math.min(span(x, y, z, 1, 0), span(x, y, z, 0, 1)) < box) reachTight++;
+  }
+  const pct = +(100 * reachTight / reach).toFixed(2);
+  console.log('海龟的盒子', box + 'm 宽  动物高', tall.toFixed(3) + 'm',
+    ' 可游水列', col.size, ' 泳高水格', cells,
+    ' 窄于盒子的格', tight, ' 可达水格', reach, ' 其中窄于盒子', reachTight,
+    ' 占', pct + '%', pct < 1 ? 'OK' : '!! 一格宽的缝隙多到值得重新看这个盒子');
+  if (!(reach > 0 && pct < 1)) process.exitCode = 1;
+}
