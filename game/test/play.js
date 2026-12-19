@@ -12368,14 +12368,28 @@ What was measured before any of this was fixed, over 180 frames of walking
        allowed -- it is an animal that rides the film rather than hanging under it
        -- but it is not allowed past the ceiling, and nothing else in the build
        would notice if it were. */
+    /* Where the eye of this animal sits under the film, which is one arithmetic
+       of three numbers the row and the model already carry and that no run
+       printed: `hover` is measured to the **crown**, and the eye is `eye` metres
+       above the feet of a body `tall` high, so the eye is `tall - eye` below the
+       crown and that is the whole of what moves the row's depth. It is worth
+       printing because the two rows come out on opposite sides of the surface and
+       each of them on the side its own sentence states: the frog's row hangs it
+       under the film, so it looks into the lake rather than at the shore, and the
+       turtle's row rides the film with its head out -- which is the **0.12 m** the
+       turtle's own row states for its eyes, and until now nothing that runs asked
+       for it. Positive is under the film, the sign `hover` is carried in. */
     out.ends = {};
     for (const row of [N.CREATURE_BY_ID[N.FRUIT_BY_ID.frogpear.creature], TROW]) {
       const tall = N.MODEL_H[row.model] * row.scale;
       const hov = N.hoverOf(row);
+      const eye = N.MODELS[row.model].eye;
       out.ends[row.id] = { tall: +tall.toFixed(3), hover: hov,
         restUnder: +(N.floatLevel(wt + 1, tall, hov) - (wt + 1)).toFixed(3),
         topUnder: +(N.surfCeiling(wt + 1, tall) - (wt + 1)).toFixed(3),
-        restsBelowItsTop: N.floatLevel(wt + 1, tall, hov) < N.surfCeiling(wt + 1, tall) };
+        restsBelowItsTop: N.floatLevel(wt + 1, tall, hov) < N.surfCeiling(wt + 1, tall),
+        crownUnder: +hov.toFixed(3), eyeFromCrown: +(tall - eye).toFixed(3),
+        eyeUnder: +(hov + tall - eye).toFixed(3) };
     }
     /* the valley's own frog, put in this column to start with: not as the other
        half of a claim that the two bodies share a depth -- they do not, and the
@@ -12791,6 +12805,21 @@ What was measured before any of this was fixed, over 180 frames of walking
      would notice. */
   check('every animal row lies at a level under the top its own hold can carry it to: the level that animal\'s row sets for it and the height its body can climb to are one pair, in that order',
     !buoy.error && Object.values(buoy.ends).every(e => e.restsBelowItsTop), buoy.ends);
+  /* The depth an animal's eyes sit at is not a fourth number to be kept: it is the
+     row's `hover` moved by the distance from the eye to the crown, which is the
+     body's own height less the metre figure its model authors. Both rows are asked
+     because a law read off one row and not the other is not a law, and they land on
+     opposite sides of the surface -- which is what each of their sentences says. The
+     bounds are the hand's width the chapters' own sentences use: a frog whose eyes
+     had come up to within a hand of the film would be looking at the shore, and a
+     turtle whose head was more than a hand's width out would not be lying at the
+     film. `eyeFromCrown` is asked to lie inside the body at all, which is what the
+     authored metre figure claims about a model whose height is measured off it. */
+  check('the eye of an animal sits where its own row and its own model put it: under the film for a row that hangs the body under it and out of the film for a row that rides it, each of them by the distance from the eye to the crown',
+    !buoy.error && buoy.ends.frog.eyeUnder > 0.25 &&
+    buoy.ends.turtle.eyeUnder < 0 && buoy.ends.turtle.eyeUnder > -0.25 &&
+    Object.values(buoy.ends).every(e => e.eyeFromCrown > 0 && e.eyeFromCrown < e.tall),
+    buoy.ends);
   check('a one-block shore shelf is still a bottom to stand on, for every body here, and none of them shivers on it',
     !buoy.error && buoy.frogShelf.grPct === 100 && buoy.humanShelf.grPct === 100 &&
     buoy.turtleShelf.grPct === 100
