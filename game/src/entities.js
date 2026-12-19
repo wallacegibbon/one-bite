@@ -1459,10 +1459,18 @@
           if (this.pause <= 0) {
             this.pause = 2 + Math.random() * 6;
             /* Where an errand is picked from: a disc round the home the body was
-               born on. A body in the water of a species that names a ring does
-               not get here: its errands run the ring, in the branch above, off
-               the landmark its own record names. */
-            const r = this.isAquatic() ? (sp.spread || 6) : 14;
+               born on, and the radius is the animal's -- `spread` on its own row,
+               on the same terms this row is already kept on for the speed it
+               cruises at and the arc its legs give. A body in the water of a
+               species that names a ring does not get here: its errands run the
+               ring, in the branch above, off the landmark its own record names.
+               What stood here instead was a test between two numbers no record
+               stated: 6 for a body that never leaves the water, 14 for everything
+               else. No row in this build says `locomotion: 'water'` -- the lamps
+               that did were cut, and the machinery is kept for the next animal --
+               so the 6 was read by nobody, and the 14 both animals actually get
+               was a body-scale law the code was carrying for them. */
+            const r = sp.spread;
             const ox = this.homeX, oz = this.homeZ;
             /* How far off its own heading an errand may fall. A body that swims
                swims forward: the default errand is the course it is already

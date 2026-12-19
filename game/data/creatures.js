@@ -12,6 +12,11 @@
  *  turn      : the most radians a second this animal can add to its heading at
  *              its own cruising speed. Nothing with a body turns on the spot --
  *              the course bends, and this is the animal's agility.
+ *  spread    : the radius, in metres, of the disc an errand is picked from round
+ *              the home this animal was born on -- how far its wanderings reach
+ *              when it is not running a ring. The ground an animal walks over is
+ *              its own the way its agility is, and like the rest of this row it
+ *              is written here and nowhere else.
  *  speed / swimSpeed / hop / turn: this row is the animal's way of moving, and
  *              it is the ONLY place any of them is written. The body the player
  *              wears from this animal's fruit reads this row for them
@@ -54,7 +59,7 @@
          these, and the body worn from this animal's fruit is thrown by these two
          numbers and no others. test/play.js measures the arc of each body at each
          ask, and the step at a bank built one and two blocks high. */
-      locomotion: 'amphibian', speed: 1.8, swimSpeed: 4.6, turn: 0.9, hop: { up: 6.0, max: 7.4, period: 0.9 }, alert: 12, herd: 8,
+      locomotion: 'amphibian', speed: 1.8, swimSpeed: 4.6, turn: 0.9, spread: 14, hop: { up: 6.0, max: 7.4, period: 0.9 }, alert: 12, herd: 8,
       /* the ring the water keeps a frog of this species in: while the body is in
          the water its errands run round the landmark its habitat's zone names
          (`at`), at a lane of its own between `r0` and `r1` metres out, each
@@ -112,7 +117,7 @@
          lengths, and it is the animal: a turtle turns the way a barn door
          swings. It is asked at the rate the body is actually going, so at a
          crawl the same 0.6 rad/s is a much tighter circle. */
-      locomotion: 'amphibian', speed: 1.45, swimSpeed: 6.4, turn: 0.6, alert: 16, herd: 3,
+      locomotion: 'amphibian', speed: 1.45, swimSpeed: 6.4, turn: 0.6, spread: 14, alert: 16, herd: 3,
       /* How long a body of this animal holds its breath, in seconds, head under
          water and not frightened. It is the animal's own, like its speed and like
          the depth it hangs at, because a body worn from this fruit is the same

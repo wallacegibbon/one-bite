@@ -220,19 +220,18 @@ for (const [name, fields] of Object.entries(groups)) {
    Every creature record states the fields the body moves by, so every one of
    those numbers was unreachable today -- and an unreachable number is worse than
    a missing one, because it is invisible and it changes an animal the moment a
-   record drops the field. They are gone: `turn`, `alert`, `herd` and `speed` are
-   read plainly now, and `PLAIN_READ` below is the list that holds them, so a
-   record that stops stating one fails here rather than being given a number the
-   code invented. What is left is reported, not failed: a number that stands in
-   front of a field every record states is dead weight, and `spread` is a
-   body-scale number no record states at all. */
+   record drops the field. They are gone: `turn`, `alert`, `herd`, `speed` and
+   `spread` are read plainly now, and `PLAIN_READ` below is the list that holds
+   them, so a record that stops stating one fails here rather than being given a
+   number the code invented. What is left is reported, not failed: a number that
+   stands in front of a field every record states is dead weight. */
 {
   const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
   const src = fs.readdirSync(path.join(ROOT, 'game', 'src')).filter(f => f.endsWith('.js'))
     .map(f => ({ f, s: code(read(`game/src/${f}`)) }));
 
   /* fields the movement code reads with no number in front of them */
-  const PLAIN_READ = ['turn', 'alert', 'herd', 'speed'];
+  const PLAIN_READ = ['turn', 'alert', 'herd', 'speed', 'spread'];
   for (const k of PLAIN_READ) {
     const missing = N.CREATURES.filter(c => c[k] === undefined).map(c => c.id);
     if (missing.length) {
@@ -250,30 +249,29 @@ for (const [name, fields] of Object.entries(groups)) {
       e.vals.add(m[2]); e.where.push(f);
       falls.set(m[1], e);
     }
-  /* a body-scale number the code invents, and the reason it is still there */
-  const NO_RECORD = {
-    /* `spread` is where an errand is picked from. The aquatic branch of it is
-       unreachable -- the only species that never leaves the water names a ring,
-       and a ring is run in the branch above, so no body reaches the 6 -- and the
-       14 a walker gets is a number no record states. Putting it on the records is
-       the way out and is not taken (OPEN-ISSUES). */
-    spread: 'the aquatic branch is unreachable, and the walker\'s 14 is a code-side law'
-  };
+  /* The allowlist that stood here held one entry, `spread`, and it is gone: the
+     field is on the records now and the movement code reads it plainly. Its reason
+     was also wrong, and worth saying because the guard printed it every run. It
+     said the aquatic branch was unreachable because the only animal that never
+     leaves the water names a ring, and a ring is run in the branch above. There is
+     no animal that never leaves the water: no row in this build says
+     `locomotion: 'water'` -- the lamps that did were cut, and the machinery is
+     kept for the next animal -- so `isAquatic()` is false for every animal here
+     and the 6 was read by nobody. A reason a guard prints is a claim like any
+     other, and this one was never checked against the data it was about. */
   for (const [k, e] of [...falls].sort()) {
     const stated = N.CREATURES.every(c => c[k] !== undefined);
     if (e.vals.size > 1) {
       console.log(`SPLIT DEFAULT [${k}]: game/src stands more than one number in front of it ` +
         `(${[...e.vals].join(' / ')}) at ${e.where.length} sites -- one field, two animals`);
       bad++;
-    } else if (!stated && !NO_RECORD[k]) {
+    } else if (!stated) {
       console.log(`INVENTED DEFAULT [${k}]: game/src reads it as \`sp.${k} || ${[...e.vals][0]}\` ` +
         `and no creature record states it -- a body-scale number the code invented`);
       bad++;
-    } else if (stated) {
+    } else {
       console.log(`noted [${k}]: \`|| ${[...e.vals][0]}\` at ${e.where.length} site(s) is unreachable -- ` +
         `every record states it (${e.where.join(', ')})`);
-    } else {
-      console.log(`noted [${k}]: no creature record states it -- ${NO_RECORD[k]}`);
     }
   }
   console.log(`live  [default] ${falls.size} record fields still have a number standing in front of them`);
