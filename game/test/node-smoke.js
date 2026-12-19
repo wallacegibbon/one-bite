@@ -1134,3 +1134,81 @@ console.log('水方块', water);
     ' 占', pct + '%', pct < 1 ? 'OK' : '!! 一格宽的缝隙多到值得重新看这个盒子');
   if (!(reach > 0 && pct < 1)) process.exitCode = 1;
 }
+
+/* What the picking reach costs, and what a reach of a body's own size would cost
+   (OPEN-ISSUES 23). `rayTarget()` in game.js bounds its answer with one constant --
+   5.5 m from the body, in every direction, for every body -- and a frog's arm is not
+   5.5 m. Nothing was changed for that: a reach belongs on a body record and that is
+   a decision about every body in the valley. What item 23 says is worth measuring
+   first is what a reach of a body's own size would cost, and no rig read it.
+   The body asked of is the one worn from the frog's fruit, because `rayTarget` reads
+   the body you wear: 0.5 m tall with its own eye at 0.42 m up from its feet.
+   Two readings had to be got right before the count means anything, and both are the
+   game's own:
+     - the cells a body can stand on are asked of every cell -- air, rock under it and
+       room over it. `groundY` answers "the highest solid thing in this column", which
+       for a column with a spruce in it is the top of the tree, ten metres above a
+       fruit hanging at the foot of the trunk; and a scan from the top of a column
+       cannot see the floor of a room. That is the read 03 says the walk gate does not
+       use, and using it here would have called 26 fruit unreachable that are not.
+     - the line to a fruit meets nothing solid, which is what `raycast` does: leaves
+       are solid to a ray, so a fruit inside a crown is not seen from outside it. */
+{
+  const FR = F.FRUITS.find(f => f.id === 'frogpear');
+  const tall = FR.form.size[1];
+  const eye = Math.min(F.MODELS.frog.eye, tall - 0.08);
+  const REACH = 5.5;
+  const own = tall;
+  const isFruit = new Set();
+  for (const id of Object.keys(F.FRUIT_BLOCK)) if (F.BLOCKS[+id]) isFruit.add(+id);
+  const solid = (x, y, z) => !!w.solidAt(x, y, z);
+  const liquid = (x, y, z) => { const b = w.get(x, y, z); return !!(b && F.BLOCKS[b] && F.BLOCKS[b].liquid); };
+  const fruit = [];
+  for (let x = 0; x < w.w; x++) for (let z = 0; z < w.d; z++) for (let y = 0; y < w.h; y++) {
+    const b = w.get(x, y, z);
+    if (b && isFruit.has(b)) fruit.push([x, y, z]);
+  }
+  const stands = [];
+  for (let x = 0; x < w.w; x++) for (let z = 0; z < w.d; z++) for (let y = 1; y < w.h - 1; y++) {
+    if (solid(x, y, z) || liquid(x, y, z)) continue;
+    if (!solid(x, y - 1, z) || F.TREE_BLOCK[w.get(x, y - 1, z)]) continue;
+    if (solid(x, y + 1, z)) continue;
+    stands.push([x, y, z]);
+  }
+  const sees = (sx, sy, sz, fx, fy, fz) => {
+    const dx = fx - sx, dy = fy - sy, dz = fz - sz;
+    const d = Math.hypot(dx, dy, dz);
+    if (d < 1e-6) return true;
+    const n = Math.ceil(d / 0.25);
+    for (let i = 1; i < n; i++) {
+      const t = i / n;
+      if (solid(Math.round(sx + dx * t), Math.round(sy + dy * t), Math.round(sz + dz * t))) return false;
+    }
+    return true;
+  };
+  const R = Math.ceil(REACH);
+  let pickable = 0, ownPickable = 0, walled = 0;
+  for (const [fx, fy, fz] of fruit) {
+    let best = 1e9, ownBest = 1e9, seen = false;
+    for (const [sx, sy, sz] of stands) {
+      const dx = sx - fx, dz = sz - fz;
+      if (dx * dx + dz * dz > R * R) continue;
+      const d = Math.hypot(dx, sy + eye - fy, dz);
+      if (d > REACH || !sees(sx, sy + eye, sz, fx + 0.5, fy + 0.5, fz + 0.5)) continue;
+      seen = true;
+      if (d < best) best = d;
+      if (d <= own && d < ownBest) ownBest = d;
+    }
+    if (best < 1e9) pickable++;
+    if (ownBest < 1e9) ownPickable++;
+    if (!seen) walled++;
+  }
+  const pct = +(100 * pickable / fruit.length).toFixed(1);
+  const ownPct = +(100 * ownPickable / fruit.length).toFixed(1);
+  console.log('采摘 Reach', REACH + 'm（每个身体同一个数）',
+    ' 果实块', fruit.length, ' 可站的格', stands.length,
+    ' 摘得到的', pickable, ' 占', pct + '%', pct >= 75 ? 'OK' : '!! 谷里的果大部分摘不到',
+    ' 身体自身尺度(' + own + 'm)摘得到的', ownPickable, ' 占', ownPct + '%',
+    ' 砌死看不到线的', walled);
+  if (!(fruit.length > 0 && stands.length > 0 && pct >= 75)) process.exitCode = 1;
+}

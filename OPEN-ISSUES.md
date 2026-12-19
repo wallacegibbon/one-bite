@@ -7,7 +7,9 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: item **30** was asked for its count and it has one. A worn turtle body is a **1.5 m** square and the animal inside it is **0.850 m** across to the shell, so the band between the two is what the question was about -- and the world's gaps are whole blocks, which is what makes it a count and not a sample: a gap narrower than the box is a gap of exactly one cell, and one cell is wider than the shell, so the band *is* the one-cell gaps. `game/test/node-smoke.js` now counts them over the water this animal swims at the heights its own dip works over, and the answer is **108** of the **21,620** cells it can actually be in -- **0.5%** -- over **2,958** columns with room for it at all, and all **108** lie inside the region flooded from the middle of the sea rather than being sealed crevices. The price of the box is small, so the box stays the whole animal with its wings out; what is counted is places and not errands, and that is the limit of it. The suite is at its floor, **4m52s** twice on the committed tree against **8m03s** when the round that asked for speed started, and the rest of this round went through item **36** reading chapters against the runs that own them.
+State at time of writing: two open items were asked for a measurement and both have one. Item **30** -- what the box a sea turtle is kept in costs the animal -- is **108** cells of the **21,620** the animal can actually be in, **0.5%**, because the world's gaps are whole blocks and the band between the shell and the box is exactly the one-cell gaps. Item **23** -- what the picking reach costs, and what a reach of a body's own size would cost -- is **40** of the valley's **49** fruit blocks pickable from a cell a frog-shaped body can stand on (**81.6%**), **1** of them with a reach sized to the body itself, and **9** walled in so that no body standing anywhere has a line to them. Both counts run browser-free off the same world and the same seed. The suite is at its floor, **4m52s** twice on the committed tree against **8m03s** when the round that asked for speed started.
+
+- **A count that depends on which read of the ground it uses is not a count until the read is the game's own.** The first version of item 23's probe asked `groundY` for the cells a body can stand on, and `groundY` answers "the highest solid thing in this column" -- for a column with a spruce in it, the top of the tree, ten metres above a fruit hanging at the foot of its own trunk. It also cannot see the floor of a room, because a scan from the top of a column answers the roof over it. Asked that way, **26** of the valley's **49** fruit blocks came out unreachable. Asking every cell instead -- air, rock under it, room over it -- is the read 03 already says the walk gate does not use, and the same world gives **40** of **49**. The other reading the count rests on is the ray: leaves are solid to a raycast, so a fruit inside a crown is not seen from outside it, and a census that let the line through foliage would have counted fruit nothing can pick. A worn turtle body is a **1.5 m** square and the animal inside it is **0.850 m** across to the shell, so the band between the two is what the question was about -- and the world's gaps are whole blocks, which is what makes it a count and not a sample: a gap narrower than the box is a gap of exactly one cell, and one cell is wider than the shell, so the band *is* the one-cell gaps. `game/test/node-smoke.js` now counts them over the water this animal swims at the heights its own dip works over, and the answer is **108** of the **21,620** cells it can actually be in -- **0.5%** -- over **2,958** columns with room for it at all, and all **108** lie inside the region flooded from the middle of the sea rather than being sealed crevices. The price of the box is small, so the box stays the whole animal with its wings out; what is counted is places and not errands, and that is the limit of it. The suite is at its floor, **4m52s** twice on the committed tree against **8m03s** when the round that asked for speed started, and the rest of this round went through item **36** reading chapters against the runs that own them.
 
 - **A step's own cost was 54 runs of one checker, and they do not have to queue.** `docs-drift` spent **2m54s** planting one table drift at a time and running `docs-sync` after each. The fifty-four are independent, so they now run four at a time, each in a copy of the chapters made for it: **1m06s**, `user` **5m56s** against that wall, all **60** injections still named and none missed. Two things had to be true for that to be safe rather than merely fast. `docs-sync` reads the directory it is handed (`FRUTARIA_DOCS`), so a shard asks the checker about its own copy; and a shard is asked whether its copy is consistent *before* anything is planted in it, because a copy missing a chapter would make every run in it fail for a reason that has nothing to do with its drift -- and `seen` scores a run that merely says something as caught. The one injection that drifts a file every other run reads, `game/src/body.js`, runs after the shards and alone: beside them a shard would read the drifted source and be scored as catching its own drift when it had caught that one. 07 also named the wrong file for it -- it said `game/src/entities.js`, where the number is carried twice and is not the one mutated; the water law that is mutated is in `body.js` line **115**, which is the line `docs-sync` names when it is drifted.
 
@@ -693,11 +695,32 @@ that the marker only appears where the key can act, what it *does not* mark is o
 screen too: a body pressed against a face cannot pick the fruit a metre past it, and a
 frog's arm is not 5.5 m. Nothing was changed this round: a reach belongs on a body
 record (`game/data/creatures.js`, `game/data/player.js`) and that is a decision about
-every body in the valley, not a side-effect of a marker. What is worth measuring first
-is what a reach of a body's own size costs -- how much of the valley's fruit a frog
-can pick at all, standing where it can stand -- which no rig reads today.
+every body in the valley, not a side-effect of a marker.
 
-Status: open. Found while closing 22; deliberately not acted on this round.
+**The measurement it asked for is now run** (`game/test/node-smoke.js`, browser-free,
+off the same world and the same seed). The body asked of is the one worn from the
+frog's fruit, because `rayTarget` reads the body you wear: **0.5 m** tall with its own
+eye at **0.42 m** up from its feet. Of the **49** fruit blocks this valley grows,
+**40** can be picked from a cell such a body can stand on with a line to them --
+**81.6%** -- over the **22,251** cells it can stand on; with a reach sized to the body
+itself, **0.5 m**, it picks **1** of the **49**; and **9** are walled in, so no body
+standing anywhere has a line to them at all. Eight of those nine are inside the sunken
+tower's own stone and water and the ninth is behind a single block of stone at
+(85,23,113), which is **2.04 m** from a cell it can stand on. So a body-scale reach
+would cost the body essentially the whole of the valley's fruit, and the constant is
+load-bearing by measurement rather than by assumption -- which is an argument for
+leaving it, not for the per-body record. Two readings the count depends on had to be
+got right first and both are the game's own: the cells a body stands on are asked of
+every cell rather than of the top of a column, because `groundY` answers "the highest
+solid thing in this column" -- the top of a spruce, ten metres above a fruit hanging at
+the foot of its trunk -- and a scan from the top of a column cannot see the floor of a
+room; the first version of the probe used `groundY` and called **26** fruit
+unreachable that are not. And the line to a fruit meets nothing solid, which is what
+`raycast` does, so leaves stop a ray and a fruit inside a crown is not seen from
+outside it.
+
+Status: open. The measurement is taken and the reach is still one number for every
+body; what would settle it is a reason to give each body its own, not a count.
 
 ## 24. An animal may be born in water shallower than the dive its own record states (found by a suite flake; closed -- the depth is the shallower of the ask and the room the column gives, and the lake is counted at that law)
 
