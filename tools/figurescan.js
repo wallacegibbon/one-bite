@@ -19,13 +19,21 @@
  *   stale      -- stated as what the game does now, and no run prints it. That
  *                 one is the defect, and it is re-pinned from a green run.
  *
- * Two things the first version of this got wrong, and the spellings below are
- * why they are not wrong now:
+ * Three things the first versions of this got wrong, and the code below is why
+ * they are not wrong now:
  *
  *   a log prints a JSON number, so `0.180` in a chapter is `0.18` in a log and
  *   a literal search called it missing. Trailing zeros are tried both ways.
  *   A bare substring search calls `0.18` found inside `0.181`, which is a
  *   different number, so every candidate is matched as a whole token.
+ *   The whole-token rule cuts the other way too, and that one was found by
+ *   reading a chapter rather than by running the scan: `**172.1**` in 03 is the
+ *   rounding of what `soakTheValley` prints at `laneRule.min`
+ *   (172.1046193453273), so the digit after the figure is a digit and the scan
+ *   called a figure printed by the step that owns it missing. Every decimal a
+ *   log carries is now asked for at the precision the chapter wrote it at, and
+ *   `--owner` answers the rounding the same way, so the two questions cannot
+ *   disagree about a figure.
  *
  * Usage: node tools/figurescan.js [chapter] [--all]
  *   chapter   the file under docs/ (default 07-art-audio-technical.md), with or
@@ -72,6 +80,7 @@ if (!logs) { console.error('no /tmp/frutaria-*.log to read -- run the suite firs
 if (ownerOf.length) {
   const want = ownerOf.slice();
   const owners = new Map(want.map(w => [w, []]));
+  const near = new Map(want.map(w => [w, []]));
   for (const file of logFiles) {
     for (const line of fs.readFileSync(path.join('/tmp', file), 'utf8').split('\n')) {
       const cut = line.indexOf(' [');
@@ -84,14 +93,33 @@ if (ownerOf.length) {
         if (v && typeof v === 'object') { for (const k in v) walk(v[k], p ? p + '.' + k : k); return; }
         if (typeof v !== 'number') return;
         for (const w of want) if (Math.abs(v - w) < 1e-9) owners.get(w).push(`${file}  ${step}  ${w} = ${p}`);
+        /* and the rounding the scan asks about, so the two questions cannot
+           disagree: a figure the scan counts as printed because a step prints a
+           longer number that rounds to it has to be answerable here too, or
+           `--owner` says no step prints it while the scan says it is printed. */
+        for (const w of want) {
+          const bare = String(w).replace(/,/g, '');
+          if (!bare.includes('.')) continue;
+          const dec = bare.split('.')[1].replace(/0+$/, '').length;
+          if (!dec) continue;
+          const t = Math.min(6, dec);
+          if (Math.abs(v).toFixed(t) === parseFloat(bare).toFixed(t))
+            near.get(w).push(`${file}  ${step}  ${v} rounds to ${w} at ${p}`);
+        }
       };
       walk(rec, '');
     }
   }
   for (const w of want) {
     const hits = owners.get(w);
-    if (!hits.length) console.log(`${w}: no step prints it`);
-    else for (const h of hits.slice(0, 8)) console.log(h);
+    if (!hits.length) {
+      const n = near.get(w);
+      if (n.length) {
+        console.log(`${w}: no step prints it exactly, but the scan counts it as a rounding of what these print --`);
+        for (const h of n.slice(0, 3)) console.log('  ' + h);
+        if (n.length > 3) console.log(`  ${n.length} places round to it, the first 3 above`);
+      } else console.log(`${w}: no step prints it`);
+    } else for (const h of hits.slice(0, 8)) console.log(h);
     if (hits.length > 8) console.log(`${w}: ${hits.length} places carry it, the first ${8} above`);
   }
   console.log('\na figure is only checked by the step whose claim it is, and a name with');
@@ -124,8 +152,35 @@ const spellings = (f) => {
   return [...out];
 };
 
+/* The other half of the same hole, and it was found by reading rather than by
+   the scan: a chapter writes **172.1** and the step prints 172.1046193453273, so
+   the token search -- which needs a non-digit after the figure -- called a figure
+   printed by the step that owns it *missing*. `soakTheValley` prints the whole of
+   `shoreWater`'s range over the bearings and 03 rounds both ends of it, and the
+   scan reported both as unowned. So every decimal number a log carries is put
+   into a set at each precision down to six places, and a figure is asked whether
+   it is one of those roundings at its own precision. Integers are not asked this
+   way: a log prints an integer exactly, and admitting 2,684 for a printed 2,683.6
+   would let a coincidence stand in for a figure. */
+const ROUNDED = new Set();
+for (const tok of (logs.match(/[0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?/g) || [])) {
+  if (!tok.includes('.')) continue;
+  const v = Math.abs(parseFloat(tok.replace(/,/g, '')));
+  if (!isFinite(v)) continue;
+  const dec = Math.min(6, tok.split('.')[1].length);
+  for (let d = 1; d <= dec; d++) ROUNDED.add(v.toFixed(d));
+}
+const roundsTo = (fig) => {
+  const bare = fig.replace(/,/g, '');
+  if (!bare.includes('.')) return false;
+  const dec = bare.split('.')[1].replace(/0+$/, '').length;
+  if (!dec) return false;
+  return ROUNDED.has(parseFloat(bare).toFixed(Math.min(6, dec)));
+};
+
 const has = (fig) => spellings(fig).some(sp =>
-  new RegExp('(?<![0-9\\.])' + sp.replace(/\./g, '\\.') + '(?![0-9])').test(logs));
+  new RegExp('(?<![0-9\\.])' + sp.replace(/\./g, '\\.') + '(?![0-9])').test(logs))
+  || roundsTo(fig);
 
 let total = 0, printed = 0, multi = 0;
 const missing = [], ranges = [];
