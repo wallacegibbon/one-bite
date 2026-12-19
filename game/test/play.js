@@ -4217,6 +4217,13 @@ What was measured before any of this was fixed, over 180 frames of walking
     const was = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch };
     const frog = g.creatures.find(c => c.sp.id === 'frog');
     if (!frog) return { error: 'no frog in the roster' };
+    /* The band the bound of this step rests on is the code's, and a step that
+       cannot find it says so rather than running a body at `undefined` and
+       reporting a lean of zero as a measurement. */
+    if (typeof N.PACE_MIN !== 'number' || typeof N.PACE_MAX !== 'number') {
+      Object.assign(p, was);
+      return { error: 'the code exports no tempo band to run the ends of' };
+    }
     /* the lean body must be in the water for the whole turn: open water at
        least two cells deep over a bed, and the same water over every column the
        turn can reach -- see the search below, which is asked that way. */
@@ -4319,14 +4326,23 @@ What was measured before any of this was fixed, over 180 frames of walking
         state: c.state, wet: c.inWater ? 1 : 0, pace: +pace.toFixed(3) };
     };
     at(9);
-    frog.x = spot.x; frog.z = spot.z; frog.y = spot.surf - 1;
-    frog.homeX = frog.x; frog.homeZ = frog.z;
-    const swim = drive(frog);
+    /* the body at a place, at a tempo. The tempo is the body's own draw unless a
+       reading asks for one end of its band by name -- and the band is the code's
+       (`PACE_MIN`/`PACE_MAX`), not a pair of numbers restated here. */
+    const atPlace = (x, z, y, pace) => {
+      frog.x = x; frog.z = z; frog.y = y; frog.homeX = x; frog.homeZ = z;
+      const keep = frog.pace; frog.pace = pace;
+      const r = drive(frog); frog.pace = keep;
+      return r;
+    };
+    const swim = atPlace(spot.x, spot.z, spot.surf - 1, frog.pace);
     // and the same body on foot: the ground it stands on answers for itself,
     // so the turn it holds there costs it no lean at all
-    frog.x = shore.x; frog.z = shore.z; frog.y = shore.gy;
-    frog.homeX = frog.x; frog.homeZ = frog.z;
-    const walk = drive(frog);
+    const walk = atPlace(shore.x, shore.z, shore.gy, frog.pace);
+    /* and the two ends of the band the bound below rests on, asked for by name
+       rather than left to whichever tempo a run happened to be born with. */
+    const slow = atPlace(spot.x, spot.z, spot.surf - 1, N.PACE_MIN);
+    const fast = atPlace(spot.x, spot.z, spot.surf - 1, N.PACE_MAX);
     g.time = t0; g.updateEnv();
 
     // and the draw reads it: one body, level and tilted, two frames
@@ -4353,26 +4369,40 @@ What was measured before any of this was fixed, over 180 frames of walking
     Object.assign(frog, body);
     Object.assign(p, was);
     g.updateEnv();
-    return { swim, walk, diff };
+    /* the band the two ends were asked at, handed back with the readings so the
+       check below can ask whether they are the ends the code names: a check runs
+       in node and has no page in front of it to read `FRUTARIA` from. */
+    return { swim, walk, slow, fast, band: [N.PACE_MIN, N.PACE_MAX], diff };
   });
   check('the turn is real: the frog is in the water and ends up facing a quarter away from where it started',
     !!lean.swim && lean.swim.wet && Math.abs(lean.swim.turned) > 0.5, lean);
   /* The bound sits under the band the body's own pace leaves, and not at a
      point of it: the lean is built on the speed -- the sideways push the arc
      needs over the pull of the earth -- and the speed the body spends this
-     turn at is its own draw, 0.85-1.25 of the cruise its row states, so the
-     peak the drive above measures runs 0.142-0.207 rad over that band, and 0
-     for the ground, which the check below asks. A bound above the band's
-     bottom would refuse a body the valley actually keeps.
+     turn at is its own draw inside the band the code names, so the peak the
+     drive above measures runs across that band and 0 for the ground, which the
+     check below asks. A bound above the band's bottom would refuse a body the
+     valley actually keeps.
 
-     The two ends of the band are not taken from a run: they are what this
-     drive reads when it is run at each of them by name, eight times apiece,
+     The band is the code's and not this file's: `PACE_MIN`/`PACE_MAX` in
+     `entities.js` are what the constructor draws inside, and the check below
+     asks the drive at each of them by name. Measured that way, eight runs apiece
      with the body's other draws (the dip clock, the phase, the hop clock) left
-     to chance the way a run leaves them -- 0.142 every time at the slow end and
-     0.207 every time at the fast end, and 0.166-0.167 at the middle. They are
-     not printed by any check yet, which is the gap the next round closes: the
-     chapter quotes this band and nothing committed prints it. */
+     to chance the way a run leaves them, the lean reads 0.142 every time at the
+     slow end and 0.207 every time at the fast end, and 0.166-0.167 at the
+     middle -- stable to the third decimal, so the ends are figures and not a
+     sample. */
   check('a body the water is holding leans into it', !!lean.swim && lean.swim.peak > 0.12, lean);
+  /* The band the bound above rests on, printed by the step that owns the claim
+     rather than left to whichever tempo a run happened to be born with. Two
+     things are asked: that the ends printed are the ends the code names -- a
+     test that restated them would keep passing while the draw moved away from
+     it -- and that the lean is built on the speed, so the fast end leans further
+     than the slow one and the bound sits under the bottom of the band. */
+  check('the lean runs the band the bodies are born with, and the bound sits under its bottom',
+    !!lean.slow && !!lean.fast && lean.band && lean.band.length === 2
+      && lean.slow.pace === lean.band[0] && lean.fast.pace === lean.band[1]
+      && lean.slow.peak > 0.12 && lean.slow.peak < lean.fast.peak, lean);
   check('a body on foot does not: the same frog turning on land stays level', !!lean.walk && lean.walk.peak < 0.02, lean);
   check('and the renderer reads the lean: the same body level and tilted is not the same frame',
     !!lean.swim && lean.diff > 300, lean);

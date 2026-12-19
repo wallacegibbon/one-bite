@@ -1217,6 +1217,18 @@
 
   /* ============================ creatures ============================ */
 
+  /* The tempo a body spends its errands at, stated as a band and not as the
+     pair of numbers a draw happens to hold. The speed a body moves at is the
+     cruise its own record gives times this, so a flock moves at several speeds
+     at once and never in step; 0.85-1.25 is enough of a spread that two
+     neighbours part and re-join over an afternoon, and not so much that one
+     species reads as two kinds. It is named here because two readers ask for
+     its ends and neither of them should carry a copy of them: the draw below,
+     and the rig in `test/play.js` that runs a body at each end to print the
+     band a bound of its own rests on -- a band a test restates is a band that
+     drifts away from the draw it is quoting. */
+  const PACE_MIN = 0.85, PACE_MAX = 1.25;
+
   class Creature {
     constructor(spec, x, y, z) {
       this.sp = spec;
@@ -1258,12 +1270,10 @@
          of them. */
       this.diveTo = 1.5 + Math.random() * 2.5;     // how deep this frog hangs, m under the surface
       this.diveRate = 0.05 + Math.random() * 0.10; // and how fast that cycle runs, rad/s
-      /* The pace this body spends its errands at: the speed a body moves at is
-         the cruise its own record gives times this, so a flock moves at
-         several speeds at once and never in step. 0.85-1.25: enough of a
-         spread that two neighbours part and re-join over an afternoon, not so
-         much that one species reads as two kinds. */
-      this.pace = 0.85 + Math.random() * 0.4;
+      /* The pace this body spends its errands at: the band above, drawn inside
+         it, so the two ends of the band are the ends of what a body can be born
+         with and not two numbers this line happens to hold. */
+      this.pace = PACE_MIN + Math.random() * (PACE_MAX - PACE_MIN);
       /* The ring the water keeps a body of a species that names one: the
          landmark its habitat's zone names (`orbit.at`), a lane of its own
          between `orbit.r0` and `orbit.r1` metres out, and the arc of the ring
@@ -3106,4 +3116,6 @@
 
   N.Player = Player;
   N.Creature = Creature;
+  N.PACE_MIN = PACE_MIN;
+  N.PACE_MAX = PACE_MAX;
 })(window.FRUTARIA = window.FRUTARIA || {});
