@@ -957,7 +957,18 @@
     update(dt) {
       if (!this.ready) return;
       this.player.dead = false;      // the stop sign a death raised lasts exactly one tick
-      // clamp so a stalled tab cannot teleport the camera or the physics
+      /* Clamp so a stalled tab cannot teleport the camera. It reaches the camera and
+         nothing else: `this.dt` is read by `shootCamera` alone, and the physics is
+         handed the frame's own `dt` -- the player at `update(dt)`, the herd at
+         `c.update(dt, ...)`, the particles at `particles.update(dt)`, and the world
+         clock at `this.time += dt`. So a stalled tab moves the physics as far as it
+         moves the clock, and the height a hop delivers is a figure of the frame step:
+         the same legs throw 1.129 m at 1/60 s and 1.012 m at this clamp, which is
+         under the one-metre risers this valley's shores are made of (OPEN-ISSUES 38).
+         Clamping the physics as well would make the world run in slow motion on a
+         machine below 20 fps, and every timing measurement in the suite is taken
+         against the world's clock, so that is a decision about the game and not a
+         line to move here. */
       this.dt = Math.min(dt, 0.05);
       this.frames = (this.frames || 0) + 1;
       this._fpsT = (this._fpsT || 0) + dt; this._fpsN = (this._fpsN || 0) + 1;

@@ -14496,7 +14496,21 @@ What was measured before any of this was fixed, over 180 frames of walking
         deep: +deep.toFixed(3), climbFrames, arcs,
         wet: wetFrames, held: heldFrames, groundTop: +under.toFixed(3) };
     };
-    const res = { spot, row: { up: ROW.hop.up, max: ROW.hop.max } };
+    /* The line between a step and a wall for this animal, printed rather than held
+       only in prose: the top the row's fullest extension delivers at the frame rate
+       this rig steps at, and the standing room taken off it. 03 and 04 both pin that
+       reach and nothing printed it. The clamped pair is the same reach asked at the
+       frame step the game's own loop clamps to, and the two are not the same animal:
+       the integration is stepped frame by frame, so a coarser frame delivers less
+       height from the same legs, and at the clamp a one-metre riser is no longer
+       inside them -- which is what OPEN-ISSUES 38 is about. */
+    const res = { spot, row: { up: ROW.hop.up, max: ROW.hop.max,
+      apexUp: +N.arcApex(ROW.hop.up, 1 / 60).toFixed(3),
+      apexMax: +N.arcApex(ROW.hop.max, 1 / 60).toFixed(3),
+      hopReach: +N.hopReach(ROW.hop, 1 / 60).toFixed(3),
+      apexUpClamped: +N.arcApex(ROW.hop.up, 0.05).toFixed(3),
+      apexMaxClamped: +N.arcApex(ROW.hop.max, 0.05).toFixed(3),
+      hopReachClamped: +N.hopReach(ROW.hop, 0.05).toFixed(3) } };
     /* the third one has nothing built: the same body on the same shelf with
        nothing in front of it, which is the control that says the rule above did
        not stop a body walking */
@@ -14575,6 +14589,16 @@ What was measured before any of this was fixed, over 180 frames of walking
     !!wall.row && ['frog', 'frogpear'].every(k => sized('bank1', k).length === 1 &&
       peak(sized('bank1', k)) < wall.row.max) &&
     Math.abs(peak(sized('bank1', 'frog')) - peak(sized('bank1', 'frogpear'))) <= 0.02, wall);
+  /* The line itself, asked of the animal's own legs at the frame rate this rig
+     steps at. A body stands ON a riser rather than level with its face, so the reach
+     is the top the flight delivers less the standing room (`STEP_CLEAR`), and that
+     number is what decides whether a riser is a step or a wall: one metre is inside
+     it and 1.2 m is past it. The clamped reach is printed beside it and not asked
+     of, because it is a figure of the frame step rather than of the animal -- the
+     same legs, a coarser frame, less height (OPEN-ISSUES 38). */
+  check('the reach that decides whether a riser is a step or a wall is the animal\'s own legs at the frame rate the rig steps at: one metre is inside them and 1.2 m is past them',
+    !!wall.row && wall.row.hopReach > 1 && wall.row.hopReach < 1.2 &&
+    wall.row.apexMax > 1.1 && wall.row.apexMax < 1.3, wall.row);
   /* Nothing is sized where there is no step to size: at the two-metre wall, as
      on open ground, no arc of either body leaves the ground harder than that
      body's own everyday launch. What the face does change is the ground, and the

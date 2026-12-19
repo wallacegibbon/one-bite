@@ -173,7 +173,9 @@ states, and a launch has a reach, asked of the height the flight delivers rather
 than of the parabola: **1.43 m** above its own feet for the body you start in,
 **1.03 m** at the fullest extension of a frog's legs (`arcApex(7.4, dt)` less the
 0.10 m a body needs over a riser to be standing on it rather than level with its
-face) (03 §3). Which
+face), at the frame rate the rig steps at — **1/60 s**, where the same legs deliver
+**1.129 m** before the standing room is taken off, and **0.912 m** at the frame step
+the game's own loop clamps to (03 §3, OPEN-ISSUES 38). Which
 steps that puts in front of which body is a difference between two animals, and
 it is meant to be one.
 That launch is what the legs spend on level ground, and one number cannot answer a
