@@ -1301,14 +1301,26 @@ console.log('水方块', water);
    file does not load. */
 {
   const miss = [];
-  for (const c of F.CREATURES) if (!F.MODEL_H[c.model]) miss.push(`creature ${c.id}: model ${c.model}`);
-  for (const f of F.FRUITS) {
-    if (!F.RARITY[f.rarity]) miss.push(`fruit ${f.id}: rarity ${f.rarity}`);
-    if (f.creature && !F.CREATURES.some(o => o.id === f.creature)) miss.push(`fruit ${f.id}: creature ${f.creature}`);
+  /* the lookups, and what each table has to carry to answer them */
+  for (const c of F.CREATURES) {
+    if (!F.MODEL_H[c.model]) miss.push(`creature ${c.id}: MODEL_H has no ${c.model}`);
+    if (!F.MODELS[c.model]) miss.push(`creature ${c.id}: MODELS has no ${c.model}`);
+    if (F.MODELS[c.model] && F.MODELS[c.model].eye === undefined) miss.push(`model ${c.model}: states no eye`);
   }
-  for (const p of (F.PLANTS || [])) if (!F.RARITY[p.rarity]) miss.push(`plant ${p.id}: rarity ${p.rarity}`);
+  for (const f of F.FRUITS) {
+    if (!F.RARITY[f.rarity]) miss.push(`fruit ${f.id}: RARITY has no ${f.rarity}`);
+    if (F.RARITY[f.rarity] && F.RARITY[f.rarity].fresh === undefined) miss.push(`rarity ${f.rarity}: states no fresh`);
+    if (f.creature && !F.CREATURES.some(o => o.id === f.creature)) miss.push(`fruit ${f.id}: creature ${f.creature} has no row`);
+  }
+  for (const p of (F.PLANTS || [])) if (!F.RARITY[p.rarity]) miss.push(`plant ${p.id}: RARITY has no ${p.rarity}`);
+  /* and the two keys the code asks for that no record names: the body the run starts
+     in, and the eye height `eyePos()` reads off it */
+  if (!F.MODEL_H.human) miss.push('MODEL_H has no human');
+  if (!F.MODELS.human) miss.push('MODELS has no human');
+  if (F.MODELS.human && F.MODELS.human.eye === undefined) miss.push('model human: states no eye');
   console.log('外键 lookup', miss.length ? '!! ' + miss.join(', ') : 'OK',
     ' animals', F.CREATURES.length, ' fruits', F.FRUITS.length, ' plants', (F.PLANTS || []).length,
+    ' MODELS', Object.keys(F.MODELS).map(k => k + '@' + F.MODELS[k].eye).join(' '),
     ' MODEL_H', Object.keys(F.MODEL_H).join('/'), ' RARITY', Object.keys(F.RARITY).join('/'));
   if (miss.length) process.exitCode = 1;
 }

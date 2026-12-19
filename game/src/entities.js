@@ -140,8 +140,13 @@
       return own === undefined ? HUMAN.breath : own;
     }
     eyePos() {
-      const m = N.MODELS[this.modelId];
-      const h = (m && m.eye ? m.eye : 1.6);
+      /* The model answers, and it states the height its own eye is at: `modelId` is
+         the animal this body's fruit names or `'human'`, and `MODELS` carries both.
+         The 1.6 this used to fall back on belonged to no model -- the human's eye is
+         1.55 and the frog's 0.42 -- so a miss would have put the lens of a body the
+         draw has never heard of at a height no body has. `test/node-smoke.js` holds
+         the line that every model the code can ask for is carried and states an eye. */
+      const h = N.MODELS[this.modelId].eye;
       return this.y + Math.min(h, this.size()[1] - 0.08);
     }
     fov() {
