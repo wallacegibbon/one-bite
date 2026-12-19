@@ -242,6 +242,41 @@ for (const [name, fields] of Object.entries(groups)) {
   }
   console.log(`live  [plain] ${PLAIN_READ.length} fields the body moves by are read plainly and stated by every record`);
 
+  /* The same question asked of the bodies you wear, which are records of the same
+     shape and are read off the same way. Three fields are asked of every form: the
+     field of view, the alert-radius multiplier and the brightening in the dark. Two
+     of them were read behind a number -- `|| 1` and `|| 0` -- and the body the run
+     starts in stated neither, so it took its multiplier and its dark from the code
+     rather than from its own record; and `fov` was read behind `|| 76`, which is
+     that body's own figure, so the fallback read as a law and was a coincidence.
+     Every form states all three now, and this holds the line: a form that stops
+     stating one fails here rather than being given a number the code invented.
+     `breatheAir` and `dryTimer` are deliberately NOT on this list -- their absence
+     is stated on the record it belongs to and read as an absence (`=== false`, and
+     `if (f.dryTimer)`), which is a different question from a field nobody states. */
+  const FORM_FIELDS = ['stealth', 'nightVision', 'fov'];
+  const forms = [...N.FRUITS.filter(f => f.form).map(f => ({ id: f.id, ...f.form })),
+                 { id: 'human', ...N.HUMAN_FORM }];
+  for (const k of FORM_FIELDS) {
+    const missing = forms.filter(f => f[k] === undefined).map(f => f.id);
+    if (missing.length) {
+      console.log(`UNSTATED FORM FIELD [${k}]: game/src reads it off a body's form with no number in ` +
+        `front of it, and these forms do not state it: ${missing.join(', ')}`);
+      bad++;
+    }
+  }
+  console.log(`live  [form-plain] ${FORM_FIELDS.length} fields read off every body's form are stated by ` +
+    `every one of the ${forms.length} forms (${forms.map(f => f.id).join(', ')})`);
+  /* and the values themselves, because docs/04 has a table of them and a table of
+     data that nothing prints is a table that drifts: it named the frog's stealth and
+     the frog's night vision and the human's and the frog's field of view, and left
+     out the turtle's, which its own form states. */
+  for (const f of forms) {
+    console.log(`      form ${f.id}: stealth ${f.stealth}, nightVision ${f.nightVision}, fov ${f.fov}` +
+      (f.breatheAir === undefined ? '' : `, breatheAir ${f.breatheAir}`) +
+      (f.dryTimer === undefined ? '' : `, dryTimer ${f.dryTimer}`));
+  }
+
   const falls = new Map();
   for (const { f, s } of src)
     for (const m of s.matchAll(/\bsp\.([a-z][\w]*)\s*\|\|\s*([\d.]+)/g)) {

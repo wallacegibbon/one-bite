@@ -114,9 +114,9 @@ sit here looking implemented while nothing reads it.
 | `size[w,h]` | collision box in metres | how low a hole you can enter; decides whether a 1×1 passage fits | live |
 | `breatheAir:false` | breathe underwater | only the frog | live |
 | `dryTimer` | seconds out of water before the skin starts to dry (amphibian bodies) | only the frog, 90 | live |
-| `nightVision` | brightening in the dark, 0–1, and the same eye overwhelmed by daylight | frog 0.3 | live |
-| `stealth` | creature alert-radius multiplier | frog 0.5 = hard to spot | live |
-| `fov` | field of view | human 76 / frog 100 | live |
+| `nightVision` | brightening in the dark, 0–1, and the same eye overwhelmed by daylight | frog 0.3; the sea turtle and the body you start in have none | live |
+| `stealth` | creature alert-radius multiplier | frog 0.5 = hard to spot; sea turtle 0.7; the body you start in 1, unchanged | live |
+| `fov` | field of view | human 76 / frog 100 / sea turtle 95 | live |
 
 `tongue` used to sit on this table (frog, 4 m of plucking reach). It is gone: the
 frog's niche is swimming and breathing water, and a second way of reaching

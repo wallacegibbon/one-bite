@@ -265,6 +265,14 @@
        (`theDeepestWaterIsMeasuredAgainstTheBodyThatFallsIntoIt`: `out.reach`,
        `out.reachTwice`, `out.climb`, `out.panicked`, `out.swim`). */
     life: 5,
+    /* The three fields the code reads off every body's form, and this body's
+       answer to all three. It used to be the only form that stated none of the
+       last two: `stealth` was read behind `|| 1` and `nightVision` behind
+       `|| 0`, so the body you start in got a multiplier of one and no brightening
+       in the dark from a number the code carried rather than a record -- and
+       `fov` was read behind `|| 76`, which is this body's own figure, so the
+       fallback read as a law and was a coincidence. */
+    stealth: 1, nightVision: 0,
     fov: 76
   };
 

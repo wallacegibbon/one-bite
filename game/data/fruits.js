@@ -138,7 +138,11 @@
            with one name. `test/node-smoke.js` keeps the drawn body inside this
            box from below and from above. */
         cn: '海龟', en: 'sea turtle', size: [1.5, 0.45], breatheAir: true,
-        stealth: 0.7, fov: 95
+        /* No brightening in the dark: this skin was stated as having none by
+           omission and read as having none by a zero the code carried. It is the
+           body's answer, like the stealth above it, and every form states all
+           three the code reads off it. */
+        stealth: 0.7, nightVision: 0, fov: 95
       },
       cost: ['它不呼吸水：海对这具身体不是能呼吸的地方。它躺在水面上，潜下去要自己按着，底下那口气是有数的', '陆地上很慢：每秒 1.45 米，比雨蛙还慢，这具身体也不会跳', '太大：1.5 米宽的身子进不了门，也挤不进林子'],
       costEn: ['it does not breathe water: the sea is not a place this body can breathe. it lies at the top of the water, going down is a thing it has to ask for, and the breath down there is counted', 'slow on land: 1.45 m/s, slower than the frog, and this body cannot jump at all', 'too big: a 1.5 m body does not fit through a door or between the trees'],

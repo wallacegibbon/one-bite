@@ -145,7 +145,7 @@
       return this.y + Math.min(h, this.size()[1] - 0.08);
     }
     fov() {
-      let f = this.formDef.fov || 76;
+      let f = this.formDef.fov;          // every form states it; no number stands in front of it
       if (this.headWater && !(this.formDef.breatheAir === false)) f -= 12;
       return f;
     }
@@ -1371,7 +1371,7 @@
       const sleeping = !outAt(sp, game.night);
 
       const att = this.attitudeTo(pl.form);
-      const alert = sp.alert * (pl.formDef.stealth || 1);
+      const alert = sp.alert * pl.formDef.stealth;   // stated by every form, including the one you start in
 
       let want = 0, tgtX = this.tx, tgtZ = this.tz;
       if (sleeping) { this.state = 'sleep'; }

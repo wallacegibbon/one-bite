@@ -465,7 +465,7 @@
          same eye seen from the other side: one built for the dark is
          overwhelmed by daylight, so in the sun the world washes out white. */
       let eyeDay = this.daylight;
-      const nv = p.formDef.nightVision || 0;
+      const nv = p.formDef.nightVision;              // stated by every form, including the one you start in
       if (nv > 0) {
         eyeDay = Math.min(1, eyeDay + this.night * nv * 0.6);
         const glare = day * nv;
