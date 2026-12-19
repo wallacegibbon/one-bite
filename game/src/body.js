@@ -71,6 +71,26 @@
     body.tilt += (want - body.tilt) * N.ease(POSE_EASE, dt);
   }
 
+  /* How far off the ground a body is, as the draw is allowed to know it. Eased and
+     not snapped: a body resting on the ground flickers out of contact for a frame
+     at a time, and a pose that hiccups with it looks like a seizure rather than
+     than a breath. In at 7 a second and out at 11 -- the body leaves the ground
+     slower than it comes back to it, which is what a landing reads as. What the
+     body is asking about is its own: the player's body asks whether it is in
+     contact or in the water, and the animal's asks whether it is above the ground
+     its feet would stand on. */
+  const AIR_EASE_IN = 7, AIR_EASE_OUT = 11;
+  function airInto(body, want, dt) {
+    body.airAmt += (want - body.airAmt) * Math.min(1, dt * (want ? AIR_EASE_IN : AIR_EASE_OUT));
+  }
+
+  /* The rate the squash a body landed with is given back. The landing's squash is
+     spent, not stored: the frame the feet arrive is the frame the body is at its
+     flattest, and the frames after are the legs standing back up -- so this runs
+     before the arrival sets the figure, in both bodies, and running it after took
+     a quarter of the figure off the one frame it belongs to. */
+  const SQUASH_DECAY = 3.2;    // per second
+
   /* How far under the surface a body that cannot trim itself lies, measured to
      the **crown** of that body and not to its feet: the waterline of a cork. It
      is the default an animal's own record falls back on (`hoverOf` below) when
@@ -310,6 +330,27 @@
      anywhere stands up out of the way instead of shivering along. */
   const MIN_HOP_GROUND = 0.12;   // metres: below this the legs are only holding the body up
   const ARC_PROBE = 0.15;        // metres: how the ground in front is walked back
+
+  /* The ground a probe's step answered for, refined. The probe's step is how the
+     search is made and not what the ground is: bisected between the landing that
+     answered and the one a step further that refused, the answer is the ground
+     that is actually there. Left coarse a body stopped a probe's width short of
+     the face it was walking to -- 0.46 m off a wall its own box stands 0.25 m
+     from -- and the last part of the way was missing for no reason the world
+     gives. Both bodies of an animal that hops ask this of their own hedge and it
+     was written out twice, with the same two numbers in both copies; the test is
+     the caller's, because each body asks a different question of the ground.
+     Four bisections close a probe's 0.15 m to under a hundredth, so the cap of
+     six is a ceiling and not the path a search usually takes. */
+  const ARC_REFINE = 6;          // bisections, the ceiling on the search
+  const ARC_REFINE_TOL = 0.01;   // metres: close enough that the ground is the ground
+  function arcRefine(lo, hi, answers) {
+    for (let k = 0; k < ARC_REFINE && hi - lo > ARC_REFINE_TOL; k++) {
+      const m = (lo + hi) / 2;
+      if (answers(m)) lo = m; else hi = m;
+    }
+    return lo;
+  }
   /* The flight a body of these legs performs. The parabola the launch states is
      `2 up / g` of air and `2 up^2 / g` of ground; a body whose height is stepped
      at `dt`, and which is taken back by the ground the frame the parabola would
@@ -1086,8 +1127,15 @@
   N.BEND_SPD_MIN = BEND_SPD_MIN;
   N.TILT_MAX = TILT_MAX;
   N.TILT_SPD_FLOOR = TILT_SPD_FLOOR;
+  N.ARC_REFINE = ARC_REFINE;
+  N.ARC_REFINE_TOL = ARC_REFINE_TOL;
+  N.AIR_EASE_IN = AIR_EASE_IN;
+  N.AIR_EASE_OUT = AIR_EASE_OUT;
+  N.SQUASH_DECAY = SQUASH_DECAY;
+  N.arcRefine = arcRefine;
   N.leanInto = leanInto;
   N.tiltInto = tiltInto;
+  N.airInto = airInto;
   N.GRAVITY = GRAVITY;
   N.LEAN_G = LEAN_G;
   N.LIFT_REACH = LIFT_REACH;

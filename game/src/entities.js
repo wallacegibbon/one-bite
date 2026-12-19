@@ -9,7 +9,7 @@
      fields of every body record. The alias keeps the code below readable. */
   const HUMAN = N.HUMAN_FORM;
 
-  const { ARC_PROBE, GRAVITY, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, TOUCH, UNSETTLE_RATE, arcApex, arcCarry, arcGround, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp } = N;
+  const { ARC_PROBE, GRAVITY, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp } = N;
 
 
   class Player {
@@ -894,12 +894,9 @@
                  it was walking to -- 0.46 m off a wall its own box stands 0.25 m
                  from -- and the last part of the way was missing for no reason
                  the world gives. */
-              let lo = s, hi = s + ARC_PROBE;
-              for (let k = 0; k < 6 && hi - lo > 0.01; k++) {
-                const m = (lo + hi) / 2;
-                if (landable(this.x + ux * m, this.z + uz * m)) lo = m; else hi = m;
-              }
-              return lo;
+              /* `arcRefine` in `body.js`, and the animal's body refines its own
+                 hedge with the same law -- see `arcFit` in Creature.move. */
+              return arcRefine(s, s + ARC_PROBE, m => landable(this.x + ux * m, this.z + uz * m));
             }
           return 0;
         };
@@ -1154,7 +1151,7 @@
       // `grounded` for a frame at a time, and a pose that hiccups with it looks
       // like a seizure rather than a breath
       const airWant = (this.grounded || this.inWater) ? 0 : 1;
-      this.airAmt += (airWant - this.airAmt) * Math.min(1, dt * (airWant ? 7 : 11));
+      airInto(this, airWant, dt);
       /* and the water's answer, kept for the draw. Eased for the same reason: a
          body crosses the water's hold at the surface and at the lakebed, and a
          pose that snaps there shows the seam. `heldUp` is a property of the
@@ -1178,7 +1175,7 @@
          the one frame it belongs to -- measured, a body worn from a frog
          arriving at 4.02 m/s drew 0.020 instead of the 0.073 its own arrival
          rate states. */
-      this.squash = Math.max(0, this.squash - dt * 3.2);
+      this.squash = Math.max(0, this.squash - dt * SQUASH_DECAY);
       if (this.grounded && !wasGrounded) {
         this.squash = Math.min(0.3, Math.max(0, -vyBefore) / 55);
         /* and the ground arrests the body's turn the way it arrests its fall.
@@ -2209,12 +2206,7 @@
                    further that refused, the answer is the ground that is actually
                    there -- the same refinement the body worn from this animal
                    makes of its own hedge (`arcFit` in Player.update). */
-                let lo = s, hi = s + ARC_PROBE;
-                for (let k = 0; k < 6 && hi - lo > 0.01; k++) {
-                  const m = (lo + hi) / 2;
-                  if (fitsAt(m)) lo = m; else hi = m;
-                }
-                arcFit = lo; break;
+                arcFit = arcRefine(s, s + ARC_PROBE, fitsAt); break;
               }
             }
           }
@@ -2464,7 +2456,7 @@
         }
       }
       this.speed = spd;
-      this.squash = Math.max(0, this.squash - dt * 3.2);
+      this.squash = Math.max(0, this.squash - dt * SQUASH_DECAY);
 
       /* A body the water is holding up turns by tilting; a body on foot does
          not, because nothing at these speeds leans into a turn. The same rule and
@@ -2890,7 +2882,7 @@
           }
           if (hop) {
             const airWant = this.y > gyH + 0.02 ? 1 : 0;
-            this.airAmt += (airWant - this.airAmt) * Math.min(1, dt * (airWant ? 7 : 11));
+            airInto(this, airWant, dt);
             this.crouch = this.y <= gyH + 0.02 ? this.wind : 0;
             /* The ground takes the rate back. A body that has arrived and has no
                vertical rate of its own has landed, and the legs that gave the
