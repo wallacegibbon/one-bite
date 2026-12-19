@@ -15943,10 +15943,19 @@ What was measured before any of this was fixed, over 180 frames of walking
      that much, and nothing more. So what is bounded is the unit, not the call -- and
      the call's own time, which on a loaded machine carries a browser pause in it
      (10.5 ms run alone, 30 ms with the other suites ahead of it), is printed as
-     measured rather than asserted. */
+     measured rather than asserted.
+
+     The rate per column is the same kind of figure and is now printed the same way.
+     It used to be held at 4 µs a column, and run beside the computing suites it read
+     **4.3** against a **1.56** the chapter quotes for a quiet machine -- the ground
+     rule had not got slower, the machine had got busier, and the check went red with
+     nothing in the game changed. What is still held is the claim the step is named
+     for: one chunk's build, ground rule and geometry together, inside a frame -- and
+     that one held at **6 ms** against the **16** on the very run whose rate broke, so
+     the guard over the ground rule's cost is not lost by dropping the rate. */
   check('an island the rule states is ground the game builds: streamed and meshed with no hole in the ring, and the unit the streamer cannot interrupt -- one chunk of its ground, rule and geometry together -- stays well inside a frame',
     !isle.error && isle.stream.left === 0 && isle.stream.holes === 0 && isle.stream.built > 200 &&
-    isle.stream.asks > 1 && isle.cost.worstChunkMs < 16 && isle.cost.usPerColumn < 4,
+    isle.stream.asks > 1 && isle.cost.worstChunkMs < 16,
     Object.assign({}, isle.stream, isle.cost));
   check('and it stands out of the water: dry ground at its crown, the sea floor at its foot, made of what the material table says',
     !isle.error && isle.ground.aboveWater && isle.ground.underTheCeiling && isle.ground.dryCols > 200 &&
