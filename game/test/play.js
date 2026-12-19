@@ -3452,9 +3452,15 @@ const { sim } = require('./simwait');
      centre line of its own body floating and 0.119 m swimming, both feet pointed
      in, and the leg came only 0.024 m and 0.052 m past the flank -- a frog seen
      from behind was a pair of legs crossed under itself. Turned out, the centre
-     of a foot sits 0.234 m out on its own side floating and 0.272 m out swimming,
-     no foot ever reaches the centre line, and the leg stands 0.147 m past the
-     flank at rest and 0.176 m at the widest point of the stroke. That is well out
+     of a foot reaches 0.259 m out on its own side floating and 0.271 m out
+     swimming at the widest point of the stroke, and averages 0.233 m and 0.147 m
+     over it; no foot reaches the centre line floating and the worst the swim
+     stroke manages across it is 0.003 m. The leg stands 0.174 m and 0.176 m past
+     the flank at the widest and 0.146 m floating on average -- widest and average
+     are two readings and this step prints both, because a leg out at one instant
+     of the stroke and folded at the next is a different animal from one out the
+     whole time. The swim side's average of the leg is the one figure not written
+     down here: it moves by a thousandth between two runs of this tree. That is well out
      past the haunch of the land pose, which stands 0.078 m past the flank with
      the foot 0.181 m off the centre line -- and it has to be further out than
      that, because a webbed foot is a paddle and a paddle that never leaves the
