@@ -125,17 +125,22 @@ with — `__bodyFaceDepth`, stated once in `aBodyWalkedIntoABankStandsOnItsFeet`
 handed to this step for the asking, since stating it twice is what that rig's own
 note warns about — aimed at the palm the world grew, the body stood on the strand at
 the height that trunk stands at, **2.5 m** off it, and sent straight at it. The palm
-is met: a corner of that rectangle is inside its wood in **249** of the window's
+is met: a corner of that rectangle is inside its wood in **475** of the window's
 **1,200** frames. It is never walked through: the deepest any corner of the body got
-past the face of the trunk's cell is **0.007 m**, under the centimetre those rigs call
-standing at a face. And the body is not stopped dead at it — by **15.7 s** it has gone
-round and is clear of it: **2.45 m** from the face it was stopped at, its own centre
-**1.45 m** beyond the far side of the trunk. It takes **71** frames of the lift at that
-beach's own steps, which is the same lift the bar asks on the same kind of ground, and
-no arc anywhere: a palm standing on ground this row names does not turn the ground into
-a wall. What the beach costs beside the tree is recorded and not asked — **422**
-frames with a corner of the body inside some solid of it, deepest **0.335 m** —
-risers being stepped over, not wood being walked through.
+past the face of the trunk's cell is **0.004 m**, under the centimetre those rigs call
+standing at a face. And the body is not stopped dead at it — by **13.1 s** it has gone
+round and is clear of it, **3.18 m** past the column the trunk stands in. It takes
+**147** frames of the lift at that beach's own steps, which is the same lift the bar
+asks on the same kind of ground, and no arc anywhere: a palm standing on ground this
+row names does not turn the ground into a wall. What the beach costs beside the tree
+is recorded and not asked — **489** frames with a corner of the body inside some
+solid of it, deepest **0.041 m** — risers being stepped over, not wood being walked
+through. Every one of those is the reading this rig takes on this tree and not one
+copied off an older one: the rig seeds its own draws and the world is seeded, so two
+runs of the suite read the same **475**, **0.004**, **13.1**, **3.18**, **147**, **489**
+and **0.041**, and the check that owns the claim asks the law rather than the readings
+— the wood is met, no corner of the body a centimetre past its face, the body gone
+round and past it by the end of the window, on a lift and never on an arc.
 That is the animal: it goes along, and the only ground it gets up onto is the sand
 its own record names. It is also why its `speed` is under the frog's — measured at
 **1.44 m/s** against the frog row's **1.8** — flippers over sand being dragging,
