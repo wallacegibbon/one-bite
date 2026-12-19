@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: asked to keep scanning the project for design rather than prose, this round went to the one item the ledger marks open and measured what the valley actually does with it before deciding anything about it. Item 38 says the height a hop delivers falls with the frame step and that Mirrorlake's one-metre shores are past the animal below about 41 fps. The shore does not wait for that: with the errand held on the bank beside it and its ring taken -- the two things a rig has to own or it measures another law -- a frog wading in those columns climbs **6 of 53** at the game's own frame step of 1/60, and the reason is not the legs. The law gives an arc whose top is **1.1 m** against a riser of 1; what the search for ground in front hands the legs is a cap of the bed a third of a metre ahead, so the body hops 0.064 m onto it and then sits with its hop clock at zero. The measurement is written into the item, and it says the decision there does not bite on the shore.
+State at time of writing: asked to keep scanning the project for design rather than prose, this round took the decision the ledger marks open and had been leaving for want of a reason. Item 38 says the height a hop delivers falls with the frame step and that Mirrorlake's one-metre shores are past the animal below about 41 fps. The decision is that the integration stays: at the game's own frame step the animal clears a one-metre riser by **0.0294 m** and clears it by construction rather than by luck, the shore is not where the frame step bites (a frog wading those columns climbs **6 of 53** at 1/60, stopped by the search for ground in front and not by the height the legs could have delivered), and every way out moves figures committed checks print -- one of them by making the animal's fullest extension a figure of the frame rate, which is the defect this whole stretch has been closing. The path that would be worth paying for is written into the item: substep the rise with a cap at the rate the game runs at, which leaves the chapters' **1.03** and the bank rig's **0.733** and **1.129** exactly where they are and collapses this item's own coarser rows onto the 1/60 one.
 
 - **Four laws the two bodies share were written out twice, and the fifth is not even the same number in both.** The scan asked for verbatim repeats between `Player` and `Creature`: twenty lines matched, and four are laws rather than initialisers. The landing refinement -- bisected between the landing that answered and the one a step further that refused, six bisections, a hundredth of a metre of tolerance -- stood in both bodies with the same two numbers and no name on either, and the animal's own comment said it was the same refinement the body worn from this animal makes. The air pose's easing (in at 7 a second, out at 11) stood in both. The rate the landing squash is given back (3.2) stood in both, in the same order relative to the arrival in both. All four are in `body.js` now -- `arcRefine`, `airInto`, `SQUASH_DECAY` -- read by both bodies and written by neither, and the question each body asks of the ground stays the caller's, because the two hedges are not the same hedge. **The arrival squash is not one law at all.** The player's body drew `min(0.3, max(0, -vyBefore) / 55)` on the frame the feet arrive, whatever the rate was; the animal's draws `min(0.3, -this.vy / 60)` and only when it is falling past 1 m/s. Measured: at 4.02 m/s of fall the player's body draws **0.0731** and the animal's **0.0670**, 9.1% less; at 1 m/s the animal draws **0** and the player's **0.0182**; the 0.3 cap is reached at **16.5** m/s in one body and **18.0** in the other. docs/07 describes one law -- `squash` is the speed a body arrived at the ground with -- and neither divisor has a provenance anywhere in the tree. Left standing on purpose: which of the two the chapters mean is a decision, and what would settle it is a measurement of what a landing at 1 m/s ought to draw, not a count of which number is older.
 
@@ -2197,7 +2197,7 @@ swimmer only. That is gone. What is left is the corner of a collision proxy besi
 is touching, bounded by the rig's own threshold: `through`, more than a centimetre in, holds
 at **0** in every case.
 
-## 38. The height a hop delivers falls with the frame step, and the valley's one-metre shores are past it below about 41 fps (found while pinning the frog's reach; open -- the measurement is taken, the decision is not)
+## 38. The height a hop delivers falls with the frame step, and the valley's one-metre shores are past it below about 41 fps (found while pinning the frog's reach; closed -- the decision is taken, and the integration stays)
 
 03 and 04 both state that the frog's fullest extension reaches **1.03 m** and that this
 is the line between a step and a wall for it, and no run printed either number. Printing
@@ -2246,6 +2246,32 @@ void: the physics is already clamped, so there is nothing to clamp. What is left
   frame steps and neither is called the animal's without the frame step beside it.
 
 The reach is printed at both frame steps so the next round does not have to rediscover it.
+
+**The decision: the integration stays, and the chapters' answer is the answer.** Three things are
+measured rather than argued. At the game's own frame step the animal clears a one-metre riser by
+**0.0294 m**, and it clears it by construction rather than by luck -- `hopLaunch` solves the launch
+for the riser it is asked about, so the margin is the difference between `arcApex(hop.max, dt)` and
+the riser plus `STEP_CLEAR`, and not a coin flip that a bump turns over. The shore is not where the
+frame step bites: the frog wading those columns climbs **6 of 53** at 1/60, and the road that stops
+it is the search for ground in front handing the legs a cap of the bed a third of a metre ahead, not
+the height the legs could have delivered. And every way out moves figures that committed checks
+print: substepping the rise to convergence makes the parabola's **0.78** and **1.19** the numbers the
+frames deliver, which is the claim 03 argues against, and raising the row's `max` makes the animal's
+fullest extension a figure of the frame rate -- the defect class this whole stretch of work has been
+closing, one number standing in place of a law. So what the chapters already do is the decision: the
+reach is printed at both frame steps and neither is called the animal's without the frame step beside
+it, and below about 41 fps a one-metre riser is a wall for this animal. That is a statement about the
+animal at a frame rate, and it is true.
+
+**The path, if the frame-rate dependence is ever worth paying for.** Substep the rise with a cap at
+the rate the game runs at, rather than to convergence. That delivers exactly `arcApex(up, 1/60)` at
+every frame step, so the chapters' **1.03** and the bank rig's **0.733** and **1.129** do not move at
+all; what moves is this item's own table, whose coarser rows collapse onto the 1/60 row. It is not
+taken because the rise is integrated once per frame beside the ground and collision answers --
+`this.vy -= GRAVITY * dt` in `Player.update`, and the same line with the clamp in `Creature.move` --
+while the horizontal move is already sub-stepped, so substepping the rise means substepping the
+ground and collision answers it lands on with it. That is a change to where a body meets the world,
+not a change to a number, and it is not worth it for a capability that only differs below 41 fps.
 
 **What the shore itself does with it, measured -- and it does not settle the decision.** A rig put a frog in Mirrorlake's wading columns with its errand held on the bank beside it and its ring taken (the two things a rig has to own, or it measures another law), at the game's own frame step of 1/60, for six seconds apiece. Of the **139** columns where the lake is one block of water over a solid bed, **106** have a neighbour whose ground stands one block above the frog's own feet -- and of the **53** of those tried, **6** got up. The reach says the legs should: `arcApex(7.4, 1/60) - 0.10` is **1.0294** against a riser of 1, and asking `hopLaunchNow` at one of the spots that failed, with the cap the ground search gives, returns an arc whose top is **1.1 m**. So the legs are not the limit and the frame step is not the limit at 1/60. What empties it is the search for ground in front. The body's own arc in that window had a top of **0.064 m** over **0.29 m** of ground, and asking the law at the same spot with the cap the search hands it gives **0.071 m** of top at a cap of 0.3 against **1.1 m** at 0.68 -- so the cap is the bed a third of a metre ahead, not the bank. The frog hops onto that, faces the bank again, and then sits with `hopT` at zero and `wind` at zero and `spd` 0 for the rest of the window. Whether that is a defect or the designed answer to a face it cannot take is not settled by this: the design says a body with no arc worth taking does not load its legs, and a rig that holds the errand is not the errand an animal picks for itself. What it does settle is that the one-metre shore is not where this item's decision bites -- the frog is already not climbing it at 1/60, by a road that has nothing to do with the frame step.
 
