@@ -2,34 +2,80 @@
 # Run every non-screenshot test; exits non-zero if any of them fails.
 cd "$(dirname "$0")/../.."
 fail=0
+
+# The suites used to run one after another, which paid for all of them: 8m03s on
+# this tree, of which docs-drift (2m54s), input (2m27s) and play (1m47s) are 89%.
+#
+# What the measurement says, and why the schedule is shaped the way it is:
+#   - `docs-drift` is the only suite that computes: 2m54s of CPU for 174s of wall.
+#   - `input` is the opposite. It spends 2m30s of wall time on **2.2 seconds of
+#     CPU**, because it waits for the world to live about 40 seconds of game time
+#     and the page hands it 0.4-0.7 of a world-second per wall-second -- measured
+#     at 13.6 fps idle and 7.7-9 fps while it holds a key, and the frame rate does
+#     not move with the viewport (13.6 at 900x560, 16 at 320x200), so it is not
+#     pixels. Its wall time is the machine's frame rate, and it takes almost no CPU
+#     from anything running beside it.
+#   - `play` holds ceilings on wall milliseconds, and those are figures of the
+#     machine: fired beside the computing suites `usPerColumn` read 4.3 against the
+#     4 it is held to and the check went red with nothing in the game changed.
+# So the suite that computes runs beside the ones that only wait, and `play` gets
+# the wave whose only neighbour is the short ones.
+#
+# Concurrency is bounded, and that is not a formality: fired nine at once,
+# `docs-drift` went from 2m54s to 5m19s, because the suites beside it were taking
+# the CPU it budgets each frame's meshing with.
+#
+# What may not run together is one chain and only one: `docs-drift` plants drift
+# into the chapters and `docs-sync` is the check that has to report it, so
+# `docs-sync` runs to completion before `docs-drift` is let go. Everything else is
+# independent -- `docs-drift` and `shots.js` are the only suites that write to the
+# tree at all, and `shots.js` is not in here -- so each keeps its own log and its
+# own verdict file and nothing else.
+#
 # The seconds each suite took are printed beside its verdict: this file used to say
 # only which run was slow, and a timeout that is about to be hit is invisible until
-# it is hit. `docs-drift` was the one that was -- it runs `docs-sync` sixty times
-# over, and on a loaded machine it took 2m56s against the 180 it was given, so a
-# green run and a red one were a matter of what else was running.
+# it is hit. Those seconds now include whatever ran beside the suite, so a suite
+# that went slow under this schedule shows up as a slow number rather than a mystery.
+VERDICTS=/tmp/frutaria-verdicts
+rm -rf "$VERDICTS"; mkdir -p "$VERDICTS"
+
 run() {
-  printf '%-14s' "$1"
-  local t0=$SECONDS
-  if timeout "${2:-260}" node "game/test/$1.js" >/tmp/frutaria-$1.log 2>&1; then
-    echo "PASS  $((SECONDS - t0))s"
+  local name=$1 tmo=${2:-260} t0=$SECONDS
+  if timeout "$tmo" node "game/test/$name.js" >"/tmp/frutaria-$name.log" 2>&1; then
+    printf 'PASS  %ss\n' "$((SECONDS - t0))" >"$VERDICTS/$name"
   else
-    echo "FAIL  $((SECONDS - t0))s"; sed -n '1,12p' "/tmp/frutaria-$1.log"; fail=1
+    printf 'FAIL  %ss\n' "$((SECONDS - t0))" >"$VERDICTS/$name"
   fi
 }
-run node-smoke 60
-run probe 60
-run reach 60
+
+# the chain first, and alone: the checker has to see the chapters as they are
 run docs-sync 60
-run docs-drift 600
-# the day-long steps in play.js take minutes on a loaded machine (8 min at a
-# load average of 38, 1.5 min idle), and killing the run mid-step loses every
-# number it had collected: the timeout has to be wider than the slowest machine
-run play 900
-# docs-drift is the same argument and worse than it was: sixty runs of docs-sync,
-# and a kill part-way through leaves the chapters carrying planted drift, because
-# that file only puts back what it touched at the end of a run that reached the end.
-run save 300
-run upgrade 220
-run input 300
-run lang 220
+
+# Wave one: the suite that computes, beside the ones that only wait. `input` is
+# given more than it measures because its wall time is a frame rate rather than a
+# cost; its own inner guards -- the page's 120 s to come up, the 60 s a `sim` wait
+# is capped at -- are what catch a page that has stopped, and this timeout only
+# catches one that has stopped for good.
+run docs-drift 600 &
+run input 420 &
+run save 300 &
+run upgrade 220 &
+run lang 220 &
+wait
+
+# Wave two: `play` with the short ones beside it, and node-smoke finished in the
+# first seconds of it, so the clock its ceilings are measured against is nearly quiet.
+run play 900 &
+run node-smoke 60 &
+run probe 60 &
+run reach 60 &
+wait
+
+for s in node-smoke probe reach docs-sync docs-drift play save upgrade input lang; do
+  printf '%-14s%s\n' "$s" "$(cat "$VERDICTS/$s")"
+  if ! grep -q '^PASS' "$VERDICTS/$s"; then
+    fail=1
+    sed -n '1,12p' "/tmp/frutaria-$s.log"
+  fi
+done
 exit $fail
