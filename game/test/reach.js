@@ -207,5 +207,77 @@ for (const [name, fields] of Object.entries(groups)) {
     `${bReads.size}/${bReads.size} fields world.js reads are declared`);
 }
 
+/* ---- a number the code stands in front of a record field ----
+   The scan above asks whether a field is read. It cannot ask whether the value
+   the code uses is the record's, and that is where a law goes missing. `sp.turn`
+   was read at four sites and stood a number in front of it at all four -- `|| 0`
+   at one and `|| 2` at three -- so one field had two defaults, and a record that
+   dropped it would have been given two different animals by two halves of the
+   same body. `sp.speed` had `|| 3` at three sites and `|| 1.5` at a fourth.
+   `sp.alert || 12` is the softer shape of the same thing: 12 happens to be the
+   frog's own value, so the fallback reads as a law and is a coincidence.
+
+   Every creature record states the fields the body moves by, so every one of
+   those numbers was unreachable today -- and an unreachable number is worse than
+   a missing one, because it is invisible and it changes an animal the moment a
+   record drops the field. They are gone: `turn`, `alert`, `herd` and `speed` are
+   read plainly now, and `PLAIN_READ` below is the list that holds them, so a
+   record that stops stating one fails here rather than being given a number the
+   code invented. What is left is reported, not failed: a number that stands in
+   front of a field every record states is dead weight, and `spread` is a
+   body-scale number no record states at all. */
+{
+  const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const src = fs.readdirSync(path.join(ROOT, 'game', 'src')).filter(f => f.endsWith('.js'))
+    .map(f => ({ f, s: code(read(`game/src/${f}`)) }));
+
+  /* fields the movement code reads with no number in front of them */
+  const PLAIN_READ = ['turn', 'alert', 'herd', 'speed'];
+  for (const k of PLAIN_READ) {
+    const missing = N.CREATURES.filter(c => c[k] === undefined).map(c => c.id);
+    if (missing.length) {
+      console.log(`UNSTATED FIELD [${k}]: game/src reads \`sp.${k}\` with no number in front of it, ` +
+        `and these records do not state it: ${missing.join(', ')}`);
+      bad++;
+    }
+  }
+  console.log(`live  [plain] ${PLAIN_READ.length} fields the body moves by are read plainly and stated by every record`);
+
+  const falls = new Map();
+  for (const { f, s } of src)
+    for (const m of s.matchAll(/\bsp\.([a-z][\w]*)\s*\|\|\s*([\d.]+)/g)) {
+      const e = falls.get(m[1]) || { vals: new Set(), where: [] };
+      e.vals.add(m[2]); e.where.push(f);
+      falls.set(m[1], e);
+    }
+  /* a body-scale number the code invents, and the reason it is still there */
+  const NO_RECORD = {
+    /* `spread` is where an errand is picked from. The aquatic branch of it is
+       unreachable -- the only species that never leaves the water names a ring,
+       and a ring is run in the branch above, so no body reaches the 6 -- and the
+       14 a walker gets is a number no record states. Putting it on the records is
+       the way out and is not taken (OPEN-ISSUES). */
+    spread: 'the aquatic branch is unreachable, and the walker\'s 14 is a code-side law'
+  };
+  for (const [k, e] of [...falls].sort()) {
+    const stated = N.CREATURES.every(c => c[k] !== undefined);
+    if (e.vals.size > 1) {
+      console.log(`SPLIT DEFAULT [${k}]: game/src stands more than one number in front of it ` +
+        `(${[...e.vals].join(' / ')}) at ${e.where.length} sites -- one field, two animals`);
+      bad++;
+    } else if (!stated && !NO_RECORD[k]) {
+      console.log(`INVENTED DEFAULT [${k}]: game/src reads it as \`sp.${k} || ${[...e.vals][0]}\` ` +
+        `and no creature record states it -- a body-scale number the code invented`);
+      bad++;
+    } else if (stated) {
+      console.log(`noted [${k}]: \`|| ${[...e.vals][0]}\` at ${e.where.length} site(s) is unreachable -- ` +
+        `every record states it (${e.where.join(', ')})`);
+    } else {
+      console.log(`noted [${k}]: no creature record states it -- ${NO_RECORD[k]}`);
+    }
+  }
+  console.log(`live  [default] ${falls.size} record fields still have a number standing in front of them`);
+}
+
 if (bad) { console.log(`\n✘ ${bad} field problem(s)`); process.exit(1); }
 console.log('\n✔ every declared field is either read by game/src or listed as not implemented');

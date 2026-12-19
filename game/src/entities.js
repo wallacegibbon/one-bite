@@ -1367,7 +1367,7 @@
       const sleeping = !outAt(sp, game.night);
 
       const att = this.attitudeTo(pl.form);
-      const alert = (sp.alert || 12) * (pl.formDef.stealth || 1);
+      const alert = sp.alert * (pl.formDef.stealth || 1);
 
       let want = 0, tgtX = this.tx, tgtZ = this.tz;
       if (sleeping) { this.state = 'sleep'; }
@@ -1548,7 +1548,7 @@
          middle of the kind is a law of the ground: a body that swims the ring
          the water keeps it in is not pulled to a middle that sits in the
          middle of the water it does not swim. */
-      if ((sp.herd || 1) > 1 && this.state === 'wander' && !this.inWater) {
+      if (sp.herd > 1 && this.state === 'wander' && !this.inWater) {
         const h = game.herdCentres && game.herdCentres[sp.id];
         if (h && h.n > 1 && Math.hypot(h.x - this.x, h.z - this.z) > 12) { tgtX = h.x; tgtZ = h.z; }
       }
@@ -1683,7 +1683,7 @@
            a one-block shore shelf -- 138 columns of Mirrorlake where the animal
            was swimming along at a speed its body was not using and its legs were
            not either. */
-        const cruise = carried ? (sp.swimSpeed || sp.speed || 3) : (sp.speed || 3);
+        const cruise = carried ? (sp.swimSpeed || sp.speed) : sp.speed;
         const base = this.state === 'flee' || this.state === 'chase' ? cruise * 1.7 : cruise * 0.42;
         /* times the pace the body spends it at (see `pace` in the constructor):
            the species sets the speed, the body sets the tempo */
@@ -1701,7 +1701,7 @@
            feet nor water under it. It holds the heading it left the ground with
            and arrives where that heading was pointing, which is what an arc is;
            the errand is steered to again the frame its feet are back down. */
-        const arc = sp.turn || 0;
+        const arc = sp.turn;
         const tgtYaw = Math.atan2(dx, -dz);
         const dy = N.angleDelta(this.yaw, tgtYaw);
         if (inArc) {
@@ -1877,7 +1877,7 @@
                  steering and this have had their say keeps the sum to one turn a
                  frame. */
               const e = N.angleDelta(this.yaw, Math.atan2(sx, -sz));
-              const back = Math.min(Math.abs(e), (sp.turn || 2) * dt);
+              const back = Math.min(Math.abs(e), sp.turn * dt);
               this.yaw += e > 0 ? back : -back;
             }
           } else {
@@ -2416,7 +2416,7 @@
                    ground, and the animal stood at the face. From `yaw0` the turn
                    belongs to the ground that is there. */
                 const e = N.angleDelta(yaw0, Math.atan2(best[3], -best[4]));
-                const back = Math.min(Math.abs(e), (sp.turn || 2) * dt);
+                const back = Math.min(Math.abs(e), sp.turn * dt);
                 this.yaw = yaw0 + (e > 0 ? back : -back);
               } else {
                 const sx = best[0] - this.x, sz = best[1] - this.z;
@@ -2426,7 +2426,7 @@
                    allowed to turn anywhere else: it is going round the obstacle,
                    not sliding sideways along it with its nose still at the errand. */
                 const e = N.angleDelta(this.yaw, Math.atan2(sx, -sz));
-                const back = Math.min(Math.abs(e), (sp.turn || 2) * dt);
+                const back = Math.min(Math.abs(e), sp.turn * dt);
                 this.yaw += e > 0 ? back : -back;
               }
             } else { this.tx = this.x; this.tz = this.z; this.pause = 0.5; }
@@ -2522,7 +2522,7 @@
            a frame, and the check that pins this also insists it arrives,
            because a law satisfied by never moving the body at all would pass
            the rate and fail that. */
-        const swim = sp.swimSpeed || sp.speed || 3;
+        const swim = sp.swimSpeed || sp.speed;
         const rise = (target - this.y) * Math.min(1, dt * 1.6);
         const reach = swim * dt;
         this.y += Math.abs(rise) > reach ? (rise > 0 ? reach : -reach) : rise;
@@ -2681,7 +2681,7 @@
              pool no deeper than the depth its row states. */
           const room = Math.max(0, fl - bed);
           const target = Math.max(bed, fl - Math.min(this.diveTo, room) * Math.pow(cyc, 0.4));
-          const rate = sp.swimSpeed || sp.speed || 1.5;
+          const rate = sp.swimSpeed || sp.speed;
           const want = target - this.y;
           const step = Math.max(-rate, Math.min(rate, want * 2.5)) * dt;
           this.y += Math.abs(step) >= Math.abs(want) ? want : step;
@@ -3017,7 +3017,7 @@
          speed: the crowd may move a body, but never faster than the body can
          move itself, and a deep overlap then takes a few more frames to undo
          along the same way out rather than being paid for in one fling. */
-      const topSpeed = (inWater && this.sp.swimSpeed) ? this.sp.swimSpeed : (this.sp.speed || 3);
+      const topSpeed = (inWater && this.sp.swimSpeed) ? this.sp.swimSpeed : this.sp.speed;
       let shoveLeft = Math.max(0.02, topSpeed * dt);
       // how deep this body is in anybody at all, before anything is shoved
       let nowIn = 0;

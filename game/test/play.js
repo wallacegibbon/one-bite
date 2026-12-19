@@ -13044,7 +13044,11 @@ What was measured before any of this was fixed, over 180 frames of walking
        the allowance the world gives a body it is holding inside itself, times this
        frame, plus the animal's own stroke, which is bounded by the speed its row
        states for the water it is in. */
-    const rate = +(((N.unsettleRate || 0) + (sp.swimSpeed || sp.speed)) / 60).toFixed(3);
+    /* Read off the name the law is carried by, and with no fallback: a missing
+       export has to make this bound NaN and the check that reads it go red, which
+       is a failure, rather than make it zero, which is a pass for the wrong
+       reason. `N.unsettleRate` existed too, and this was reading that one. */
+    const rate = +((N.UNSETTLE_RATE + (sp.swimSpeed || sp.speed)) / 60).toFixed(3);
     const swim = run(spot.x, spot.z, spot.bed + 0.4);
     const deep = run(spot.x + spot.dx, spot.z + spot.dz, spot.bed2 - 1.5);
     const shallow = run(spot.x + spot.dx, spot.z + spot.dz, spot.bed2 - 0.5);

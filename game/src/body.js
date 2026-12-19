@@ -993,10 +993,14 @@
      answer wet and hold a body up while the cell this body, at the depth it is
      really at, would be sent into is the lake's own sand. */
   N.bodyInSolid = bodyInSolid;
-  /* and the rate that ground is raised out of, because the bound a rig asks of a
-     body's frame is this number times the frame plus the animal's own stroke, and
-     a rig that guessed it would be checking its own guess. */
-  N.unsettleRate = UNSETTLE_RATE;
+  /* `UNSETTLE_RATE` is exported once, under the name the law is carried by. It
+     used to be exported twice -- here as `unsettleRate` and below as
+     `UNSETTLE_RATE` -- and the one a rig read was the camelCase one, behind a
+     `|| 0`: a law with two names is a law a reader can pick the wrong one of, and
+     a fallback to zero turns a missing export into a bound of zero rather than an
+     error. The bound a rig asks of a body's frame is this number times the frame
+     plus the animal's own stroke, and a rig that guessed it would be checking its
+     own guess -- which is what reading the wrong name would have been. */
   N.waterTop = waterTop;
   N.hoverLevel = hoverLevel;
   /* The two ends of the water's hold, as numbers rather than as a private
@@ -1034,6 +1038,8 @@
   N.MAX_FALL = MAX_FALL;
   N.MIN_HOP_GROUND = MIN_HOP_GROUND;
   N.TOUCH = TOUCH;
+  /* and the rate that ground is raised out of: the bound a rig asks of a body's
+     frame is this number times the frame plus the animal's own stroke. */
   N.UNSETTLE_RATE = UNSETTLE_RATE;
   N.arcApex = arcApex;
   N.arcCarry = arcCarry;
