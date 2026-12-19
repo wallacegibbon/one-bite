@@ -163,7 +163,7 @@
   /* ---------------- boot ---------------- */
   const QS = new URLSearchParams(location.search);
   const AUTO = QS.has('auto');
-  game.init(20261008);
+  game.init(N.WORLD.seed);
   const loadBar = document.getElementById('loadBar'), loadTxt = document.getElementById('loadTxt');
   ui.applyLang();          // translate the static markup before the first frame
   function boot() {

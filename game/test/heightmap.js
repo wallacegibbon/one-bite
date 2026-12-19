@@ -6,7 +6,7 @@ for (const f of ['data/fruits.js', 'data/world.js', 'data/creatures.js', 'data/p
 }
 const N = global.window.FRUTARIA;
 const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
-N.generate(W, 20261008);
+N.generate(W, N.WORLD.seed);
 const step = 4;
 console.log('   ' + Array.from({ length: Math.ceil(W.w / step) }, (_, i) => (i % 10)).join(''));
 for (let z = 0; z < W.d; z += step) {

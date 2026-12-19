@@ -292,7 +292,7 @@ const URL_MENU = 'file://' + path.join(__dirname, '..', 'index.html');
   /* ---------- 3. an old save shape must not lose the town ---------- */
   await step('legacySave', () => {
     const legacy = {
-      id: 'p-legacy', name: '', traits: {}, time: 100, day: 1, seed: 20261008,
+      id: 'p-legacy', name: '', traits: {}, time: 100, day: 1, seed: window.FRUTARIA.WORLD.seed,
       p: { x: 136, y: 25, z: 134, yaw: 3.14, pitch: 0, vital: 5, form: null, formT: 0 },
       inv: [], stashes: [{ id: 'tree1', kind: 'tree', slots: 24, decay: 0.33, items: [], x: 60, y: 20, z: 60 }],
       diffs: [], seen: {}, dex: {}, regrow: [], posts: [], quests: [], stats: {}, upg: {}

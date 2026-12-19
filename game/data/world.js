@@ -5,7 +5,16 @@
  * ========================================================================== */
 (function (N) {
 
-  const WORLD = { w: 160, h: 48, d: 160, sea: 14 };
+  /* The seed this world opens with, and the one place it is written. It was in
+     five files before: the game's constructor, `init`, the boot call in main.js,
+     and a copy in each of the browser-free tests -- so the world the tests
+     generate and the world the game opens with were two numbers that happened to
+     agree, and moving one of them left the other measuring a valley nothing runs.
+     `docs-sync` already refused to restate it (it read it back out of `game.js` by
+     pattern, which is the same number wearing a disguise), so it reads this one
+     instead, and `test/node-smoke.js` holds the line: the seed appears in no file
+     but here. Every figure in the chapters is measured off this world. */
+  const WORLD = { w: 160, h: 48, d: 160, sea: 14, seed: 20261008 };
 
   /* Zones: kind = rect | circle; drives terrain and the location label */
   const ZONES = [

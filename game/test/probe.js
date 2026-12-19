@@ -5,7 +5,7 @@ const base = path.join(__dirname, '..');
 for (const f of ['data/fruits.js', 'data/creatures.js', 'data/world.js', 'data/player.js', 'src/engine.js', 'src/world.js', 'src/worldgen.js']) require(path.join(base, f));
 const N = window.FRUTARIA;
 const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
-N.generate(W, 20261008);
+N.generate(W, N.WORLD.seed);
 
 const SKIP = { 6: 1, 7: 1, 8: 1, 9: 1, 22: 1, 27: 1, 28: 1 };   // leaves / plants etc. are not standable
 /* Which cells a liquid fills. Asked of the block row's flag: the world holds

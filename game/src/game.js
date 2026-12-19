@@ -157,12 +157,12 @@
       this.sel = 0; this.invSel = 0; this.stashSel = 0;
       this.upg = { pouch1: false, pouch2: false, divider: false };
       this.input = {};
-      this.seed = 20261008;
+      this.seed = N.WORLD.seed;         // the seed this world opens with, stated once in data/world.js
     }
 
     /* ------------------------- init ------------------------- */
     init(seed) {
-      this.seed = seed || 20261008;
+      this.seed = seed || N.WORLD.seed;
       const t0 = performance.now();
       N.generate(this.world, this.seed);
       this.particles = new N.Particles(this.R.gl, 900);

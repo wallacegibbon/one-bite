@@ -415,8 +415,9 @@ for (const L of LANGS) {
    headless in one build of 36 ms (measured: 35.9 ms the first time in a fresh
    process, 13-18 ms after that), so asking costs one `generate` call per run.
    Each of those numbers is now asked of the world the data generates, in both
-   document sets, at the game's own seed -- which is read out of game.js rather
-   than restated here, so it cannot drift into a second constant.
+   document sets, at the game's own seed -- which is read off `data/world.js` where
+   it is stated once, rather than restated here or lifted back out of the code, so
+   it cannot drift into a second constant.
 
    The trap this pass found, and the reason every census below counts only the
    columns the world actually has: the ridge's disc hangs past the wall of the
@@ -436,7 +437,13 @@ for (const L of LANGS) {
    and prints both, so the trap stays a measurement and not a story. */
 {
   const src = fs.readFileSync(path.join(base, 'src', 'game.js'), 'utf8');
-  const SEED = +(((src.match(/this\.seed = (\d+)/) || [])[1]));
+  /* The seed the game opens with, read off the world it is stated on and not lifted
+     back out of the code that happens to carry it. It used to be taken out of
+     `game.js` by pattern -- the first `this.seed = <digits>` in the file -- which
+     is the same number wearing a disguise: it answered whichever assignment came
+     first. The seed stands in `data/world.js` once now and every reader reads it
+     from there, and `test/node-smoke.js` holds that no file restates it. */
+  const SEED = N.WORLD.seed;
   require(path.join(base, 'src', 'engine.js'));
   require(path.join(base, 'src', 'world.js'));
   require(path.join(base, 'src', 'worldgen.js'));

@@ -288,7 +288,7 @@ const gl = {
    three things ask about it -- the world the rest of this file measures, the
    fresh array the island repeat is built in, and the pin the hash is held to --
    and a chapter that names the seed has to be able to read it off the run. */
-const SEED = 20261008;
+const SEED = F.WORLD.seed;   // stated once in data/world.js; test/node-smoke.js holds that no file restates it
 
 const t0 = Date.now();
 const w = new F.World(F.WORLD.w, F.WORLD.h, F.WORLD.d);
@@ -1258,4 +1258,31 @@ console.log('水方块', water);
      asked for as reached-and-not-exceeded rather than as equal. */
   if (!(under.peak === 0 && over.peak > under.peak && onFeet === 0
         && Math.abs(clamped) <= N.TILT_MAX && Math.abs(clamped) > N.TILT_MAX - 0.01)) process.exitCode = 1;
+}
+
+/* The seed this world opens with, stated once. It stood in five files before this:
+   the game's constructor, `init`, the boot call in main.js, and a copy in each of
+   the browser-free tests -- so the world the tests generate and the world the game
+   opens with were two numbers that happened to agree, and moving one of them left
+   the other measuring a valley nothing runs. `data/world.js` states it and every
+   reader reads it from there. This holds the line, and it strips comments first: a
+   sentence about a measurement is prose, and not a second constant wearing the
+   same digits. */
+{
+  const fs = require('fs');
+  const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+  const lit = String(F.WORLD.seed);
+  const re = new RegExp('(?<!\\d)' + lit + '(?!\\d)');
+  const bad = [];
+  for (const d of ['src', 'test']) {
+    const dir = path.join(base, d);
+    for (const f of fs.readdirSync(dir).sort()) {
+      if (!f.endsWith('.js')) continue;
+      code(fs.readFileSync(path.join(dir, f), 'utf8')).split('\n').forEach((L, i) => {
+        if (re.test(L)) bad.push(d + '/' + f + ':' + (i + 1));
+      });
+    }
+  }
+  console.log('世界 seed', lit, bad.length ? '!! 第二份常数 ' + bad.join(', ') : 'OK 只写在 data/world.js');
+  if (bad.length) process.exitCode = 1;
 }
