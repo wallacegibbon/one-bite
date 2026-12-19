@@ -81,10 +81,33 @@ if (ownerOf.length) {
   const want = ownerOf.slice();
   const owners = new Map(want.map(w => [w, []]));
   const near = new Map(want.map(w => [w, []]));
+  const plain = new Map(want.map(w => [w, []]));
   for (const file of logFiles) {
     for (const line of fs.readFileSync(path.join('/tmp', file), 'utf8').split('\n')) {
       const cut = line.indexOf(' [');
-      if (cut < 0 || !line.includes('{')) continue;
+      if (cut < 0 || !line.includes('{')) {
+        /* Not every log is a record of numbers under names: `docs-sync` prints its
+           verdicts and its censuses as sentences, and a figure it compares as a
+           rounded integer is printed in one of those sentences. Asking only the
+           JSON lines would say no step prints a figure the scan counts as printed,
+           which is the disagreement this mode was extended to prevent, so a plain
+           line is asked for the figure as text and named as one. */
+        for (const w of want) {
+          const bare = String(w).replace(/,/g, '');
+          const dec = bare.includes('.') ? bare.split('.')[1].replace(/0+$/, '').length : 0;
+          const forms = [bare];
+          if (dec) { const t = Math.min(6, dec); forms.push(parseFloat(bare).toFixed(t)); }
+          const re = forms.map(f => new RegExp('(?<![0-9.])' + f.replace(/\./g, '\\.') + '(?![0-9])')).find(r => r.test(line));
+          if (re) {
+            /* the window around the figure rather than the head of the line: a
+               verdict line is long and the figure is usually near its end. */
+            const at = re.exec(line).index;
+            const from = Math.max(0, at - 46);
+            plain.get(w).push(`${file}  ...${line.trim().slice(from, at + 52)}...`);
+          }
+        }
+        continue;
+      }
       const step = line.slice(0, cut);
       let rec;
       try { rec = JSON.parse(line.slice(line.indexOf('{'), line.lastIndexOf('}') + 1)); } catch (e) { continue; }
@@ -118,6 +141,10 @@ if (ownerOf.length) {
         console.log(`${w}: no step prints it exactly, but the scan counts it as a rounding of what these print --`);
         for (const h of n.slice(0, 3)) console.log('  ' + h);
         if (n.length > 3) console.log(`  ${n.length} places round to it, the first 3 above`);
+      } else if (plain.get(w).length) {
+        console.log(`${w}: no record prints it as a number, but these plain lines carry it --`);
+        for (const h of plain.get(w).slice(0, 3)) console.log('  ' + h);
+        if (plain.get(w).length > 3) console.log(`  ${plain.get(w).length} plain lines carry it, the first 3 above`);
       } else console.log(`${w}: no step prints it`);
     } else for (const h of hits.slice(0, 8)) console.log(h);
     if (hits.length > 8) console.log(`${w}: ${hits.length} places carry it, the first ${8} above`);
