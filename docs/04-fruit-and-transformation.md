@@ -154,9 +154,20 @@ claim: the `hop` strip and the `animal` strip run one window of 2.2 s over the s
 corridor, one through a body worn from a frog and one through the animal itself,
 and what each film reports is the launch that body's own ask sizes — **4.035 m/s**
 and **0.39 m** over the floor for the body held at the row's land rate,
-**2.79 m/s** and **0.19 m** for the animal told to go and left to its own pace —
-which is what the gait step computes for those two asks (**4.035**, and **2.875**
-for a frog pottering at **1.22 m/s**). The share of frames spent off the ground is
+**2.79 m/s** and **0.19 m** for the animal told to go and left to its own pace.
+Those two films are the only place the animal's own ask is filmed, and `game/test/shots.js`
+is not one of the suites `all.sh` runs, so **2.79** and **0.19** are readings of a film
+and not figures a run prints. What the gait step computes for the same two asks is
+printed beside them and is not the same number: the body held at the row's land rate
+gives **4.035**, which the film agrees with exactly, while the animal on an errand of
+its own is asked at **0.42** of the row's rate at the tempo that body draws — **0.924**
+of the cruise on this run, and no figure of the tree, because the constructor draws it
+— which sizes a launch of **2.875** and a push-off rate of **2.492**. So the film and
+the step agree on the body and not on the animal, and the gap is the tempo: the film
+runs one window with the keys held, the step asks the launch an errand of its own
+sizes. The animal's own push-off is measured where it is walked, at **2.492**, and the
+check that owns this holds the two within three tenths of a metre per second of each
+other rather than at one number. The share of frames spent off the ground is
 reported and not matched: 23.3-46.7% across the runs of the one film and
 20.4-23.3% across the other.
 
