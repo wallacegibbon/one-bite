@@ -4280,14 +4280,43 @@ What was measured before any of this was fixed, over 180 frames of walking
     const t0 = g.time;
     const at = h => { g.time = 420 * h / 24; g.updateEnv(); };
 
+    /* Two things a drive has to own, or the record is not the turn it claims to
+       measure, and this one owned neither.
+
+       The errand. The animal's own row names a ring -- `orbit: { at: 'lake',
+       r0: 25, r1: 30 }` on the frog -- and a body in the water that names one has
+       its errand drawn off that ring: `patrol` in Creature.update re-picks it at
+       `orbit.a` plus a swing of the lane, the advance drawn at random, and
+       `pause = 999` does not hold it, because that re-pick is not on the clock.
+       Measured with this same drive run sixty times: left as it was here, the
+       errand the drive sets is overwritten on the first frame of every run, and the
+       quarter turn below is then measured toward a point on a ring whose middle sits
+       in the water -- which is how one run of one tree read 0.6 and the next read
+       -0.08, with nothing in the game changed between them. The ring is a law of its
+       own and another step asks it (`theFrogsSwimTheRingOfTheKeep`); a drive that
+       does not own its errand is asking that law by accident and calling the answer
+       a turn. So the ring is taken for the length of the window and put back.
+
+       The feet. An arc holds the heading it left the ground with -- `this.yaw =
+       this.arcYaw` on the first frame of the window -- so a body that arrives
+       mid-hop does not start facing north at all, however the drive set it. Measured
+       across five headings carried in, the record read 0.51, 0.59, 0.99, 2.41 and
+       -3.09; with the body's feet put down it reads 0.6 every time, from all five. */
     const drive = c => {
       c.state = 'wander'; c.sleeping = false; c.pause = 999;   // hold the target
       c.bank = 0; c.yaw = 0;                                   // facing north
       c.tx = c.x + 40; c.tz = c.z;                             // target due east: a quarter turn
+      const ring = c.orbit; c.orbit = null;                    // the errand it sets is the errand it keeps
+      c.arcV = 0; c.arcLeft = 0; c.arcYaw = 0; c.vy = 0;       // and its feet are down
+      const pace = c.pace;                                     // the tempo this body was born with
       let peak = 0;
       for (let i = 0; i < 40; i++) { c.update(1 / 60, p, g.world, g); peak = Math.max(peak, Math.abs(c.bank)); }
+      c.orbit = ring;
+      /* `pace` is printed with the readings it moves: the lean is built on the speed
+         and the speed the body spends it at is the body's own draw, so a run that
+         reads under the bound says which draw it read at. */
       return { peak: +peak.toFixed(3), turned: +N.angleDelta(0, c.yaw).toFixed(2),
-        state: c.state, wet: c.inWater ? 1 : 0 };
+        state: c.state, wet: c.inWater ? 1 : 0, pace: +pace.toFixed(3) };
     };
     at(9);
     frog.x = spot.x; frog.z = spot.z; frog.y = spot.surf - 1;
@@ -4332,10 +4361,17 @@ What was measured before any of this was fixed, over 180 frames of walking
      point of it: the lean is built on the speed -- the sideways push the arc
      needs over the pull of the earth -- and the speed the body spends this
      turn at is its own draw, 0.85-1.25 of the cruise its row states, so the
-     peak the drive above measures runs 0.13-0.20 rad over the band (the
-     slowest measured 0.133, the fastest 0.201, run after run at the band's
-     ends), and 0 for the ground, which the check below asks. A bound above
-     the band's bottom would refuse a body the valley actually keeps. */
+     peak the drive above measures runs 0.142-0.207 rad over that band, and 0
+     for the ground, which the check below asks. A bound above the band's
+     bottom would refuse a body the valley actually keeps.
+
+     The two ends of the band are not taken from a run: they are what this
+     drive reads when it is run at each of them by name, eight times apiece,
+     with the body's other draws (the dip clock, the phase, the hop clock) left
+     to chance the way a run leaves them -- 0.142 every time at the slow end and
+     0.207 every time at the fast end, and 0.166-0.167 at the middle. They are
+     not printed by any check yet, which is the gap the next round closes: the
+     chapter quotes this band and nothing committed prints it. */
   check('a body the water is holding leans into it', !!lean.swim && lean.swim.peak > 0.12, lean);
   check('a body on foot does not: the same frog turning on land stays level', !!lean.walk && lean.walk.peak < 0.02, lean);
   check('and the renderer reads the lean: the same body level and tilted is not the same frame',
