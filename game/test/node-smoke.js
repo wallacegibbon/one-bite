@@ -1212,3 +1212,50 @@ console.log('水方块', water);
     ' 砌死看不到线的', walled);
   if (!(fruit.length > 0 && stands.length > 0 && pct >= 75)) process.exitCode = 1;
 }
+
+/* The two pose angles a body the water carries shows -- the lean into its turn and
+   the nose along the course it is actually taking. Both laws live in `body.js`
+   (`leanInto`, `tiltInto`) and both bodies read them, so the question can be asked
+   of the law itself rather than of one body in the valley: what does a heading rate
+   under `BEND_DEAD` produce, how much lean does that band hide at the speeds this
+   valley actually turns at, and does a body the law does not allow hold still. */
+{
+  const N = window.FRUTARIA;
+  const DT = 1 / 60, FRAMES = 120;          // two seconds, long enough to converge
+  const leanRun = (rate, spd) => {
+    const body = { bend: 0, bank: 0 };
+    let peak = 0;
+    for (let i = 0; i < FRAMES; i++) {
+      N.leanInto(body, 0, rate * DT, spd, true, DT);
+      peak = Math.max(peak, Math.abs(body.bank));
+    }
+    return { peak: +peak.toFixed(4), bend: +body.bend.toFixed(4) };
+  };
+  const under = leanRun(N.BEND_DEAD - 0.02, 2);
+  const over = leanRun(0.9, 2);
+  /* how much lean the band hides: its own top, over the speeds a body turns at.
+     The floor of the law is the speed below which a heading rate is not read at
+     all; the two other numbers are the frog's own row. */
+  const FROG = N.CREATURES.find(c => c.id === 'frog');
+  const hide = s => +Math.atan(N.BEND_DEAD * s / N.LEAN_G).toFixed(4);
+  const tiltRun = (climb, spd, allowed) => {
+    const body = { tilt: 0 };
+    for (let i = 0; i < FRAMES; i++) N.tiltInto(body, climb, spd, allowed, DT);
+    return +body.tilt.toFixed(4);
+  };
+  const noseUp = tiltRun(0.5, 2, true);     // a body climbing while it does 2 m/s
+  const onFeet = tiltRun(0.5, 2, false);    // the same climb, a body on its feet
+  const clamped = tiltRun(20, N.TILT_SPD_FLOOR, true);
+  console.log('姿态 law', '低于 dead band 的倾斜', under.peak, '带上的 bend', under.bend,
+    ' 0.9 rad/s 的倾斜', over.peak,
+    ' 带藏住的倾斜@' + N.BEND_SPD_MIN + 'm/s', hide(N.BEND_SPD_MIN),
+    '@' + FROG.speed + 'm/s', hide(FROG.speed), '@' + FROG.swimSpeed + 'm/s', hide(FROG.swimSpeed),
+    ' 抬头', noseUp, ' 脚在地上', onFeet, ' 钳住', clamped,
+    (under.peak === 0 && over.peak > under.peak && onFeet === 0
+      && Math.abs(clamped) <= N.TILT_MAX && Math.abs(clamped) > N.TILT_MAX - 0.01)
+      ? 'OK' : '!! 倾斜律不成立');
+  /* the ease converges on the clamp and never lands on it, so the clamp is
+     asked for as reached-and-not-exceeded rather than as equal. */
+  if (!(under.peak === 0 && over.peak > under.peak && onFeet === 0
+        && Math.abs(clamped) <= N.TILT_MAX && Math.abs(clamped) > N.TILT_MAX - 0.01)) process.exitCode = 1;
+}

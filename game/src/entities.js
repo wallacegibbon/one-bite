@@ -9,7 +9,7 @@
      fields of every body record. The alias keeps the code below readable. */
   const HUMAN = N.HUMAN_FORM;
 
-  const { ARC_PROBE, BEND_DEAD, GRAVITY, LEAN_G, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, TOUCH, UNSETTLE_RATE, arcApex, arcCarry, arcGround, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, noseReach, outAt, rockAt, roofY, standY, surfCeiling, walkGait, waterColumn, waterHoldsUp } = N;
+  const { ARC_PROBE, GRAVITY, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, TOUCH, UNSETTLE_RATE, arcApex, arcCarry, arcGround, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp } = N;
 
 
   class Player {
@@ -596,18 +596,15 @@
          degrees leans a few degrees, and a body at the tightest arc its data
          allows leans the full 0.45. */
       const hd1 = spd > 0.05 ? Math.atan2(this.vx, -this.vz) : hd0;
-      /* The turn rate is signed, and it has to be: the lean is the sideways push
-         the arc needs, and a body turning left pushes the other way. Reading it
-         with `Math.abs` banked every body the same way whichever way it turned —
-         a body leaning out of its own turn for half of them. `bend` is that
-         signed rate, in rad/s of heading, and it is also what a swimming body
-         kicks with: see `turn` in `partAngles`. */
-      const bend = spd > 0.3 ? N.angleDelta(hd0, hd1) / Math.max(dt, 0.001) : 0;
-      this.bend = Math.abs(bend) < BEND_DEAD ? 0 : bend;
-      const lean = carried
-        ? Math.max(-0.45, Math.min(0.45, Math.atan(bend * spd / LEAN_G)))
-        : 0;
-      this.bank += (lean - this.bank) * N.ease(4.5, dt);
+      /* The lean this body takes into its turn, and the signed rate it is built
+         from: the arc needs a sideways push, and a body turning left pushes the
+         other way, so reading the rate with `Math.abs` banked every body the same
+         way whichever way it turned. The law is `leanInto` in `body.js` and the
+         animal's body reads the same one -- one rule, one set of numbers -- and
+         the rate it keeps is also what a swimming body kicks with: see `turn` in
+         `partAngles`. The heading pair is this body's own: where it was pointing
+         and where it actually went. */
+      leanInto(this, hd0, hd1, spd, carried, dt);
 
       /* ---- is the water deep enough to hold this body up at all? ----
          `waterHoldsUp`, `carried` and `bedTop` were answered once, up where the
@@ -1073,10 +1070,10 @@
          "on foot" means, and why it is not the flag the collision leaves
          behind, is argued where it is measured -- in the intended velocity
          block above. */
-      const tiltWant = !onFoot && this.inWater && (hs > 0.3 || Math.abs(this.vy) > 0.3)
-        ? Math.max(-0.6, Math.min(0.6, Math.atan2(-this.vy, Math.max(hs, 0.5))))
-        : 0;
-      this.tilt += (tiltWant - this.tilt) * N.ease(4.5, dt);
+      /* The law is `tiltInto` in `body.js`, read by the animal's body as well;
+         what this body asks for the gate is its own -- see the comment above. */
+      tiltInto(this, this.vy, hs,
+        !onFoot && this.inWater && (hs > 0.3 || Math.abs(this.vy) > 0.3), dt);
 
       // ---- displacement (sub-stepped) ----
       const wasGrounded = this.grounded;
@@ -2470,20 +2467,17 @@
       this.squash = Math.max(0, this.squash - dt * 3.2);
 
       /* A body the water is holding up turns by tilting; a body on foot does
-         not, because nothing at these speeds leans into a turn. Same rule and
-         same numbers as the player's own lean (Player.update): the tilt is the
-         sideways push the arc needs over the pull of the earth, so an animal
-         that is only correcting a few degrees leans a few degrees and one at
-         the tightest arc its data allows leans the full 0.45. A frog crossing
-         the lake with its heading swinging through ninety degrees and the body
-         dead level was the tell, and it is the one body the player spends the
-         most time watching. */
-      const bend = spd > 0.3 ? N.angleDelta(yaw0, this.yaw) / Math.max(dt, 0.001) : 0;
-      this.bend = Math.abs(bend) < BEND_DEAD ? 0 : bend;   // signed: see Player.update
-      const lean = carried
-        ? Math.max(-0.45, Math.min(0.45, Math.atan(bend * spd / LEAN_G)))
-        : 0;
-      this.bank += (lean - this.bank) * N.ease(4.5, dt);
+         not, because nothing at these speeds leans into a turn. The same rule and
+         the same numbers as the player's own lean -- `leanInto` in `body.js`, read
+         by both bodies and written by neither: the tilt is the sideways push the
+         arc needs over the pull of the earth, so an animal that is only
+         correcting a few degrees leans a few degrees and one at the tightest arc
+         its data allows leans the fullest. A frog crossing the lake with its
+         heading swinging through ninety degrees and the body dead level was the
+         tell, and it is the one body the player spends the most time watching.
+         The heading pair is this body's own: where it was pointing before the
+         course bent, and where it points now. */
+      leanInto(this, yaw0, this.yaw, spd, carried, dt);
 
       /* This frame's whole allowance for raising a body out of the world it is
          inside (see `UNSETTLE_RATE`): spent by whichever of the two gates below
@@ -3001,10 +2995,9 @@
          kind up -- and not `inWater`: a frog wading a one-block shore shelf is on
          its feet and a body on its feet stays level, which is the same sentence
          the player's own tilt reads. */
-      const tiltWant = carried && this.speed > 0.3
-        ? Math.max(-0.6, Math.min(0.6, Math.atan2(-vRate, Math.max(this.speed, 0.5))))
-        : 0;
-      this.tilt += (tiltWant - this.tilt) * N.ease(4.5, dt);
+      /* The same law, and the gate this body asks for it: the water of the column
+         holding a body of this kind up. */
+      tiltInto(this, vRate, this.speed, carried && this.speed > 0.3, dt);
       // contact effects: no animal in the valley touches a player, except the
       // one that chases
       if (dp < (this.sp.scale || 0.2) * 8 + 0.8 && this.state === 'chase') game.onCreatureTouch(this, dt);

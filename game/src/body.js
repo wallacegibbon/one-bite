@@ -22,6 +22,55 @@
      many rad/s of heading there is no turn at all. */
   const BEND_DEAD = 0.12;   // rad/s
 
+  /* The lean a body takes into its turn, and the ease it is eased toward it at.
+     One rule and one set of numbers, for the player's body and for every animal's
+     alike -- which is what docs/07 says they are, and what the code did not do
+     for a long while: the rule was written out twice, once in each body, with the
+     same numbers in both copies and no name on any of them. A reader could change
+     one body's lean and not the other's, which is the defect the second copy's own
+     comment describes -- a frog crossing the lake with its heading swinging through
+     ninety degrees and the body dead level.
+
+     The band is applied to the rate the lean is built from, and not only to the
+     rate the pose reads. It used to be the second only: `body.bend` was zeroed
+     below `BEND_DEAD` and handed to the renderer, while the lean was built from the
+     raw rate. So a body brushing its banks wove its shoulders by the amount the
+     band exists to hide, while swimming dead straight, and its legs stood still
+     beside it -- the two signals told different stories about the same heading.
+     The band is small enough that nothing real is lost to it, and how small is
+     printed rather than claimed: `test/node-smoke.js` asks this law for the lean
+     the band hides at the speeds a body actually turns at. */
+  const BANK_MAX = 0.45;     // rad: the fullest lean a body shows into a turn
+  const POSE_EASE = 4.5;     // rad/s: how fast either pose angle eases toward its want
+  const BEND_SPD_MIN = 0.3;  // m/s: below this a heading rate is not a turn
+  function leanInto(body, hd0, hd1, spd, carried, dt) {
+    const raw = spd > BEND_SPD_MIN ? N.angleDelta(hd0, hd1) / Math.max(dt, 0.001) : 0;
+    const rate = Math.abs(raw) < BEND_DEAD ? 0 : raw;
+    body.bend = rate;
+    const lean = carried
+      ? Math.max(-BANK_MAX, Math.min(BANK_MAX, Math.atan(rate * spd / LEAN_G)))
+      : 0;
+    body.bank += (lean - body.bank) * N.ease(POSE_EASE, dt);
+  }
+
+  /* The other half of the same paragraph: the nose a body points along the course
+     it is actually taking. The same machinery -- a sideways push over the pull of
+     the earth, clamped, and eased at the same rate -- turned ninety degrees, and
+     it was written out twice as well, in each body, with the clamp and the speed
+     floor in both copies. The two bodies do NOT ask the same question to get the
+     gate, and that is left visible rather than smoothed over: the player's body
+     asks whether it is on foot and in the water and doing anything at all, and
+     the animal's asks whether the water is holding it up. What is shared is the
+     shape of the answer and the three numbers in it. */
+  const TILT_MAX = 0.6;       // rad: the fullest nose-down the law shows
+  const TILT_SPD_FLOOR = 0.5; // m/s: the speed the climb rate is divided by, never less
+  function tiltInto(body, climbRate, spd, allowed, dt) {
+    const want = allowed
+      ? Math.max(-TILT_MAX, Math.min(TILT_MAX, Math.atan2(-climbRate, Math.max(spd, TILT_SPD_FLOOR))))
+      : 0;
+    body.tilt += (want - body.tilt) * N.ease(POSE_EASE, dt);
+  }
+
   /* How far under the surface a body that cannot trim itself lies, measured to
      the **crown** of that body and not to its feet: the waterline of a cork. It
      is the default an animal's own record falls back on (`hoverOf` below) when
@@ -1032,6 +1081,13 @@
   N.waterColumn = waterColumn;
   N.ARC_PROBE = ARC_PROBE;
   N.BEND_DEAD = BEND_DEAD;
+  N.BANK_MAX = BANK_MAX;
+  N.POSE_EASE = POSE_EASE;
+  N.BEND_SPD_MIN = BEND_SPD_MIN;
+  N.TILT_MAX = TILT_MAX;
+  N.TILT_SPD_FLOOR = TILT_SPD_FLOOR;
+  N.leanInto = leanInto;
+  N.tiltInto = tiltInto;
   N.GRAVITY = GRAVITY;
   N.LEAN_G = LEAN_G;
   N.LIFT_REACH = LIFT_REACH;
