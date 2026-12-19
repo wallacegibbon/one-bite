@@ -11028,8 +11028,18 @@ What was measured before any of this was fixed, over 180 frames of walking
      masonry, not a bush. */
   check('the five frogs on one lake do not all swim at one depth',
     !flock.error && flock.sameLinePct < 10, flock);
+  /* The bound is the claim's own word -- metres, not a hand span -- and not a
+     figure tuned to one run. The span is the fifth to the ninety-fifth percentile
+     of twelve thousand depth samples, and where the five frogs happen to be in
+     their dip cycles is drawn at birth, so the quantity moves from run to run: six
+     pages of this tree read **2.12, 2.38, 2.99, 3.07, 3.15 and 3.25**, and a suite
+     run beside the rest of it read **1.47** and went red with nothing in the game
+     changed. A bound of 1.5 sat inside that lower tail. A hand span is about 0.2 m,
+     so a metre is still five of them, and the sheet this check exists to catch --
+     frogs packed just under the film -- reads far below it: `depthLow` on every one
+     of those pages is 2.27 m or deeper, and `nearFilmPct` is 0 on all of them. */
   check('they are spread over metres of the water, not a hand span of it',
-    !flock.error && flock.depthSpan > 1.5, flock);
+    !flock.error && flock.depthSpan > 1, flock);
   check('and over the window they are spread over several half-metre layers of it',
     !flock.error && flock.depthLayers >= 3, flock);
   /* The depth itself is the animal's own, not the water's: 30 cm under the film
