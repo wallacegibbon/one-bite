@@ -3777,7 +3777,18 @@ What was measured before any of this was fixed, over 180 frames of walking
       p.x = field.x; p.y = field.gy + 1; p.z = field.z;
       p.vx = p.vy = p.vz = 0; p.yaw = 0; p.faceYaw = 0; p.pitch = 0;
       p.bank = 0; p.tilt = 0; p.squash = 0; p.crouch = 0;
-      p.grounded = true; p.airAmt = 0; p.held = 0; p.inWater = false; p.cruise = 0;
+      /* The hold and the stroke are both eased over a few frames, so a body
+         dropped onto dry ground by a rig carries neither of the last step's
+         values into the first frame unless both are put back. `held` was put
+         back and `stroking` was not, and the two used to cancel: the stroke's
+         amplitude was the hold times the speed, so a stale stroke gate on a
+         dry body drew nothing at all and the read looked clean. Measured once
+         the amplitude stopped being the hold's: three of the first frames of
+         the walk drew a swimming leg under the floor it stands on, 0.061 m
+         through it, and the check went red with nothing in the game changed.
+         The premise of this rig is a body on dry ground, so both eased states
+         are put back before the first frame is measured. */
+      p.grounded = true; p.airAmt = 0; p.held = 0; p.stroking = 0; p.inWater = false; p.cruise = 0;
       const parts = g.ensureModel(p.modelId);
       const byName = {};
       for (const q of N.MODELS[p.modelId].parts) byName[q.name] = q;
@@ -3909,7 +3920,7 @@ What was measured before any of this was fixed, over 180 frames of walking
       p.x = field.x; p.y = field.gy + 1; p.z = field.z;
       p.vx = p.vy = p.vz = 0; p.yaw = 0; p.faceYaw = 0; p.pitch = 0;
       p.bank = 0; p.tilt = 0; p.squash = 0; p.crouch = 0;
-      p.grounded = true; p.airAmt = 0; p.held = 0; p.inWater = false; p.cruise = 0;
+      p.grounded = true; p.airAmt = 0; p.held = 0; p.stroking = 0; p.inWater = false; p.cruise = 0;
       p.gait = null;
       const raw = N.MODELS[p.modelId].parts;
       const meshes = {};
@@ -4603,6 +4614,138 @@ What was measured before any of this was fixed, over 180 frames of walking
     && wade.deepRest.y < wade.deepRest.ceil - 0.5, wade);
   check('the ceiling and the floor of the water hold are one pair: they have room between them exactly when the water stands deeper over the ground than the body is tall',
     wade.pair === true, { pair: wade.pair, pairBad: wade.pairBad });
+
+  /* 10w2. a body crossing water the water does not carry still strokes with its
+     legs. The lake shore is one block of water deep for 138 columns of
+     Mirrorlake, and one block holds nothing up -- `waterHoldsUp` wants two -- so
+     a body crossing such a shelf has the water's hold at 0 the whole way across,
+     whatever depth it is under. The stroke's amplitude used to be that hold
+     multiplied by the speed the body is pushing, so in this column the amplitude
+     was 0 at every frame however fast the body went. Read off the matrices the
+     draw uploads at such a place, a frogpear body driven forward across one of
+     those shelves ran each hind foot **0 m** fore and aft over a whole stroke and
+     held the leg at **0.247 m** out from the body's centre line at every phase of
+     it -- the one number at the gather and at the drive alike, which is what a
+     leg that is not moving reads as -- while the body carried on over the water
+     at 4.42 m/s. The legs hung under the body and never moved once: a frog
+     crossing water with still legs under it, which is the shape the swim was
+     reported for. Both bounds below are set against that reading and against the
+     one the same body makes in water the water carries, so neither can be
+     satisfied by a leg that is not working.
+     The hold is still the right question for two things and the wrong one for a
+     third. It decides whether a body *at rest* in this column strokes at all --
+     the branch the model takes is entered on the hold as well as on the speed, so
+     a body sitting still in shallow water keeps the pose its feet are for, which
+     is what 10w measures -- and it sets the pose a stroke starts from. What it
+     does not do is size the stroke: the stroke is the work of pushing water
+     behind a body, and the water a body pushes is the water it is in.
+     Measured here, over one stroke cycle of a body driven across a shelf whose
+     water held nothing up at any frame: the foot runs 0.312 m fore and aft, and
+     the leg reaches 0.26 m to 0.412 m out from the body's centre line against a
+     flank standing 0.169 m off it -- out at the sides the whole way round, and
+     sweeping back from there. The same body in water the water does carry runs
+     its foot 0.308 m, so the stroke this column gets is the stroke the lake gets.
+     The rig holds the body on the shelf and drives it, the way 10w holds one
+     wading; what is read is the state the draw uploads at that place, and the
+     cycle is run over that state. The record also carries how many of those
+     frames the body was loading a hop, and it is all of them: the water of this
+     column holds the body up nowhere, so the hop is not the one the hold
+     cancels. That is a separate question from the legs and is left where it is. */
+  const shallow = await step('shallowStroke', () => {
+    const N = window.FRUTARIA, g = window.game, W = g.world, p = g.player;
+    const was = { x: p.x, y: p.y, z: p.z, yaw: p.yaw, pitch: p.pitch, faceYaw: p.faceYaw,
+      vx: p.vx, vy: p.vy, vz: p.vz, form: p.form, formT: p.formT, formMax: p.formMax,
+      air: p.air, vital: p.vital, dry: p.dry, fright: p.fright, grounded: p.grounded,
+      airAmt: p.airAmt, held: p.held, inWater: p.inWater, cruise: p.cruise, crouch: p.crouch,
+      squash: p.squash, time: g.time, tp: g.thirdPerson, mode: g.mode,
+      cam: { d: g.cam.d, fov: g.cam.fov }, frame: g._camFrame };
+    const restore = () => { Object.assign(p, was); g.time = was.time; g.thirdPerson = was.tp;
+      g.mode = was.mode; g.cam.d = was.cam.d; g.cam.fov = was.cam.fov; g._camFrame = was.frame; };
+    p.form = 'frogpear'; p.formT = 999; p.formMax = 999; p.vital = 10; p.dry = 0;
+    p.fright = 0; p.air = 999; g.mode = 'play';
+    const shelf = (x, z) => {
+      let wt = -1;
+      for (let y = W.h - 1; y >= 0; y--) if (W.liquidAt(x, y, z)) { wt = y; break; }
+      if (wt < 0 || W.liquidAt(x, wt - 1, z)) return -1;
+      if (!W.solidAt(x, wt - 1, z) || W.solidAt(x, wt, z) || W.solidAt(x, wt + 1, z)) return -1;
+      return wt;
+    };
+    let spot = null;
+    for (let x = 40; x < 120 && !spot; x++) for (let z = 70; z < 145 && !spot; z++) {
+      const wt = shelf(x, z);
+      if (wt < 0) continue;
+      let k = 1; while (k < 10 && shelf(x, z - k) === wt) k++;
+      if (k >= 8) spot = { x: x + 0.5, z: z + 0.5, wt };
+    }
+    if (!spot) { restore(); return { error: 'no one-block-deep shelf with a run of eight' }; }
+    p.x = spot.x; p.z = spot.z; p.y = spot.wt + 0.0001; p.yaw = 0; p.faceYaw = 0;
+    p.vx = p.vy = p.vz = 0; p.grounded = false; p.airAmt = 0; p.squash = 0; p.crouch = 0;
+    let wet = 0, noHold = 0, moving = 0, hop = 0, heldMax = 0;
+    const n = 240;
+    for (let i = 0; i < n; i++) {
+      p.formT = 999;
+      p.x = spot.x; p.z = spot.z;
+      p.update(1 / 60, { fwd: true }, g);
+      if (p.inWater) wet++;
+      if (p.held < 0.5) noHold++;
+      heldMax = Math.max(heldMax, p.held);
+      if (Math.hypot(p.vx, p.vz) > 1) moving++;
+      if (p.hopT > 0) hop++;
+    }
+    p.x = spot.x; p.z = spot.z;
+    const spdEnd = +Math.hypot(p.vx, p.vz).toFixed(2);
+    const raw = N.MODELS.frog.parts;
+    const parts = raw.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+    const shin = parts.find(e => e.part.name === 'shinL');
+    const footBox = shin.part.boxes[shin.part.boxes.length - 1];
+    const bodyBox = raw[0].boxes[0];
+    const SC = p.bodyScale();
+    const FLANK = Math.abs(bodyBox[0]) * SC;
+    const pm = N.partMatrix, seen = [];
+    N.partMatrix = function (out, base, e, st, ps) { if (!st._loc) seen.push(st); return pm.apply(this, arguments); };
+    const tp = g.thirdPerson; g.thirdPerson = true;
+    g.cam.d = N.CAM.shotFor(p.size()[1], p.fov() + N.CAM.fovBump).d;
+    g.updateEnv();
+    g._camFrame = g.shootCamera(p); g._fullNext(); g.render(); g._camFrame = null;
+    g.thirdPerson = tp;
+    N.partMatrix = pm;
+    const st0 = seen.find(s => s.t === g.time && s.phase === 0);
+    if (!st0) { restore(); return { error: 'the draw uploaded no state for this body' }; }
+    const cz = [], out = [];
+    for (let i = 0; i <= 180; i++) {
+      const st = Object.assign({}, st0, { t: st0.t + i / 60, _loc: 1 });
+      const m = pm.call(N, N.M4.create(), N.M4.create(), shin, st, parts);
+      let zlo = 1e9, zhi = -1e9, xlo = 1e9;
+      for (const fx of [footBox[0], footBox[0] + footBox[3]])
+        for (const fy of [footBox[1], footBox[1] + footBox[4]])
+          for (const fz of [footBox[2], footBox[2] + footBox[5]]) {
+            const pz = (m[2] * fx + m[6] * fy + m[10] * fz + m[14]) * SC;
+            const px = (m[0] * fx + m[4] * fy + m[8] * fz + m[12]) * SC;
+            if (pz < zlo) zlo = pz; if (pz > zhi) zhi = pz;
+            if (px < xlo) xlo = px;
+          }
+      cz.push((zlo + zhi) / 2); out.push(-xlo);
+    }
+    restore();
+    return { spot, wetPct: +(wet / n * 100).toFixed(0), noHoldPct: +(noHold / n * 100).toFixed(0),
+      movingPct: +(moving / n * 100).toFixed(0), hopPct: +(hop / n * 100).toFixed(0),
+      heldMax: +heldMax.toFixed(2), spd: spdEnd, FLANK: +FLANK.toFixed(3),
+      travel: +(Math.max(...cz) - Math.min(...cz)).toFixed(3),
+      outMax: +Math.max(...out).toFixed(3), outMin: +Math.min(...out).toFixed(3),
+      held0: +st0.held.toFixed(2), swim0: +st0.swim.toFixed(2), turn0: +(st0.turn || 0).toFixed(2) };
+  });
+  /* The teeth are the travel. A body whose legs are frozen covers 0 m of it, and
+     that is what the old amplitude drew in this column -- so the bound is not a
+     small movement but the movement a body in water the water carries makes. */
+  check('a body crossing water the water does not carry still strokes with its legs',
+    !!shallow && !shallow.error && shallow.wetPct === 100 && shallow.noHoldPct === 100 &&
+    shallow.heldMax < 0.5 && shallow.swim0 > 0.5 && shallow.travel >= 0.25, shallow);
+  /* and out at the sides rather than under: the leg never comes back in past the
+     flank of the body it hangs from, and the widest it reaches is a leg run out
+     at the side of it. Both bounds are read against the body's own flank, which
+     the step measures rather than quotes. */
+  check('and the legs are out at the sides of it the whole way round, never folded under it',
+    !!shallow && !shallow.error && shallow.outMin > shallow.FLANK && shallow.outMax >= 0.35, shallow);
 
   /* 10x. an underside is not a hole in the sky. 10q fixed the cloud, whose
      deck and law the user cut from the sky afterwards; the same face table

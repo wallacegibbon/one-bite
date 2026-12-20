@@ -1191,10 +1191,13 @@
        `held` is the water holding the body up -- in water, breathing it, and not
        standing on the bottom. That is what folds the knee, puts the feet
        **behind** the body instead of under it, and rolls the whole leg out
-       **away** from the centre line with it; a body the water is not holding
-       (wading, or dug down on the lakebed) keeps the land pose, because under
-       the body is where its feet belong when something is holding them up
-       instead. The roll turns out and not in, and it turns a little. Turned in,
+       **away** from the centre line with it; a body the water is not holding and
+       that is going nowhere keeps the land pose, because under the body is where
+       its feet belong when something is holding them up instead. The hold does
+       not size the stroke -- see the amplitude below -- so a body crossing water
+       the water does not carry still strokes with them, and only a body that is
+       standing still in it keeps its feet. The roll turns out and not in, and it
+       turns a little. Turned in,
        it carried each webbed foot over the other and laid it on the far side of
        the body: read off the matrices the draw uploads, a foot reached 0.115 m
        past the centre line of its own body floating and 0.119 m swimming, the
@@ -1245,7 +1248,25 @@
          under it -- and the floor stays exactly where it was for the bodies that
          have legs, because it is a fact about holding still, not about swimming. */
       const wings = !!p.swimFlap;
-      const amp = wings ? s1 : Math.min(1, held * 3) * Math.max(s1, TREAD * (1 - s1));
+      /* The amplitude is the water the body is pushing, and nothing else. It used
+         to be that product times the water's hold on the body -- `min(1, held*3)`
+         -- and the hold is a different fact: it answers whether the water carries
+         this body's weight, which decides the cruising speed, the vertical force
+         and the floor of a dive, and none of it is how much water a leg has in
+         front of it to push. Multiplied in, it took the stroke away from every
+         body the water does not carry. A column shallower than the two-block line
+         holds nothing up, so `held` is 0 there however far under the body is, and
+         the amplitude went with it: read off the matrices the draw uploads in a
+         one-block-deep shelf, a frog crossing it at 4.4 m/s ran each hind foot
+         through the unrotated box for the whole of the run -- x -1.43 and z
+         -1.4..0.6 at every frame -- while the body carried on over it. A frog
+         whose legs hang under it and never move, crossing water at speed, is the
+         shape this was reported for. The hold still decides whether a body *at
+         rest* in such a column strokes at all -- the branch below is entered on
+         `held` as well as on the speed, so a body sitting still in shallow water
+         keeps the pose its feet are for -- and it still sets the pose a stroke
+         starts from. What it does not do is size the stroke. */
+      const amp = wings ? s1 : Math.max(s1, TREAD * (1 - s1));
       /* and the stroke itself this frame, read off the table. Going somewhere
          it is the full STROKE on its own clock. At a standstill it is not a
          stroke at all: a stroke carries a hold, the last 44 % of the cycle the
