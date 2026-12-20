@@ -2295,6 +2295,47 @@ not a change to a number, and it is not worth it for a capability that only diff
 
 **What the shore itself does with it, measured -- and it does not settle the decision.** A rig put a frog in Mirrorlake's wading columns with its errand held on the bank beside it and its ring taken (the two things a rig has to own, or it measures another law), at the game's own frame step of 1/60, for six seconds apiece. Of the **139** columns where the lake is one block of water over a solid bed, **106** have a neighbour whose ground stands one block above the frog's own feet -- and of the **53** of those tried, **6** got up. The reach says the legs should: `arcApex(7.4, 1/60) - 0.10` is **1.0294** against a riser of 1, and asking `hopLaunchNow` at one of the spots that failed, with the cap the ground search gives, returns an arc whose top is **1.1 m**. So the legs are not the limit and the frame step is not the limit at 1/60. What empties it is the search for ground in front. The body's own arc in that window had a top of **0.064 m** over **0.29 m** of ground, and asking the law at the same spot with the cap the search hands it gives **0.071 m** of top at a cap of 0.3 against **1.1 m** at 0.68 -- so the cap is the bed a third of a metre ahead, not the bank. The frog hops onto that, faces the bank again, and then sits with `hopT` at zero and `wind` at zero and `spd` 0 for the rest of the window. Whether that is a defect or the designed answer to a face it cannot take is not settled by this: the design says a body with no arc worth taking does not load its legs, and a rig that holds the errand is not the errand an animal picks for itself. What it does settle is that the one-metre shore is not where this item's decision bites -- the frog is already not climbing it at 1/60, by a road that has nothing to do with the frame step.
 
+## 39. The wood census the walk gate is explained by is stale, and no run prints it (found re-reading the movement chapter; open -- the measurement is here so the next round does not have to take it again)
+
+The chapter explains the walk gate with a census of the valley's wood, and the same census is
+quoted in the comment on the gate itself (`game/src/entities.js`, over the `standY` loop):
+
+> of the **2,684** wood cells of this valley **1,830** sit on wood and **843** stand on the
+> ground, so in every one of them the cell over the surface a body stands on is wood and the step
+> was refused; the remaining **11** are wood with open air straight under them
+
+Nothing prints it. `tools/figurescan.js --all` reports it among the figures no committed check
+carries, and no log holds **2684** or **2637** in any spelling.
+
+**It is stale, and no reading of "wood cell" gives it on this tree.** Wood is the trunk --
+`N.BLOCK_ID.trunk`, block 6 -- which is what the chapter's own sentence means by it: `N.FOLIAGE`
+is every block the table calls both soft and solid (7/8/9/27/28), and a trunk is not in it because
+it is not soft, "so it stays a wall and a roof to the body". Asked of the world the data generates
+at the game's own seed:
+
+| reading of "wood cell" | cells | on wood | on the ground | open air under |
+|---|---|---|---|---|
+| trunk, every cell | **2,637** | 1,798 | 815 | 12 |
+| trunk, above the terrain surface | 2,620 | 1,792 | 804 | 12 |
+| trunk with any air neighbour | 2,583 | 1,746 | 814 | 12 |
+| tree block that is not foliage (trunk + bone, 22) | 2,762 | 1,798 | **843** | 12 |
+
+The last row's **843** is the chapter's figure exactly, and it is a coincidence worth naming so
+nobody builds on it: that reading counts bone as wood, which the sentence does not, and its own
+total (2,762) is not the chapter's 2,684 either. No row gives 2,684, 1,830 and 11 together. The
+world moved -- the islands came down and the lake widened, which is what item 38's own rig found --
+and the census was never re-taken.
+
+**What is not settled, and why the re-pin was not taken in this round.** The trunk reading leaves
+**24** cells the sentence does not describe: 12 with open air straight under them, 11 with a leaf
+under them and 1 with block 76 under them, which is not solid. The sentence reasons about three
+buckets that summed to its total exactly, and on this tree they sum to 2,625 of 2,637. Saying what
+the gate does with the other 24 is an inference about `standY` and the room over the surface, not a
+measurement -- and a wrong claim about what a body walks into is worse in the movement chapter than
+a count that is two percent out. The round that closes this has to read the gate's own answer for
+those configurations and then print the census, the way item 38 printed the reach at both frame
+steps rather than leaving it to be rediscovered.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
