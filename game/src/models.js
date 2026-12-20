@@ -769,11 +769,19 @@
      next recovery the legs do nothing at all, which is the point of the stroke.
      `heave` is the body riding it -- it settles as the legs recover and surges
      as they drive. */
+  /* The stroke, and the one thing it is for: the hind legs stay OUT at the sides
+     for the whole of it and sweep BACK from there -- they push the water backwards,
+     which is what carries the body. They do not gather under the body and do not
+     shut back and in together: a foot drawn to the centre line mid-stroke is a foot
+     under the body, which is what the swim used to look like from behind. The
+     turn-out is therefore the same at every phase, and what changes along the cycle
+     is the bend of the knee and the push backwards: the legs run out at the sides,
+     the knee loads, and the sweep back is made from where the leg already is. */
   const STROKE = [
-    [0.00, 0.85, 0.75, -0.38, -0.16, 0.00],   // gliding: legs shut, running straight back
-    [0.42, 1.09, -1.58, 0.45, 0.15, -0.10],   // gathered: knees apart, shins folded, feet at the hips
-    [0.56, 0.85, 0.75, -0.38, -0.16, 0.12],   // driven: the knees extend and the feet shoot back
-    [1.00, 0.85, 0.75, -0.38, -0.16, 0.00]    // and gliding on to the next stroke
+    [0.00, 0.85, 0.75, 0.45, 0.15, 0.00],   // gliding: the legs run out at the sides, trailing back
+    [0.42, 1.09, -1.58, 0.45, 0.15, -0.10],   // gathered: the knee loads, the feet still at the sides
+    [0.56, 0.85, 0.75, 0.45, 0.15, 0.12],   // driven: the sweep back, made from the sides
+    [1.00, 0.85, 0.75, 0.45, 0.15, 0.00]    // and gliding on to the next stroke
   ];
   /* A sea turtle does not breaststroke. It flies, and what it flies with is two
      wings that are one pair: both go down together, both come up together, and

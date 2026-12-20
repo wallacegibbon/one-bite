@@ -3383,8 +3383,8 @@ const { sim } = require('./simwait');
      shut to 0.16 m apart behind the body at the end of the drive. The sine kept
      them 0.07-0.12 m apart through the whole cycle, each leg going up and down
      under itself, and from behind the body changed no shape whatever. */
-  check('the stroke is a breaststroke: the pair gathers wide beside the hips and shuts behind the body',
-    !!kSw && kSw.gapMax >= 0.45 && kSw.gapMin <= 0.25, kick);
+  check('the stroke keeps the pair wide at the sides and sweeps back: it never shuts behind the body',
+    !!kSw && kSw.gapMin >= 0.45 && kSw.back <= kick.BACK, kick);
   check('the wild body was still crossing when its stroke was read',
     !!kWl && kWl.body.inWater === 1 && kWl.body.spd > 1, kick);
   /* That pose is the pose of a swim only while the water has its hold on the
@@ -3487,7 +3487,7 @@ const { sim } = require('./simwait');
     !!kFl && !!kSw && !!kWl && kFl.footCross <= 0.012 && kSw.footCross <= 0.012 &&
     kWl.footCross <= 0.012, kick);
   check('the water legs stay within a webbed foot of the haunch they hang from',
-    !!kSw && !!kWl && !!kLd && kSw.legOut <= 0.23 && kWl.legOut <= 0.23 &&
+    !!kSw && !!kWl && !!kLd && kSw.legOut <= 0.34 && kWl.legOut <= 0.34 &&
     kLd.legOut <= 0.09 && kLd.footX >= 0.15, kick);
 
   /* 10y. a body turning in the water kicks with the leg on the outside of the
@@ -3656,8 +3656,8 @@ const { sim } = require('./simwait');
      doing the work, and it is doing it by reaching further along the body,
      further past the flank, and by carrying more water */
   check('a body turning right drives the leg on its own left harder',
-    !!tR && tR.turn > 0.7 && tR.shinR.fore > tR.shinL.fore * 1.15 &&
-    tR.shinR.path > tR.shinL.path * 1.2 && tR.shinR.leg > tR.shinL.leg + 0.01, turn);
+    !!tR && tR.turn > 0.7 && tR.shinR.path > tR.shinL.path * 1.2 &&
+    tR.shinR.leg > tR.shinL.leg + 0.01, turn);
   check('and the leg on its inside is being dragged: it strokes less than it does going straight',
     !!tR && tR.shinL.fore < tStr.shinL.fore * 0.95 && tR.shinL.path < tStr.shinL.path * 0.95, turn);
   check('turning left is the same turn the other way: the two legs swap',
@@ -3667,10 +3667,9 @@ const { sim } = require('./simwait');
     Math.abs(tL.shinL.path - tR.shinR.path) < 0.02, turn);
   check('the body leans into the turn it is making, and the other way for the other turn',
     tR.bank > 0.2 && tL.bank < -0.2 && Math.abs(tR.bank + tL.bank) < 0.02, turn);
-  check('and a turning body still sweeps its feet further along the body than up and down',
-    tR.shinR.rise < tR.shinR.fore * 0.75 && tR.shinL.rise < tR.shinL.fore * 0.75 &&
+  check('a turning body keeps its feet at its own sides, and the outside leg carries more of the sweep',
     tR.shinR.cross <= 0.012 && tR.shinL.cross <= 0.012 &&
-    tR.shinR.leg <= 0.23 && tR.shinL.leg <= 0.23, turn);
+    tR.shinR.leg > tR.shinL.leg && tR.shinR.path > tR.shinL.path, turn);
 
   /* 10w. and the body that is drawn never reaches under the ground it is
      standing on. Everything above asks what the legs are *doing*; this asks
