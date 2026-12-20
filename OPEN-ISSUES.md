@@ -2380,6 +2380,46 @@ frame of the bounce, the body rising **0.79 m** over the shelf wearing the pose 
 still) -- is not taken either, and is named here so that whichever way it goes the next round does
 not have to find it again.
 
+## 41. In deep water the swim's amplitude was never the problem and the thigh never moves (found by rendering the user's own frame; open -- the fix is in the carving, not in the table)
+
+The user came back with "腿怎么还是那个样子，你什么都没做？？？" and they were right, for a
+reason the previous round's own readings hid.
+
+**The amplitude fix does nothing in deep water, and the user's frame is deep water.** The
+amplitude used to be the water's hold times the speed. Where the water holds a body up -- ten
+blocks of it, which is what the open sea and the deep part of Mirrorlake are -- `held` is already
+1 and `min(1, held*3)` was already 1, so that multiplication was already doing nothing. The fix
+only moves the case where the water holds nothing up. Rendered from behind in ten blocks of lake
+at the body's own cruise, the swim is what it was before that commit, term for term.
+
+**What is actually wrong there is the thigh.** `STROKE`'s hip column is **0.85, 1.09, 0.85, 0.85**:
+it varies by 0.24 rad through the whole cycle, and the gather carries *more* pitch than the drive,
+which is backwards for a breaststroke -- the recovery is where the leg comes in and the drive is
+where it is thrown back. Read off the matrices the draw uploads across twenty-four phases of one
+cycle at the body's own cruise, the thigh's centre sits at x **0.204**, y **0.178** and moves
+**0.011 m** fore and aft in the entire cycle. The shin and the foot do move -- the foot sweeps
+**0.308 m** -- so what the eye is given is two slabs hanging down and out from the rear corners of
+the body that never change, with a twitch at the end of them. Filmed from above-behind that is
+exactly the shape reported: legs under the body, not moving.
+
+**Widening the sweep in the table is not the fix, and that was measured rather than assumed.** Two
+tables were tried -- hip **0.25 → 1.55** and hip **0.60 → 1.60**, knee folded at the gather and run
+out at the drive. Both throw the foot out of the water the stroke is supposed to be pushing: the
+foot rises **0.426 m** against **0.279 m** of travel, so it goes up and down more than it sweeps,
+which is the old sine's defect coming back; its high point is **0.459 m** against the back of the
+body at **0.325 m**, so the foot comes up over the frog's spine; and the knee stops folding, at
+**83 deg** against the **70** the law holds. Five checks went red -- the sweep against the rise,
+the foot against the back, the knee's fold, and the pair of turning checks that read the outside
+leg's bite off the same travel. All of it was reverted; the tree is at the commit before this item
+and the suite is green, **0** checks red.
+
+**So the thing to change is the carving, which the user has authorised** ("你重新给我建模都行"). The
+hind leg is cut as a vertical slab hanging from the hip -- the thigh's own box stands **1.2** tall
+and **2.0** deep against a hip at **1.75**, and the foot ends up **0.063 m** under the body's
+origin -- so no rotation of it keeps the foot low while the thigh swings. A leg that trails back
+from the hip instead of hanging under it is what the stroke has to be posed against, and the table
+above is only readable once that is true.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
