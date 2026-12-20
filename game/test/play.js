@@ -9510,7 +9510,7 @@ What was measured before any of this was fixed, over 180 frames of walking
     const { lake } = window.__mv;
     const was = { x: p.x, y: p.y, z: p.z, form: p.form };
     p.form = null; p.x = 12; p.z = 148; p.y = 30;      // nowhere near any of them
-    const turnOf = (c, offZ) => {
+    const turnOf = (c, offZ, noErrand) => {
       /* The turn is what this measures, so the body goes back afterwards exactly
          as it was found: an animal left standing at a place the step in front
          sent it to, with sixteen minutes still to wait before its next errand,
@@ -9519,9 +9519,31 @@ What was measured before any of this was fixed, over 180 frames of walking
         state: c.state, pause: c.pause, tx: c.tx, tz: c.tz, homeX: c.homeX, homeZ: c.homeZ,
         speed: c.speed, t: c.t, held: c.held, climbTo: c.climbTo, climbRate: c.climbRate };
       c.state = 'wander'; c.sleeping = false; c.pause = 999;   // hold the target
+      /* The errand the rig sets is the errand the body turns against, so the ring
+         is taken for the length of the window and put back -- the same thing
+         `turningBodyLeans` does for the same reason. `pause = 999` holds an errand
+         picked on the clock and holds nothing at all against `patrol`: a body in
+         water that names a ring has its errand redrawn off that ring whenever the
+         errand flag is false, and the flag is false on a body born on land and on
+         a body a step in front sent onto ground. Measured with this rig run four
+         times each way: with the ring left on the body and the flag cleared going
+         in, the errand is redrawn on the first frame -- the target the rig set is
+         replaced by a point on the ring -- and the turn is then measured toward a
+         bearing the rig never asked for, two of those four runs never crossing
+         ninety degrees at all; with the ring taken, the same four runs read the
+         turn the row gives, every time. */
+      const ring = c.orbit; c.orbit = null;
       for (let i = 0; i < 60; i++) c.update(1 / 60, p, g.world, g);
       c.yaw = 0; c.bank = 0; c.tilt = 0;             // settled, and now facing north
+      /* a body that comes into the window with no errand on its ring: the state a
+         body born on land carries (`errand: false` at birth) and the state a step
+         that sent it onto ground leaves behind it. Asked of the window above this
+         is a no-op -- the ring is already off the body -- and that is the point of
+         it: the turn it reads has to be the turn it reads whether the body arrived
+         holding an errand or not. */
+      if (noErrand && c.orbit) c.orbit.errand = false;
       c.tx = c.x + 40; c.tz = c.z + (offZ || 0);      // due east, or a touch past it
+      const wantX = c.tx, wantZ = c.tz;
       let peak = 0, reach = -1, tt = 0;
       for (let i = 0; i < 180; i++) {
         const dt = 1 / 60; tt += dt;
@@ -9530,8 +9552,13 @@ What was measured before any of this was fixed, over 180 frames of walking
         peak = Math.max(peak, Math.abs(N.angleDelta(before, c.yaw)) / dt);
         if (reach < 0 && Math.abs(N.angleDelta(0, c.yaw)) > 1.5708) reach = tt;
       }
+      /* and whether the errand survived the window it is measured over: a red of
+         the turn below has to be able to say whether the body turned toward what
+         the rig asked for or toward something that arrived while it was turning. */
       const r = { peak: +peak.toFixed(2), limit: c.sp.turn || 0,
-        to90: reach < 0 ? null : +reach.toFixed(2), spd: +c.speed.toFixed(2) };
+        to90: reach < 0 ? null : +reach.toFixed(2), spd: +c.speed.toFixed(2),
+        errand: (c.tx === wantX && c.tz === wantZ) ? 1 : 0, ring: ring ? 1 : 0 };
+      c.orbit = ring;
       Object.assign(c, body);
       return r;
     };
@@ -9554,6 +9581,15 @@ What was measured before any of this was fixed, over 180 frames of walking
       g.herdCentres[frog.sp.id] = { x: frog.x, z: frog.z,
         n: g.creatures.filter(c => c.sp.id === frog.sp.id).length };
       out.frog = turnOf(frog, 12);
+      /* and the same turn asked of a body that arrives with no errand on its ring.
+         This is what gives the check below teeth: the errand flag is the state the
+         ring redraws from, and it is not a state this step controls -- it is whatever
+         the step in front left the body with. Measured with the ring left on the body
+         and the flag cleared going in, four runs read 1.93, null, 1.88 and null: the
+         errand is redrawn on the first frame and two of the four never cross ninety
+         degrees at all. Read the same way with the ring taken for the window, the two
+         calls below are the same turn. */
+      out.frogNoErrand = turnOf(frog, 12, true);
     }
     Object.assign(p, was);
     return out;
@@ -9562,6 +9598,28 @@ What was measured before any of this was fixed, over 180 frames of walking
     check(`the wild ${who} turns at its own rate and no faster`,
       !!animals[who] && animals[who].peak <= animals[who].limit + 0.15 && animals[who].peak > 0.3, animals);
   }
+  /* The rig owns the errand it measures the turn against, and the record says so
+     twice over: `errand` is whether the errand the rig set survived the window it
+     was measured over -- a body that turns toward a point that arrived while it was
+     turning is not measuring the rate its own record holds, and a red of the check
+     below cannot tell those two apart unless the record names which errand the body
+     turned over. `ring` is printed beside it -- the body was swimming a ring when
+     this step found it -- because that is the state the errand would have been
+     redrawn from had the ring not been taken for the window.
+
+     And the second reading is the one with teeth. The errand flag is not a state
+     this step controls: it is whatever the step in front left the body with, and a
+     frog born on land carries `false` on it. A check that only reads the first turn
+     cannot see the difference, because in this tree the frog happens to arrive
+     holding an errand -- measured, taking the ring off this window leaves the record
+     unchanged and the check green. So the same turn is asked of a body that arrives
+     with the flag cleared, and the two readings have to be the same turn. */
+  check('the errand the rig set is the errand the body turned over',
+    !!animals.frog && animals.frog.errand === 1, animals);
+  check('and the turn is the same turn whether the body arrived holding an errand or not',
+    !!animals.frog && !!animals.frogNoErrand && animals.frogNoErrand.errand === 1
+      && animals.frog.to90 === animals.frogNoErrand.to90 && animals.frog.peak === animals.frogNoErrand.peak,
+    animals);
   /* Ninety degrees at the rate the data gives a frog -- 0.9 rad/s -- is 1.75 s,
      and the ease this replaced came about in 0.39 s: the floor below is the same
      fact the peak check reads, seen as what the eye sees. The record held 1.9
