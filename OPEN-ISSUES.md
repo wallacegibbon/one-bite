@@ -2336,6 +2336,50 @@ a count that is two percent out. The round that closes this has to read the gate
 those configurations and then print the census, the way item 38 printed the reach at both frame
 steps rather than leaving it to be rediscovered.
 
+## 40. A body in water does not hop -- asked for by the user, and it costs the shore the arc is the only way up (found closing the swim; open -- the decision is the user's, and the measurements are here so it does not have to be taken again)
+
+The user looked at a frog crossing the shallow water and said, in their words:
+"不对, 浅水的这个而且还是在跳，而且没有跳的动画, 只要在水里面就是你不要跳了!"
+-- that one in the shallows is still hopping, and there is no hop animation; as long as it is
+in the water, do not hop.
+
+**The complaint is real and it is half closed.** What the frog in a one-block-deep shelf used to
+do was hop with nothing moving on it. `shallowStroke` in `game/test/play.js` reads it off the
+matrices the draw uploads: with the stroke's amplitude still the water's hold times the speed, a
+frogpear body driven across one of those shelves ran each hind foot **0 m** fore and aft over a
+whole stroke and held the leg at **0.247 m** out from its own centre line at every phase of it --
+one number at the gather and at the drive alike -- while the body carried on over the water at
+**4.42 m/s**. The amplitude is the water the body is pushing now, and the same reading is
+**0.312 m** of travel with the leg reaching **0.26 m** to **0.412 m** out from a centre line whose
+flank stands **0.169 m** off it. That half is committed and pinned.
+
+**The other half is not taken, and the reason is a measurement rather than a preference.** The
+hop is refused in water now (`heldUp` widened to `inWater && builtForWater`, the body's own
+question with the column's depth taken out), and the frog stops dead: **`spd 0` at every frame of
+the run**, feet on the bed at 14.00, no arc, no hop, nothing moving. Its legs state `stride: 0` --
+there is no walk for it to have -- and a body built this way has its rate stopped to nothing while
+its feet are on the ground, because the ground it covers comes from arcs and nothing else. So the
+refusal has to be paid for by handing that body the water's way of moving it, which is
+`carried || swims` on the branch that bends a course and coasts. Paid for, it moves again:
+**1.45 m/s** along the bed, no arc, no hop, legs working.
+
+**And that is where it costs.** The same body then cannot take the shore. `theStepRate...`'s wet
+bank, read with the refusal in: the worn frog gains **0.423 m** of the bank and its `groundTop` is
+**0** -- it never gets onto the top -- against the wild frog left on the old law, which gains
+**1.099 m** and stands on top with `groundTop 1`. One block of water over a bank is 138 columns of
+Mirrorlake, and the arc is the only thing that puts a body over a one-block face; a body that
+refuses it in water refuses it at the shore. Both checks that own that law go red, and the third
+is `shallowStroke`'s own pair, whose premise moved with it (the body now crosses at 1.8 m/s and
+strokes at 0.39 of the stroke rather than 0.96).
+
+Everything was reverted; `game/src/entities.js` is at the commit before this item and the suite is
+green again, **0** checks red. What is left standing is the choice, and it is between two things
+the user asked for: no hop in water, and a frog that can climb out of the water. The third way --
+keep the hop and give it the pose it does not have today (`wind 0`, `crouch 0` and `air 0` at every
+frame of the bounce, the body rising **0.79 m** over the shelf wearing the pose it wears standing
+still) -- is not taken either, and is named here so that whichever way it goes the next round does
+not have to find it again.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
