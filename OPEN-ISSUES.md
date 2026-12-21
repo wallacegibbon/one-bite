@@ -2455,6 +2455,45 @@ pin the old shape (the sweep against the rise, the foot against the back, the kn
 two turning readings that take the outside leg's bite off the same travel) are the ones to re-bound
 against the new one, not the ones to argue with.
 
+## 43. The stroke's fix is found and measured, and the carving that delivers it has to fit inside the collision box (open; carries every number so the next round does not re-find them)
+
+Follows 41 and 42. The user authorised re-designing the animal, and the fix was found -- by a Node
+instrument that runs the model's own kinematics and reproduces `kickReadOffTheDraw`'s figures to the
+third decimal (`tools/stokeprobe.js`, scratch: travel **0.309** against the step's **0.308**, knee
+**49.097** against **50**). It was then reverted, on the model gate rather than on taste.
+
+**What the fix is.** The leg was pointing *down*, and a leg pointing down swings its foot in an arc
+that is mostly vertical: at the glide the whole limb already stands **149 deg** off the vertical, so
+rotating it further only lifts the foot. Bring it *down* -- the shin's `heldPose` pitch from **1.0**
+to **0.75** -- and widen the hip column's sweep from **0.85/1.09/0.85** to **0.45/1.30/0.45**, and the
+thigh's own travel goes from **0.012 m** to **0.049 m** while the rise *falls* from **0.222 m** to
+**0.159 m** and the foot's high point from **0.282 m** to **0.212 m**, against a body back at
+**0.325 m**. The knee still folds to **49 deg** and runs out to **176 deg**; the pair still opens to
+**0.458 m**; the foot still never crosses the centre line; and the **land pose does not move at all**
+-- foot y **0.016**, knee **82.54**, leg out **0.078**, foot out **0.181**, identical to the digit.
+Filmed from above-behind the hind legs run out at the sides and trail back, which is the shape that
+was asked for and not the pair of slabs hanging under the body.
+
+**Why it was reverted, and why that is the gate doing its job.** The thigh's mass was carried out
+from the hip by running the box back along z, from `[-1.95, 0.9, -1.4, ...]` to
+`[-1.95, 1.02, -2.4, 1.05, 1.38, 2.0]` -- and that puts the animal outside the volume it collides
+with: `node-smoke` reports **模型超出碰撞盒 frog 半径 0.402 > 0.250+0.1**, a radius of **0.402 m**
+against the **0.350 m** the box and its slack allow. A body drawn past its own collision box is the
+defect that law exists for -- a frog against a wall with its thigh in the wall, which is exactly what
+the same comment records the snout used to do at **0.13 m** past. So the leg has to be carried out
+from the hip *and* kept inside **0.350 m**: roughly **0.4 units** of the **1.0** spent on running it
+back has to come back, and what is left of the sweep still has to be measured against the box.
+
+**Two bounds moved with it and are recorded here rather than landed**, so the next round re-bounds
+them against a carving that fits: `shallowStroke`'s travel floor, which the shorter sweep of a longer
+leg takes from **0.312 m** to **0.229 m** (the claim it asks is that the legs are working, and frozen
+reads **0**); and the flank's head-end-to-taper-end band in `aBodyCarriesTheCreaseWhereItsPartsMeet`,
+which the longer surface turning away from the light takes from **1.3 to 2.0** to a ratio of
+**2.298** -- a stronger reading of the same claim, not a weaker one.
+
+Everything is reverted; the tree is at the commit before this item, the suite is green and `0` checks
+are red.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
