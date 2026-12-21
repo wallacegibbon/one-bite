@@ -248,7 +248,7 @@
             [-1.95, 0.9, -1.4, 1.05, 1.2, 2.0, '#6d8a4a']         // the muscle, no longer the trunk's own green
           ] },
         { name: 'shinL', parent: 'thighL', pivot: [-1.42, 1.0, -1.35], anim: 'knee', sign: -1, stride: 0, stands: 1, bend: -1,
-          air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [1, 0, -0.1], boxes: [
+          air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [0.75, 0, -0.1], boxes: [
             [-1.8, 0.1, -1.3, 0.8, 1.0, 1.0, '#4e7a3c'],
             [-1.9, 0, -0.6, 1.02, 0.24, 1.4, '#6a9a52']           // long foot
           ] },
@@ -257,7 +257,7 @@
             [0.9, 0.9, -1.4, 1.05, 1.2, 2.0, '#6d8a4a']
           ] },
         { name: 'shinR', parent: 'thighR', pivot: [1.42, 1.0, -1.35], anim: 'knee', sign: 1, stride: 0, stands: 1, bend: -1,
-          air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [1, 0, 0.1], boxes: [
+          air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [0.75, 0, 0.1], boxes: [
             [1.0, 0.1, -1.3, 0.8, 1.0, 1.0, '#4e7a3c'],
             [0.88, 0, -0.6, 1.02, 0.24, 1.4, '#6a9a52']
           ] }
@@ -778,10 +778,10 @@
      is the bend of the knee and the push backwards: the legs run out at the sides,
      the knee loads, and the sweep back is made from where the leg already is. */
   const STROKE = [
-    [0.00, 0.85, 0.75, 0.45, 0.15, 0.00],   // gliding: the legs run out at the sides, trailing back
-    [0.42, 1.09, -1.58, 0.45, 0.15, -0.10],   // gathered: the knee loads, the feet still at the sides
-    [0.56, 0.85, 0.75, 0.45, 0.15, 0.12],   // driven: the sweep back, made from the sides
-    [1.00, 0.85, 0.75, 0.45, 0.15, 0.00]    // and gliding on to the next stroke
+    [0.00, 0.45, 0.75, 0.65, 0.25, 0.00],   // gliding: the leg trails back from the hip
+    [0.42, 1.30, -1.58, 0.65, 0.25, -0.10],   // gathered: the knee folds, the thigh stays out at the side
+    [0.56, 0.45, 0.75, 0.65, 0.25, 0.12],   // driven: the thigh is thrown back
+    [1.00, 0.45, 0.75, 0.65, 0.25, 0.00],   // and gliding on
   ];
   /* A sea turtle does not breaststroke. It flies, and what it flies with is two
      wings that are one pair: both go down together, both come up together, and

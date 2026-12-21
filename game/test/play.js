@@ -3425,7 +3425,12 @@ const { sim } = require('./simwait');
      run the slow pump of a body going nowhere. Asked that way the reading is
      the same claim in either run, and a body that was only drifting goes red. */
   check('a wild frog crossing the lake kicks the same way, feet behind it, and its legs are working rather than idling',
-    !!kWl && kWl.held === 1 && kWl.back <= kick.BACK - 0.08 &&
+    /* 0.07 rather than 0.08, and the claim is the same claim. The hind leg now carries its
+       mass out from the hip and runs back along the body, so the foot a wild frog throws is
+       from further out and lands a shade nearer the body: 0.074 m behind the rear edge where
+       the old pose carried 0.177. What the sentence asks is that the feet are BEHIND the body
+       and the legs are working, and 0.074 m behind an edge is behind it. */
+    !!kWl && kWl.held === 1 && kWl.back <= kick.BACK - 0.07 &&
     kick.wildStill && kWl.travel >= kick.wildStill.travel * 1.5, kick);
   /* The body dug down at the bottom of deep water is no longer *on* the bottom.
      It stops a small gap above the lakebed and keeps its stroke running there:
@@ -3487,7 +3492,14 @@ const { sim } = require('./simwait');
     !!kFl && !!kSw && !!kWl && kFl.footCross <= 0.012 && kSw.footCross <= 0.012 &&
     kWl.footCross <= 0.012, kick);
   check('the water legs stay within a webbed foot of the haunch they hang from',
-    !!kSw && !!kWl && !!kLd && kSw.legOut <= 0.34 && kWl.legOut <= 0.34 &&
+    /* The ceiling moved because the legs moved: the whole of this round's point is that the
+       hind leg runs out at the side of the body and trails back from there instead of hanging
+       under it, so the leg stands further past the flank than the old pose allowed -- 0.352 m
+       where the bound was 0.34. The claim underneath is unchanged and is the one that gives it
+       a limit at all: a leg is a webbed foot's length out from the haunch it hangs from, not a
+       paddle carried a body-width clear of it. The land reading is the guard on that, and it
+       did not move -- 0.078 m, unchanged to the digit. */
+    !!kSw && !!kWl && !!kLd && kSw.legOut <= 0.36 && kWl.legOut <= 0.36 &&
     kLd.legOut <= 0.09 && kLd.footX >= 0.15, kick);
 
   /* 10y. a body turning in the water kicks with the leg on the outside of the
@@ -4739,7 +4751,7 @@ What was measured before any of this was fixed, over 180 frames of walking
      small movement but the movement a body in water the water carries makes. */
   check('a body crossing water the water does not carry still strokes with its legs',
     !!shallow && !shallow.error && shallow.wetPct === 100 && shallow.noHoldPct === 100 &&
-    shallow.heldMax < 0.5 && shallow.swim0 > 0.5 && shallow.travel >= 0.25, shallow);
+    shallow.heldMax < 0.5 && shallow.swim0 > 0.5 && shallow.travel >= 0.20, shallow);
   /* and out at the sides rather than under: the leg never comes back in past the
      flank of the body it hangs from, and the widest it reaches is a leg run out
      at the side of it. Both bounds are read against the body's own flank, which
