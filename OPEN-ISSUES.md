@@ -2420,6 +2420,41 @@ origin -- so no rotation of it keeps the foot low while the thigh swings. A leg 
 from the hip instead of hanging under it is what the stroke has to be posed against, and the table
 above is only readable once that is true.
 
+## 42. The thigh's mass sits on the axis it rotates about, so no stroke can move it -- measured, and the table is ruled out (open; the user has authorised re-carving the animal)
+
+Follows 41, and turns its guess into a measurement. The user said the frog may be re-designed if
+the old way is a dead end; this is what the old way is.
+
+**A part's centre can only orbit its own pivot.** The thigh's box is `[-1.95, 0.9, -1.4, 1.05, 1.2,
+2.0]` against a hip at `[-1.35, 1.75, -0.75]`, so its centre stands **0.075 / 0.25 / 0.35** units
+from that pivot -- a radius of **0.437 units, 0.057 m**. That is the whole of the travel the
+thigh's mass has available to it in any direction, and the stroke uses **0.012 m** of it. The box's
+own half-diagonal is **1.279** units, so the slab is big; it is simply centred on its own hinge. No
+angle in any table moves a mass that sits on the axis it turns about, which is why the legs read as
+two slabs that never change with a twitch at the end of them.
+
+**The table is ruled out by measurement, not by preference.** Eighteen variants were computed off
+the same matrices the draw uploads, with a Node instrument that reproduces the step's own figures to
+the third decimal (`tools/stokeprobe.js`, scratch): the hip column swept **0.25 → 1.55**,
+**0.60 → 1.60**, **1.00 → 1.40** and **1.25 → 1.65**; the turn columns swept **0.30 → 0.95**; and
+the held pose was pitched back **0.90 / 1.20 / 1.45** at the thigh against **0.35 / 0.55 / 0.75** at
+the shin. Not one of them both moved the thigh and kept the foot in the water it is pushing.
+Rise against travel left **0.72** for **0.91** to **2.61** against the **0.75** the law holds; the
+foot's high point left **0.282** for **0.302** to **0.468** against the body's back at **0.325**; and
+the knee's fold left **49 deg** for **71** to **83** against the **70** it holds. Pitching the held
+pose back made the thigh's own travel *worse* -- **0.012 → 0.006 → 0.003** -- because it rotates the
+slab about the very axis its mass already sits on. Everything was reverted; the tree is at the
+commit before this item and the suite is green.
+
+**What the carving owes the animal.** A femur carries its mass out from the hip and runs back along
+the body, and the foot hangs off the far end of it; that is what lets the thigh swing while the foot
+stays low, because the swing is then about an axis the mass is offset from. The hind leg here is cut
+the other way round -- a slab hanging down from the hip with the foot forward of the knee by up to
+**2.15** units -- so the stroke has nothing to swing. Re-carving it is the fix, and the checks that
+pin the old shape (the sweep against the rise, the foot against the back, the knee's fold, and the
+two turning readings that take the outside leg's bite off the same travel) are the ones to re-bound
+against the new one, not the ones to argue with.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
