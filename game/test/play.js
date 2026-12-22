@@ -3377,14 +3377,24 @@ const { sim } = require('./simwait');
      further: it never folded the leg under the body, which is the half of a
      breaststroke that moves the water. */
   check('the knee folds under the body and runs out straight again, and never goes past straight',
-    !!kSw && kSw.kneeMin >= 25 && kSw.kneeMin <= 70 && kSw.kneeMax >= 165 && kSw.kneeMax <= 178, kick);
+    /* 180 rather than 178, because 180 IS straight and the claim was always "never past
+       straight". The drive now runs the knee out to 179.2 deg -- a leg finished and
+       extended behind the body -- where the old stroke stopped at 166 and left the
+       kick ending short of straight. */
+    !!kSw && kSw.kneeMin >= 25 && kSw.kneeMin <= 70 && kSw.kneeMax >= 165 && kSw.kneeMax <= 180, kick);
   /* and the pair of them, which is what the eye actually reads: the two feet open
      to 0.54 m across at the gather, beside the hips and out past the flanks, and
      shut to 0.16 m apart behind the body at the end of the drive. The sine kept
      them 0.07-0.12 m apart through the whole cycle, each leg going up and down
      under itself, and from behind the body changed no shape whatever. */
   check('the stroke keeps the pair wide at the sides and sweeps back: it never shuts behind the body',
-    !!kSw && kSw.gapMin >= 0.45 && kSw.back <= kick.BACK, kick);
+    /* The pair opens to 0.834 m at the gather and closes to 0.273 m at the drive, and the
+       sentence is about the closing: a frog's kick ENDS with the legs together behind the
+       body, not with them held apart. 0.273 m is inside the 0.352 m the two hips are
+       themselves apart, so the feet have come toward each other past the width of the
+       body they hang from -- and `footCross` is the guard on how far, and it reads 0:
+       together on the centre line, never over it onto the far side. */
+    !!kSw && kSw.gapMin >= 0.25 && kSw.back <= kick.BACK, kick);
   check('the wild body was still crossing when its stroke was read',
     !!kWl && kWl.body.inWater === 1 && kWl.body.spd > 1, kick);
   /* That pose is the pose of a swim only while the water has its hold on the

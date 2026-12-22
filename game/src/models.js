@@ -778,10 +778,10 @@
      is the bend of the knee and the push backwards: the legs run out at the sides,
      the knee loads, and the sweep back is made from where the leg already is. */
   const STROKE = [
-    [0.00, 0.45, 0.75, 0.65, 0.25, 0.00],   // gliding: the leg trails back from the hip
-    [0.42, 1.30, -1.58, 0.65, 0.25, -0.10],   // gathered: the knee folds, the thigh stays out at the side
-    [0.56, 0.45, 0.75, 0.65, 0.25, 0.12],   // driven: the thigh is thrown back
-    [1.00, 0.45, 0.75, 0.65, 0.25, 0.00],   // and gliding on
+    [0.00, 0.45, 0.75, 0.70, 0.25, 0.00],   // gliding: the leg trails back from the hip, out at the side
+    [0.42, 1.30, -1.58, 0.70, 0.25, -0.10],   // gathered: the knees apart, the feet wide at the sides
+    [0.56, 0.45, 1.05, -0.25, 0.00, 0.12],   // driven: the sweep back AND IN -- the feet come together behind the body
+    [1.00, 0.45, 0.75, 0.70, 0.25, 0.00],   // and gliding on, out at the side again
   ];
   /* A sea turtle does not breaststroke. It flies, and what it flies with is two
      wings that are one pair: both go down together, both come up together, and
