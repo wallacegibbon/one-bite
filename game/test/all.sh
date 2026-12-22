@@ -79,7 +79,21 @@ for s in node-smoke probe reach docs-sync docs-drift play save upgrade input lan
   printf '%-14s%s\n' "$s" "$(cat "$VERDICTS/$s")"
   if ! grep -q '^PASS' "$VERDICTS/$s"; then
     fail=1
-    sed -n '1,12p' "/tmp/frutaria-$s.log"
+    # The head of a log is the least useful part of a failure. Every suite here
+    # prints its record as it goes and its verdict at the END: the checks that
+    # went red, and for the ones that cannot finish, the throw and the stack that
+    # stopped them. Printing the first twelve lines -- which is what this did --
+    # showed a reader the first twelve steps of a suite that had run two hundred,
+    # and hid the one line that said what happened. A run that failed this way was
+    # reported as a failure with no red check and no error anywhere in what was
+    # printed, which reads as a harness bug and is not one. So: the red checks,
+    # then the tail, which is where the answer is.
+    log="/tmp/frutaria-$s.log"
+    red=$(grep -c '^CHECK FAILED' "$log" 2>/dev/null || true)
+    echo "  [$red check(s) red]"
+    grep '^CHECK FAILED' "$log" 2>/dev/null | cut -c1-200
+    grep -n 'RUN ABORTED' "$log" 2>/dev/null | head -3
+    tail -25 "$log" 2>/dev/null | cut -c1-200
   fi
 done
 exit $fail
