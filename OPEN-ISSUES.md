@@ -3210,6 +3210,14 @@ begin with. A turtle whose flanks shade smoothly would read as one mass however 
 stations it has, and the fix would be in how the mesh is built rather than in how the
 animal is carved. Nothing in this item has tested that, and it is the first thing worth
 testing.
+**One dead end, recorded so it is not walked twice.** That test cannot be taken in node.
+`buildModelMeshes(gl, model)` hands the arrays to `MeshBuilder.upload`, and with a stub
+GL -- all a browser-free probe can offer -- the returned meshes carry no `dat` at all, so
+there is nothing to measure: every body reports zero faces and zero tones through that
+route. The vertex data the check reads only exists after a real upload, which is why the
+check wraps `MeshBuilder.prototype.upload` inside the page to catch it. So the per-part
+crease distribution has to be measured in the browser, either by widening that step or by
+filming the three bodies side by side -- not by a desk probe.
 
 The eye is available for this and was used. `tools/sandlookprobe.js` puts the animal on
 dry sand in the light and writes a frame, which is the only way to tell whether any of
