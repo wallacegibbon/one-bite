@@ -2540,6 +2540,47 @@ chapters rather than outstanding: `shallowStroke` and the flank's band. Nothing 
 left to do. What remains of 41 and 42 is only their history -- both said the fix had to be in the
 carving, and the carving is exactly where it did not have to be.
 
+## 44. The swim gate is a step and not a blend: the reachable case is closed, and the other two are measured, are large, and are NOT reachable (open only as a warning against a refactor that would buy nothing)
+
+Follows the tread fix. `partAngles` opens its water branch on `if (swim > 0.01 || held > 0.01)` --
+a hard gate -- and below it a limb runs the land cycle while above it the same limb takes the water
+pose, so whatever differs between those two differs in a single frame. Found by walking every body
+into deep water in sixty steps and asking how far each part's own corners move in one step, with the
+stroke's own per-frame motion as the scale.
+
+**What was closed, and why it was worth closing.** The frog's thigh stepped **0.19 rad** across the
+gate -- 0.0000 rad of hip pitch on the land side, 0.19 on the other -- because the amplitude's tread
+floor appeared in full the instant the gate opened. That floor is the work of holding a BODY UP and
+it did not read the hold, so it is multiplied by it now. And the case is a real one rather than a
+contrived one: a wild frog driven along one of Mirrorlake's 138 one-block-deep columns spends **72 of
+240 frames** past the gate with the hold at 0. `踩水律` in `test/node-smoke.js` holds it -- a body in
+unheld water was spreading 91.8% of a tread and spreads 5.7% now.
+
+**What is left, measured, and the reason not to touch it.** The same scan still reports a large step
+for two bodies: the sea turtle's wing **0.3235 m** and the person's forearm **0.2028 m**, against a
+stroke frame of 0.0175 and 0.0092. Both are real arithmetic -- the turtle's wings carry `stride: 1`
+so they swing a whole stride on land and the gate replaces that with the stroke, and the person's
+hips carry `anim: 'bob'` so the gate replaces the stride ride with the swim heave -- and neither is
+reachable. Driven through the same one-block-deep column, both are **grounded on 100% of frames** and
+their stroke signal never leaves 0: `stroking` needs `inWater && !grounded`, and a body that big in a
+column that shallow is standing on its bottom. `held` is 0 there and `swim` is 0 too, so the gate is
+never crossed at all and the step is never taken.
+
+So the only way to close those two is to blend the land cycle into the water pose across the gate,
+which means rewriting the branch that every swim figure in the chapters is measured through, in order
+to smooth a frame that no body in this valley ever renders. That is the trade this item exists to
+refuse. If a future change puts a body in water it can be in without standing on the bottom -- a
+deeper shelf, a body that swims rather than wades, a hop through shallow water -- then the scan below
+is the instrument to re-run first, and the numbers above are the ones to beat.
+
+**The instrument, and the two errors it contains that a re-run would inherit if they are not known.**
+`tools/snap-scan.js` and `tools/gate-scan.js` (scratch, never committed, per the rule already in
+`.gitignore`). The first ramped `move` alongside the water signals and reported the frog's thigh and
+the person's forearm snapping when what it saw was a gait coming up to speed. The second's `held > 0`
+rows were vacuous -- `held > 0.01` puts both sides of the comparison inside the branch, so those rows
+could only ever read zero -- which is why the law is stated about `held = 0` and only about
+`held = 0`.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
