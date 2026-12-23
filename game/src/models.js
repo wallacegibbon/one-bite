@@ -900,12 +900,38 @@
      states that is 2.68 m of water to a stroke, and at the 6.07 the valley's own
      body was measured holding, 2.54 m -- two and a half times the length of its
      own shell, the share a turtle holds at a burst. The cycle's shape, not its rate, is what
-     the row above is for. */
+     the row above is for.
+     **And the table has no row between the driven one and the top, which is
+     deliberate and was a defect until it was removed.** `strokeAt` eases between
+     its rows with smoothstep, and smoothstep's derivative is zero at BOTH ends of
+     every segment -- so the angle's rate of change is zero at every row boundary,
+     not only where the curve turns over. Two of those are the arc's own extremes
+     and are what a wing does: at the top and at the bottom of the flap the tip
+     really does stop and reverse. A third was not. There was a row at phase 0.72
+     -- "levelling: the edge slips back flat as the wing comes through" -- and it
+     sat mid-transit: read straight off the elevation column the rate runs
+     -1.79 at 0.675, **0.00 at 0.720**, then -2.63 at 0.765 and -4.87 at 0.855,
+     while the elevation itself keeps falling the whole way (0.103, 0.060, -0.003,
+     -0.847). So the wing stalled passing through level and then accelerated hard
+     out of the stall, two and a fourth times a second, every stroke. Measured off
+     the tip's own speed through one cycle, that was a well below a sixth of the
+     peak at a phase no turning point explains.
+     Removing the row takes the stall out and costs nothing, because the wing was
+     already passing through level there: without it the elevation crosses zero at
+     about 0.70 on its own, and the feather -- the column that row was really
+     shaping -- crosses zero at 0.725 against 0.793 with it, so the edge still
+     lies flat on the way through, it just does not pause there. Every figure the
+     chapters pin is unchanged to the digit: **0.471 m** up and down against
+     **0.056 m** fore and aft, **22 deg** above the shoulder to **48 deg** below,
+     **70 deg** of arc, **2.53 m** of tip path a second at **2.38** strokes a
+     second. What changed is the timing through the recovery and nothing else.
+     The rule this leaves for anyone adding a row: a row is a place the stroke is
+     ALLOWED to stop, so put it where the curve turns over -- or accept that a row
+     mid-transit is a hesitation, and that smoothstep will put one there. */
   const FLAP = [
     [0.00, -0.15, 0, -0.85, 0, -0.05],   // at the top: wings up and out, leading edge forward, the body settling
     [0.45,  0.15, 0,  0.64, 0,  0.07],   // driven: down and back under the body, edge bit into the water, the body surges
-    [0.72,  0.03, 0,  0.06, 0,  0.02],   // levelling: the edge slips back flat as the wing comes through
-    [1.00, -0.15, 0, -0.85, 0, -0.05]    // and up again
+    [1.00, -0.15, 0, -0.85, 0, -0.05]    // and up again, levelling out on the way
   ];
   const FLAP_RATE = 15.0;   // rad/s: 2.4 strokes a second
   const KNEE_FLEX = 0.62;       // how far a knee folds at that peak, at a full stride

@@ -18529,6 +18529,48 @@ What was measured before any of this was fixed, over 180 frames of walking
       return r;
     };
     out.stroke = cycle(st, {}, 8);
+    /* Is the stroke SMOOTH? `strokeAt` eases between its rows with smoothstep, and
+       smoothstep's derivative is zero at both ends of every segment, so the angle
+       stops at every row boundary -- not only where the curve turns over. Two of
+       those are the flap's own extremes and are what a wing does. A row that sat
+       mid-transit put a third there: the wing stalled passing through level and
+       then accelerated out of the stall, twice a second, every stroke.
+       So this reads the tip's own speed through one cycle and asks the law rather
+       than a count: every phase where the tip all but stops must be a phase where
+       the tip's own travel turns over -- its highest or its lowest. Read off the
+       path itself, not off the table, so the check does not depend on a copy of
+       the numbers. Measured before the row went: three near-stops, one of them at
+       a phase no extreme explains. After: two, and both are the extremes. */
+    const smooth = (nm) => {
+      const e = by[nm], tip = tipOf(e), sh = e.pivot;
+      const n = 360, pts = [];
+      for (let i = 0; i <= n; i++) {
+        const stf = Object.assign({}, st, { t: st.t + (i / n) * (2 * Math.PI / N.FLAP_RATE), _loc: {} });
+        const q = apply(N.partMatrix(N.M4.create(), N.M4.create(), e, stf, parts), tip);
+        pts.push([(q[0] - sh[0]) * SC, (q[1] - sh[1]) * SC, q[2] - sh[2] * SC, i / n]);
+      }
+      const sp = [];
+      for (let i = 1; i < pts.length; i++) {
+        const dt = (pts[i][3] - pts[i - 1][3]) * (2 * Math.PI / N.FLAP_RATE);
+        sp.push({ u: pts[i][3],
+          v: Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1],
+            pts[i][2] - pts[i - 1][2]) / Math.max(dt, 1e-9) });
+      }
+      const peak = Math.max(...sp.map(s => s.v));
+      /* the phases the tip's own travel turns over: its highest and lowest */
+      const ys = pts.map(p => p[1]);
+      const turns = [ys.indexOf(Math.max(...ys)) / n, ys.indexOf(Math.min(...ys)) / n];
+      const stalls = [];
+      for (let i = 1; i < sp.length - 1; i++)
+        if (sp[i].v <= sp[i - 1].v && sp[i].v < sp[i + 1].v && sp[i].v < peak / 6) stalls.push(sp[i].u);
+      /* a stall is explained if it sits within a twentieth of a cycle of a turn */
+      const near = (u) => turns.some(t => Math.min(Math.abs(u - t), 1 - Math.abs(u - t)) < 0.05);
+      return { peak: +peak.toFixed(3), stalls: stalls.map(s => +s.toFixed(3)),
+        unexplained: stalls.filter(s => !near(s)).map(s => +s.toFixed(3)),
+        turns: turns.map(t => +t.toFixed(3)) };
+    };
+    out.smooth = {};
+    for (const nm of wingNames) out.smooth[nm] = smooth(nm);
     /* the same body in the same water with the stroke taken out of it: a turtle
        that is not stroking is gliding, and the wings do nothing */
     out.idle = cycle(st, { swim: 0, held: 1 }, 8);
@@ -18729,6 +18771,22 @@ What was measured before any of this was fixed, over 180 frames of walking
   check('and the stroke is a flap: the tip goes up and down several times as far as it goes fore and aft, and the blade swings through a wide arc about the body\'s own front-to-back axis, above its shoulder and below it both',
     wA && wA.updown > 0.3 && wA.updown > wA.foreaft * 3 && wA.sweepDeg > 60 &&
     wA.levelDeg > 10 && wA.downDeg < -20, flap.stroke);
+  /* And it is smooth on the way. `strokeAt` eases with smoothstep, whose derivative
+     is zero at both ends of every segment, so the angle stops at every row
+     boundary -- and a row that sits mid-transit is a hesitation the wing pays for
+     twice a second. There was one: a row at phase 0.72 put the tip's speed below a
+     sixth of its peak at a phase where the elevation was still falling (0.103,
+     0.060, -0.003, -0.847), so the wing stalled passing through level and then
+     accelerated out of it. The row is gone and the wing passes through level on
+     its own, at about 0.70, without pausing -- every figure above is unchanged to
+     the digit, because what the row bought was a pause and not a shape. So the
+     law is asked rather than a count: the tip may all but stop where its own
+     travel turns over, and nowhere else. */
+  check('and the stroke does not hesitate: the tip all but stops only where its own travel turns over -- at the top and the bottom of the arc -- and nowhere else in the cycle',
+    flap.smooth && flap.stroke.wings.every(nm => {
+      const s = flap.smooth[nm];
+      return s && s.unexplained.length === 0 && s.stalls.length > 0 && s.stalls.length <= 2;
+    }), flap.smooth);
   check('at the rate the model states, and no other: the strokes a second measured off the matrices are the table\'s own clock',
     wA && Math.abs(wA.strokesPerS - flap.rate) < 0.15, { measured: wA && wA.strokesPerS, clock: flap.rate });
   check('a body in the water that is not stroking has wings that do not move: no travel, no arc, no water carried',
