@@ -2881,13 +2881,36 @@ which is what the "nowhere to go, so target myself" line writes -- and the targe
 **195 m away** with the body claiming 2.86 m/s and not moving. `pause` does not gate
 the movement, so the first shape does not account for the second.
 
-The candidates, in the order they would be checked: what the water branch does with
-`spd` for an `amphibian` in a column its `habitat` does not name (this row is
-`['sandbar', 'cay']` and the column asked for is open lake); whether the horizontal
-resolver is being asked a question the water branch has already answered differently;
-and whether `spd` should be the ground actually covered rather than the ground asked
-for -- the question the walk cycle was already answered for, by making the ground keep
-the time.
+**One candidate has now been ruled out, and the mechanism is narrower than it was.**
+
+The habitat one is dead. The row names `['sandbar', 'cay']` and the trials had been
+placing it in open lake, so the same twelve trials were run again on shelves of one to
+two blocks of water: open lake `ground/claim` 0.840 sd 0.286, sandbar shelf 0.853 sd
+0.294, stationary frames 23.1% and 27.6%. The same number either way, and **no trial
+in either pool spent a single frame inside rock**. So this is not the animal being in
+water its record does not name, and it is not the body ending up in terrain.
+
+What is left is the horizontal resolver, and the path to it is now traced. The turtle
+has no `hop`, so `legs` is falsy and `span` is `spd * dt` -- the body asks to move
+exactly as far as its own speed claims, with no arc in the way. It then moves only on
+the branch where `along()` answers 0. So the move is being refused somewhere inside
+`along`/`ground`/`can`, and not by `ask`, not by `arcV` (0 on every blocked frame),
+and not by anything solid directly ahead, which was checked and is 0 of 486 and 0 of
+817.
+
+The remaining candidates, in order: `riser` answering a height rather than 0 for the
+ground ahead, which sends the body down the climb branch instead of the walk branch --
+worth checking first, because a body in deep water is held at a float level and the
+ground under it is the lake bed far below, and the two ends of that are exactly where
+`LIFT_REACH` and `bedFloor` are argued about; `stand` refusing the neighbour test; and
+`can` at the end point.
+
+**A note on instrumenting this, which cost time.** `entities.js` destructures
+`rockAt`, `standY`, `bodyClash`, `waterHoldsUp` and the rest out of `N` at module
+load, so wrapping the exports from a probe does not reach the locals the resolver
+calls. To read `go`, `ground` or `riser` on a blocked frame you have to add the
+reading to `entities.js` itself, or lift the resolver out into `body.js` where it can
+be called -- which is the refactor this item would want anyway if it is to be gated.
 
 **What to carry forward, which is the part worth keeping.** Any measurement of an
 animal in this project has to either pin the creature's random state the way
