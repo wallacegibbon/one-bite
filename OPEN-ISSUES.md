@@ -2834,6 +2834,58 @@ somewhere in its pose, now from the gait and the stroke rather than from the rud
 it has not been attributed. That is the next question this scan leaves open, and it is a
 smaller one than the 0.40 that was here.
 
+## 49. The sea turtle's pose is animated three times faster than its body travels, and it covers no ground on 44% of its frames (OPEN -- measured here so the next round does not have to take it again)
+
+Found by the same scan, one step further out than 48. The scan was asking how far a
+drawn pose moves in one frame; this is what it turned up when the signals were all
+eased and the remaining jumps were attributed to the gait.
+
+Two animals, same world, same seed, same placement rule (the deepest column in the
+authored square, one body-height above its bed), same 1200 frames, body not touched
+after placement:
+
+| | frog | sea turtle |
+|---|---|---|
+| frames covering no ground | 2.1% | **44.0%** |
+| ground per frame, mean | 0.03856 m | **0.01255 m** |
+| what its own `speed` claims | 0.03938 m | 0.03895 m |
+
+Over 2400 frames (40 s) the frog travels **53.57 m** and the turtle **4.52 m**.
+
+The frog's mean ground per frame **is** what its `speed` claims -- 0.03856 against
+0.03938, the difference being the frames it is paused. The turtle's is not: its
+`speed` claims 0.03895 and its body covers 0.01255, **three times less**, and it is
+stationary on 44% of frames while its `speed` is nonzero on 94.8% of them.
+
+That second number is the one that matters for the animals. `speed` is what the draw
+turns into `move` (`walkMove(speed, sp.speed)`), the gait's amplitude, and into the
+stride's phase advance -- so the turtle's flippers are being swung at a rate its body
+is not travelling at. That is the same class of defect the movement chapter already
+records for the walk cycle ("a foot was travelling along the ground at **3.0 m/s**
+while its body went past at **4.1**: ... the whole animal was skating on grass"), and
+it was fixed there for the legs by making the ground keep the time. Nothing has asked
+the same question of an animal in water.
+
+**What is NOT established, and why no fix was shipped.** The turtle ends the run
+standing exactly on its errand target (45.0, 107.4) with `pause` 0.50 and `state`
+`wander`, and the frog ends 6.6 m from its own. So part of this may simply be an
+animal that arrives and parks while the frog is still crossing the lake -- which would
+be correct behaviour and not a defect at all. Two readings were taken and neither
+settles it: `speed` is exactly 0 on only 5.2% of frames (so it is not a body that has
+stopped asking), and the largest one-frame step of `speed` is **2.847 m/s** with
+`move` stepping the whole of its range behind it, on 22 frames in 2400 -- so whatever
+the cause, the pose amplitude does jump with it.
+
+The candidates, in the order they would be checked: the errand picker choosing targets
+the body is already at (its `tx`/`tz` sit on its own position at the end of the run);
+the water branch's `carried`/`ask` answer for an `amphibian` in a column its `habitat`
+does not name -- this turtle's is `['sandbar', 'cay']` and the column asked for is
+open lake; and whether `spd` should be the ground actually covered rather than the
+speed asked for, which is the question the walk cycle was already answered for.
+
+The instruments are `tools/turtlestuck-probe.js` and `tools/speedjump-probe.js` by the
+rule in `.gitignore` (written freely, never committed); what they measured is here.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
