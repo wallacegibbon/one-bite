@@ -3142,7 +3142,7 @@ and not a defect: `ask` has never been the record's figure, and docs/03 quotes w
 at 1.59-2.32 m/s against this worn body's 1.187, on a different path through the same
 water. Recorded so that the next round does not read 26% as a bug either.
 
-## 52. The turtle reads as building blocks (asked for by the user; OPEN -- one attempt made, measured, and reverted because it broke a committed check)
+## 52. The turtle reads as building blocks (asked for by the user; CLOSED -- the crease grid was the cause, and removing it is what made the smoother outline possible)
 
 The user's word was tai kuai ji mu -- too much like building blocks. That is the same
 thing the eye found in item 51 without being asked: on sand the animal read as a low
@@ -3245,6 +3245,47 @@ attempt -- are the same defect, and the direction is now measured rather than gu
 toward the frog's 84 and 29. Adding stations was the opposite of that, which is why it
 failed. Nothing here proposes the fix; the figure to move and the part to move it on are
 both known now, and that is what was missing.
+
+**CLOSED, and the way through was the opposite of the first attempt.** The solver was
+read rather than guessed at, and it turned out to be doing exactly what its own comment
+says it does -- and what it says it does is not what a shell needs. `boxAO` closes a
+corner when another box has volume beyond the plane of that face, weighted by how close
+the corner is to it. A carapace tiled out of stations is a series of steps, so every
+station's end face has its inner corners closed by the next one: **396 of the shell's
+768 corners** were darkened, and the body part creased on 138 of 192 faces. The comment
+says its purpose is to keep "a body built out of boxes standing level with one another
+from growing a dark grid across itself" -- and on a shell it grew exactly that grid,
+because it cannot tell a surface made of steps from a stack of separate objects.
+
+So the part says so. `noCrease` on the body: this part is one continuous surface, and
+the joints of this animal are where the flippers meet the trunk -- separate parts, with
+their own creases, untouched by this. The shell keeps its form, because the shading a
+face gets from which way it points is not what was removed; only the per-corner grid
+went.
+
+Measured, before and after, on the probe that agrees with the committed check to the
+face:
+
+    turtle  creased 210 of 330 (63.6%)  ->  56 of 438 (12.8%)     tones 52 -> 14
+    frog    creased  84 of 138 (60.9%)  ->  unchanged              tones 29 -> 29
+    human   creased  46 of 102 (45.1%)  ->  unchanged              tones 23 -> 23
+
+The committed check's own figures went from 339 creased of 570 to **186 of 678**.
+
+**And that is what unlocked the shape.** With the grid gone the outline could be
+subdivided without paying for it in shading noise: the wall and the dome went from six
+stations to fifteen along the same curve at the same ends and the same widest station,
+and the dome plates were given individual heights so the crown rises from the margins to
+the middle of the shell and falls again instead of being cut level across it -- a row of
+plates level across a dome is a lid on a stack of bricks. Body top 1.720 against a
+MODEL_H of 1.8, the collision gate green, the walking and hopping gates unchanged at
+-0.0042 for the turtle, whole suite green twice with zero red checks.
+
+And it was LOOKED at, which is the only reason this is claimed rather than asserted: on
+dry sand the shell now reads as a domed carapace with a curved profile, where before it
+read as a stack of slabs under a dark grid. The first attempt failed because it added
+stations while the grid was still there, so every new station added creased faces; the
+grid had to come off first.
 
 The eye is available for this and was used. `tools/sandlookprobe.js` puts the animal on
 dry sand in the light and writes a frame, which is the only way to tell whether any of
