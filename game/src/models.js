@@ -490,13 +490,13 @@
            cycle) and they hold the swept pose the water puts them in, and they
            carry nothing: no `stands`, and no stroke of their own. */
         { name: 'rearL', parent: 'body', pivot: [-1.25, 0.5, -1.4], anim: 'walk', sign: 1,
-          stride: 0.25, swimPose: [0, 0, -0.14], boxes: [
+          stride: 0.25, rudder: 1, swimPose: [0, 0, -0.14], boxes: [
             [-1.5, 0.12, -1.45, 0.45, 0.22, 0.6, '#3a4630'],      // the root, against the shell's rear flank
             [-1.75, 0.12, -2.0, 0.4, 0.16, 0.65, '#3a4630'],      // and a plate running aft from it,
             [-1.8, 0.12, -2.75, 0.3, 0.16, 0.75, '#3a4630']       // past the last marginal, at an angle
           ] },
         { name: 'rearR', parent: 'body', pivot: [1.25, 0.5, -1.4], anim: 'walk', sign: -1,
-          stride: 0.25, swimPose: [0, 0, 0.14], boxes: [
+          stride: 0.25, rudder: 1, swimPose: [0, 0, 0.14], boxes: [
             [1.05, 0.12, -1.45, 0.45, 0.22, 0.6, '#3a4630'],
             [1.35, 0.12, -2.0, 0.4, 0.16, 0.65, '#3a4630'],
             [1.5, 0.12, -2.75, 0.3, 0.16, 0.75, '#3a4630']
@@ -744,6 +744,39 @@
      whip. See the `turn` term in the swimKick branch of partAngles. */
   const TURN_KICK = 0.7;
   const TURN_FULL = 0.9;  // rad/s of heading
+  /* How far a **rudder** answers the turn, and why it is a fourth number rather
+     than another share of TURN_KICK. The three branches above all split the turn
+     between the two sides of the body -- the outside leg kicks harder, the
+     outside wing carries more water -- because a leg and a wing are a pair that
+     work independently. A rudder is not that. A rudder is **one surface**, and
+     the two flippers of it move together or not at all: scissoring them would be
+     a pair of paddles, and this is the tail of an animal that steers. So the
+     turn is read here without the `sign` mirror the other three multiply by, and
+     both flippers take the same angle.
+     What was wrong before this existed: nothing. The `swimPose` branch -- the one
+     these flippers run -- was the only swim path that never read `turn` at all,
+     so the rear flippers of the sea turtle presented exactly the same angle to
+     the water whether the animal was gliding, going straight, or carving its
+     widest arc. Read off the matrices the draw uploads: the blade of `rearL` sat
+     at **-56.9 deg** in all four states -- gliding, straight, and a turn of 0.6
+     rad/s in each direction -- and carried the same **0.143 m/s** of water in a
+     turn as it did going straight. The row says this animal turns at 0.6 rad/s
+     "the way a barn door swings", docs/03 calls these flippers rudders, and the
+     check that holds them to it is named `the rear flippers are rudders and not
+     hind legs` -- and they were rigid. Every part of the turn was being made by
+     the wings alone, with a dead tail dragging behind it, which is the turn read
+     as slid through rather than caused.
+     The direction is the one that makes the turn caused rather than slid: a
+     positive rate of heading swings the stern the other way, so the flippers
+     sweep **into** the swing and push the stern round, the way a rudder that is
+     being steered does. `ry` is that axis -- read off rotY itself, a positive
+     turn about it carries a blade that trails aft (-Z) toward -X, so the sweep
+     is negated here to drive the stern the other way. The angle is small on
+     purpose and is not a stroke: these flippers carry no weight and push no
+     water along the body, and a tail that flapped as hard as the wings would be
+     a different animal. It is the few degrees a trailing surface takes up when
+     the body it hangs from is being swung. */
+  const RUDDER = 0.30;   // rad of sweep at TURN_FULL of heading
   /* The fold of the knee is the recovery and not the push, and a breaststroke
      recovers both legs together -- that is what makes it one stroke rather than
      two legs going up and down -- so the turn takes only this share of its
@@ -1375,6 +1408,21 @@
       } else if (p.swimPose) {
         const f = Math.max(swim, held);
         rx = p.swimPose[0] * f; ry = p.swimPose[1] * f; rz = p.swimPose[2] * f;
+        /* A rudder answers the turn; a pose does not. This branch is shared by
+           the sea turtle's rear flippers and the frog's front legs and ankles,
+           and only the first of those is a steering surface -- a frog's front
+           legs are folded along its body and answer nothing, and reading a turn
+           into them would swing a pair of legs that were never meant to steer.
+           So the flag is on the part: `rudder` says this one is a surface, and
+           the sweep is taken without the `sign` mirror the other three swim
+           branches multiply by, because a rudder is one surface and its two
+           flippers move together. See RUDDER above for what was measured before
+           this existed: the blade sat at the same angle in a turn as going
+           straight, in both directions of the turn. */
+        if (p.rudder) {
+          const tn = Math.max(-1, Math.min(1, turn / TURN_FULL));
+          ry -= RUDDER * tn * f;
+        }
         gait = 0;
       } else if (anim === 'bob') {
         dy = a[4] * amp;                // the body rides the drive, not the clock
@@ -1475,6 +1523,7 @@
      play.js reads the arc off the matrices and reads this table to know what it
      was looking at; nothing there holds a copy of the numbers. */
   N.FLAP_RATE = FLAP_RATE;
+  N.RUDDER = RUDDER;
   N.gaitStride = gaitStride;
   N.walkMove = walkMove;
   /* the other half of the law, for anything that has to know when a foot is on

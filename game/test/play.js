@@ -18665,6 +18665,45 @@ What was measured before any of this was fixed, over 180 frames of walking
     out.turnHanded = +(stt.turn || 0).toFixed(3);
     out.turnAsDrawn = cycle(stt, {}, 2);
     out.turnFlipped = cycle(stt, { turn: -(stt.turn || 0) }, 2);
+    /* The rudder, off the same state a turning body is handed and the same
+       matrices the draw uploads. The check above asks the WINGS to differ in a
+       turn, because a pair of wings is two surfaces that work independently; the
+       question asked of these two flippers is the opposite -- that they are ONE
+       surface and move together. Measured at the tip of each blade, the corner
+       furthest aft, and measured SIGNED: `sign` is deliberately not used here and
+       abs() is deliberately not taken on the lateral component, because either
+       one mirrors the left flipper against the right by construction and would
+       then call a scissor a rudder. Read with abs the first time this was
+       measured it reported the two blades going opposite ways (-68.3 deg against
+       -45.5), which is what a pair of paddles does and not what this is. */
+    const rudderTip = (e) => {
+      let best = null, bz = 1e9;
+      for (const c of corners(e)) if (c[2] < bz) { bz = c[2]; best = c; }
+      return best;
+    };
+    const rudderAt = (nm, tv) => {
+      const e = by[nm];
+      const st = Object.assign({}, stt, { turn: tv, _loc: {} });
+      return apply(N.partMatrix(N.M4.create(), N.M4.create(), e, st, parts), rudderTip(e))[0] * SC;
+    };
+    const rudderNames = parts.filter(e => e.part.rudder).map(e => e.part.name);
+    out.rudder = { parts: rudderNames };
+    if (rudderNames.length < 2) out.rudder.error = 'this model has no rudder pair';
+    else {
+      const t = stt.turn || 0;
+      const at = (tv) => { const r = {}; for (const nm of rudderNames) r[nm] = +rudderAt(nm, tv).toFixed(4); return r; };
+      out.rudder.straight = at(0);
+      out.rudder.turn = at(t);
+      out.rudder.flipped = at(-t);
+      out.rudder.signed = {};
+      for (const nm of rudderNames) out.rudder.signed[nm] = {
+        toTurn: +(out.rudder.turn[nm] - out.rudder.straight[nm]).toFixed(4),
+        toFlipped: +(out.rudder.flipped[nm] - out.rudder.straight[nm]).toFixed(4) };
+      /* the span between the two tips: a rudder keeps it, and a scissor spends it */
+      const gapAt = (k) => +(Math.abs(out.rudder[k][rudderNames[0]]) +
+        Math.abs(out.rudder[k][rudderNames[1]])).toFixed(4);
+      out.rudder.gap = { straight: gapAt('straight'), turn: gapAt('turn'), flipped: gapAt('flipped') };
+    }
     N.partMatrix = pm;
     back();
     return out;
@@ -18708,6 +18747,26 @@ What was measured before any of this was fixed, over 180 frames of walking
     Math.abs(tA.waterPerS - fB.waterPerS) < 1e-9 &&
     Math.abs(tB.waterPerS - fA.waterPerS) < 1e-9,
     { turn: flap.turnHanded, asDrawn: flap.turnAsDrawn, flipped: flap.turnFlipped });
+  /* And the tail is not dead weight. The check above is about a pair that works
+     independently; this one is about the one surface behind it, and the two
+     questions are opposite on purpose. What was measured before the rudder
+     existed: the blade of each rear flipper sat at the same angle to the water
+     gliding, going straight, and turning 0.6 rad/s either way, so the whole of
+     the animal's turn was made by the wings with a rigid tail trailing -- the
+     turn slid through rather than caused. Now both tips travel the same SIGNED
+     way, the span between them is kept rather than spent, and the sweep reverses
+     with the turn. A rudder that moved the two flippers oppositely would be a
+     pair of paddles, which is what the `sign` mirror would have built here. */
+  const ru = flap.rudder, ruS = ru && ru.signed;
+  const ruNames = ru && ru.parts || [];
+  check('the rear flippers are one rudder and not a pair of paddles: both tips travel the same signed way in a turn, the span between them is kept, and the sweep reverses when the turn does',
+    ru && !ru.error && ruS && ruNames.every(nm =>
+      ruS[nm].toTurn !== 0 && Math.abs(ruS[nm].toTurn) > 0.005 &&
+      ruS[nm].toTurn * ruS[nm].toFlipped < 0 &&
+      Math.sign(ruS[nm].toTurn) === Math.sign(ruS[ruNames[0]].toTurn)) &&
+    ru.gap && Math.abs(ru.gap.turn - ru.gap.straight) < 0.02 &&
+    Math.abs(ru.gap.flipped - ru.gap.straight) < 0.02,
+    ru);
   check('the span only appears when the wings are moving: the body as carved reaches less far across itself than the top of a stroke does, and both are outside the box the world enforces',
     flap.stroke && flap.carved && flap.idle &&
     flap.stroke.body.halfAcross > flap.idle.body.halfAcross &&
