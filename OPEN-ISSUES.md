@@ -3179,6 +3179,19 @@ with the tones held down, moving the OUTLINE (where each station begins and ends
 how the dome rises) rather than the NUMBER of stations. The tone count is the number to
 watch: that check prints it, and 67 is the figure that failed.
 
+**And the baseline says the opposite of what the first attempt assumed.** Read off the
+committed tree, the three bodies shade in 23 tones for the human, **29** for the frog and
+**52** for the turtle. So the turtle is not a clean body that was made noisy by being
+subdivided -- it is already the noisiest of the three by nearly a factor of two, and it
+was sitting only 15 tones under the limit that rejected the subdivision. Which means the
+complaint and the check may be pointing at the SAME defect from opposite sides: a body
+whose form is broken up by shading noise does not read as one smooth animal, and a mass
+of separately-shaded slabs is exactly what "looks like building blocks" describes. The
+direction worth trying is therefore **fewer** distinct faces on the shell, not more --
+fewer stations, or stations that share a tone -- and the figure to drive down is 52,
+toward the frog's 29, not up from it. That is the opposite of the first attempt, and it
+is why the first attempt failed.
+
 The eye is available for this and was used. `tools/sandlookprobe.js` puts the animal on
 dry sand in the light and writes a frame, which is the only way to tell whether any of
 this worked -- and it is what showed the dome rising before the check was ever run.
