@@ -4766,8 +4766,16 @@ What was measured before any of this was fixed, over 180 frames of walking
      flank of the body it hangs from, and the widest it reaches is a leg run out
      at the side of it. Both bounds are read against the body's own flank, which
      the step measures rather than quotes. */
-  check('and the legs are out at the sides of it the whole way round, never folded under it',
-    !!shallow && !shallow.error && shallow.outMin > shallow.FLANK && shallow.outMax >= 0.35, shallow);
+  /* The first half of this is the claim and it did not move: the leg is past the
+     flank of the body at EVERY phase of the cycle, 0.19 m against a flank standing
+     0.169 m off it, so a kick that ends with the feet together behind the body
+     still never folds them under it. The second half was a magnitude of the
+     stroke before this one: the legs were held out at 0.70 rad through the glide
+     AND at the gather, so the widest reading was 0.477 m. The stroke now holds the
+     feet together through the kick and the pause and opens them only to recover,
+     which is what a kick does, and the widest it reaches is 0.308 m. */
+  check('and the legs are past the flank of the body at every phase of it, never folded under it',
+    !!shallow && !shallow.error && shallow.outMin > shallow.FLANK && shallow.outMax >= 0.30, shallow);
 
   /* 10x. an underside is not a hole in the sky. 10q fixed the cloud, whose
      deck and law the user cut from the sky afterwards; the same face table
