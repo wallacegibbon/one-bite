@@ -3192,6 +3192,25 @@ fewer stations, or stations that share a tone -- and the figure to drive down is
 toward the frog's 29, not up from it. That is the opposite of the first attempt, and it
 is why the first attempt failed.
 
+**What the number actually is, so the next attempt does not have to reverse-engineer
+it.** The tone count is not a count of colours in the model: the step reads the built
+mesh and puts every vertex's first channel into a set, so it is the number of distinct
+shaded values the GPU is handed -- six authored colours spread across however many
+distinct shadings they land on. The figure the check actually holds is not the tone
+count either, it is `creasedFaces`, the faces whose own vertices shade by more than
+0.02 across the face, with `worstRatio` beside it. A face that shades unevenly IS a
+crease, and the check's whole claim is that creases belong at joints. So subdividing a
+large flat surface adds faces that each shade unevenly, which is the smear the check
+was written to catch -- the failure was never about the tone count being large, it was
+about it being large in the wrong place.
+
+That reframes the attempt once more and more favourably: the shell's problem may not be
+its station count at all, but that its large flat sides are being shaded unevenly to
+begin with. A turtle whose flanks shade smoothly would read as one mass however many
+stations it has, and the fix would be in how the mesh is built rather than in how the
+animal is carved. Nothing in this item has tested that, and it is the first thing worth
+testing.
+
 The eye is available for this and was used. `tools/sandlookprobe.js` puts the animal on
 dry sand in the light and writes a frame, which is the only way to tell whether any of
 this worked -- and it is what showed the dome rising before the check was ever run.
