@@ -2834,57 +2834,72 @@ somewhere in its pose, now from the gait and the stroke rather than from the rud
 it has not been attributed. That is the next question this scan leaves open, and it is a
 smaller one than the 0.40 that was here.
 
-## 49. The sea turtle's pose is animated three times faster than its body travels, and it covers no ground on 44% of its frames (OPEN -- measured here so the next round does not have to take it again)
+## 49. The sea turtle is erratic where the frog is not: it covers 73% of the ground its own speed claims, and on some runs nearly all of it (OPEN -- and the first version of this item was WRONG, see below)
 
-Found by the same scan, one step further out than 48. The scan was asking how far a
-drawn pose moves in one frame; this is what it turned up when the signals were all
-eased and the remaining jumps were attributed to the gait.
+**The first version of this item said the turtle's pose was animated three times
+faster than its body travels. That was wrong, and it is worth more as a correction
+than the finding replaced it, because the mistake is a method one.**
 
-Two animals, same world, same seed, same placement rule (the deepest column in the
-authored square, one body-height above its bed), same 1200 frames, body not touched
-after placement:
+Two things were wrong with it. It compared the **mean** ground per frame against the
+**final** speed times dt, which is not a like-for-like comparison -- the body's speed
+was not its final speed for most of the run. And, worse, it was measured from **one
+run of a creature whose yaw, t, phase, pause, dive depth, dive rate and pace are all
+drawn from `Math.random()` in its constructor** (`entities.js`, the `Creature`
+constructor). A single run is one draw from a distribution, not a measurement. The
+proof is in this session: two probes, same seed, same placement, same 1200 frames,
+reported 321 blocked frames of 1199 and then **4 of 1800**. Nothing about the game had
+changed between them.
 
-| | frog | sea turtle |
-|---|---|---|
-| frames covering no ground | 2.1% | **44.0%** |
-| ground per frame, mean | 0.03856 m | **0.01255 m** |
-| what its own `speed` claims | 0.03938 m | 0.03895 m |
+So the question was asked again over twelve trials of thirty seconds each, deepest
+column in the authored square, body not touched after placement:
 
-Over 2400 frames (40 s) the frog travels **53.57 m** and the turtle **4.52 m**.
+    frog     travel 47.79 m  sd  3.08   (40.57 - 50.99)
+    turtle   travel 14.27 m  sd 13.96   ( 3.93 - 47.46)
 
-The frog's mean ground per frame **is** what its `speed` claims -- 0.03856 against
-0.03938, the difference being the frames it is paused. The turtle's is not: its
-`speed` claims 0.03895 and its body covers 0.01255, **three times less**, and it is
-stationary on 44% of frames while its `speed` is nonzero on 94.8% of them.
+    frog     ground/claim 0.997  sd 0.008   frames claiming but not covering  0.3%
+    turtle   ground/claim 0.733  sd 0.341   frames claiming but not covering 23.6%
 
-That second number is the one that matters for the animals. `speed` is what the draw
-turns into `move` (`walkMove(speed, sp.speed)`), the gait's amplitude, and into the
-stride's phase advance -- so the turtle's flippers are being swung at a rate its body
-is not travelling at. That is the same class of defect the movement chapter already
-records for the walk cycle ("a foot was travelling along the ground at **3.0 m/s**
-while its body went past at **4.1**: ... the whole animal was skating on grass"), and
-it was fixed there for the legs by making the ground keep the time. Nothing has asked
-the same question of an animal in water.
+`ground/claim` is ground actually covered over `(speed * dt)`, the two series summed
+over the run -- the honest form of the comparison the first version botched.
 
-**What is NOT established, and why no fix was shipped.** The turtle ends the run
-standing exactly on its errand target (45.0, 107.4) with `pause` 0.50 and `state`
-`wander`, and the frog ends 6.6 m from its own. So part of this may simply be an
-animal that arrives and parks while the frog is still crossing the lake -- which would
-be correct behaviour and not a defect at all. Two readings were taken and neither
-settles it: `speed` is exactly 0 on only 5.2% of frames (so it is not a body that has
-stopped asking), and the largest one-frame step of `speed` is **2.847 m/s** with
-`move` stepping the whole of its range behind it, on 22 frames in 2400 -- so whatever
-the cause, the pose amplitude does jump with it.
+**What that says.** The frog's median frame covers exactly what it claims
+(`moved/claim` median 1.000, p10 1.000, p90 1.000) and it is almost never stationary.
+The turtle's median frame **also** covers exactly what it claims -- median 1.000 -- so
+there is no uniform drag and the "three times faster" reading was never right. What
+the turtle has is **variance**: its standard deviation of travel is equal to its mean,
+its `ground/claim` runs from 0.154 to 0.999 across trials, and its share of blocked
+frames runs from 0.1% to **81.1%**. Some runs it crosses the lake perfectly; some runs
+it is stuck almost the whole time. The frog never is.
 
-The candidates, in the order they would be checked: the errand picker choosing targets
-the body is already at (its `tx`/`tz` sit on its own position at the end of the run);
-the water branch's `carried`/`ask` answer for an `amphibian` in a column its `habitat`
-does not name -- this turtle's is `['sandbar', 'cay']` and the column asked for is
-open lake; and whether `spd` should be the ground actually covered rather than the
-speed asked for, which is the question the walk cycle was already answered for.
+**What is NOT established -- the mechanism.** On the worst trials the blocked frames
+are not collisions: nothing solid lies ahead of the body and nothing stands over it
+(0 of 486 and 0 of 817 respectively). `arcV` is 0 on them, so `spd` comes from `ask`,
+and `ask` is zeroed inside 0.8 m of the target (`if (d > 0.8 || inArc)`). Yet the body
+claims its cruising rate and covers nothing. Two shapes show up and neither explains
+the other: the errand target sitting on the body's own position with `pause` 0.5 --
+which is what the "nowhere to go, so target myself" line writes -- and the target
+**195 m away** with the body claiming 2.86 m/s and not moving. `pause` does not gate
+the movement, so the first shape does not account for the second.
 
-The instruments are `tools/turtlestuck-probe.js` and `tools/speedjump-probe.js` by the
-rule in `.gitignore` (written freely, never committed); what they measured is here.
+The candidates, in the order they would be checked: what the water branch does with
+`spd` for an `amphibian` in a column its `habitat` does not name (this row is
+`['sandbar', 'cay']` and the column asked for is open lake); whether the horizontal
+resolver is being asked a question the water branch has already answered differently;
+and whether `spd` should be the ground actually covered rather than the ground asked
+for -- the question the walk cycle was already answered for, by making the ground keep
+the time.
+
+**What to carry forward, which is the part worth keeping.** Any measurement of an
+animal in this project has to either pin the creature's random state the way
+`game/test/play.js` pins `phase`, `t`, `gait`, `speed` and `bend` before it films a
+body, or run enough trials to report a spread. A single run of an unpinned creature
+will happily report a defect that the next run does not have, and this session shipped
+one to the ledger before catching it.
+
+The instruments are `tools/turtletrials-probe.js` (the twelve trials),
+`tools/turtleworst-probe.js` (the diagnosis of a bad trial) and
+`tools/speedmatch-probe.js` (the like-for-like comparison), kept out of the tree by
+the rule in `.gitignore`.
 
 ## Key facts a new session needs
 
