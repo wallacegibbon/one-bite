@@ -3037,6 +3037,56 @@ The instruments are `tools/signalscan-probe.js` (the sweep), `tools/movesnap-pro
 (the attribution), `tools/formspeed-probe.js` (the worn forms) and
 `tools/hoptilt-probe.js` (the hop), kept out of the tree by the rule in `.gitignore`.
 
+## 51. The eye works and was used: what the animals actually look like on the frame, and what it could not settle (partly closed -- the capability is confirmed; the turtle's read is not)
+
+Every round of this project has ended with the same honest gap: all the conclusions are
+read off matrices and angles, and none of them have been looked at. That is now half
+closed, and the way it closed is worth recording because the obstacle was assumed rather
+than tested.
+
+**The capability works.** `game/test/shots.js` and the desk probes write PNGs with
+`page.screenshot({ path })`, and those files can be read back and looked at directly.
+Nothing about the project required a human eye for this; the gap was that nobody had
+tried. Two things were believed and are worth unbelieving: that `canvas.toDataURL()`
+yields a usable frame (it does not -- it comes back blank, and `page.screenshot` is the
+route), and that looking was impossible from here.
+
+**What the turtle looks like.** Filmed from the flank under water it is a **dark
+silhouette** -- a body, a neck-like protrusion and flat plates, all near-black against
+dark water. At this light and at this bearing the limb detail does not resolve, which is
+the same conclusion an earlier round reached by inference and which is now confirmed by
+looking: **the water is too dark to read a stroke in.** The behind bearing lost the
+animal out of frame entirely, so the rudder could not be seen from behind either.
+
+On dry sand, lit, at 07:06, from the flank, the turtle reads as a **low dark mass with a
+neck**: a wide boxy shell, flat plates lying under and around it, and a protrusion to
+one side. I want to be precise about the strength of this, because it is one frame at
+one bearing at a dim hour: **I could not confidently identify it as a sea turtle**, and
+that is a weaker claim than "it is wrong". It is the claim that a reader shown that
+frame might ask what animal it is, and that no measurement in this project would have
+told me.
+
+**One thing looking ruled out, cheaply.** Three frames of a turtle that is not moving
+(`move` 0, `gait` 0) came back as **two** distinct files, not one -- so a body standing
+still is still being drawn differently frame to frame. That is the idle part on its own
+clock (`nod` at `sin(t*1.9)`, and the idle ride), which is what the chapter says it
+should be, so it is a confirmation rather than a defect. It is recorded because it is
+the kind of thing that would otherwise be re-investigated.
+
+**What is still not settled, and cannot be by a still.** Item 50's question -- whether
+0.5411 rad of wing in one frame reads as a flipper blurring or as a flipper working --
+is a question about motion, and a still frame cannot answer it. What a sequence can do
+is be differenced: the pixel distance between two adjacent frames of a moving animal is
+what the eye actually receives, and it has never been measured for any body in this
+project. That is the next instrument worth building, and it is cheap: film N consecutive
+frames at a known dt, difference them, and compare the turtle's stride against the
+frog's hop. Until that exists, the angle figures in item 50 stand on their own and the
+question stands open.
+
+The frames are in `/tmp/look-*.png`, which is outside the tree; the probes that made
+them are `tools/turtlelookprobe.js` and `tools/sandlookprobe.js`, gitignored by the rule
+in `.gitignore`.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
