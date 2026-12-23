@@ -2981,6 +2981,62 @@ The instruments are `tools/turtletrials-probe.js` (the twelve trials),
 `tools/speedmatch-probe.js` (the like-for-like comparison), kept out of the tree by
 the rule in `.gitignore`.
 
+## 50. The gait amplitude steps by its whole range when an animal starts or stops, and the turtle's largest single-frame pose change is the swing itself (OPEN -- measured, with the fix ruled out for now and why)
+
+The scan that found the last four fixes was "is any signal the draw reads discontinuous?"
+Extended to every field the draw reads -- `speed`, `move`, `held`, `stroking`, `bend`,
+`bank`, `tilt`, `airAmt`, `crouch`, `squash`, `gait`, `y`, `yaw` -- over 1800 frames of
+each animal, six trials each. Three of them are now eased to their allowance
+(`held`/`stroking` 0.0952, `bend` 0.065-0.085) and four are exactly 0 (`airAmt`,
+`crouch`, `squash`, `gait` never steps at all). Two are not.
+
+**`move` -- the amplitude of the whole walk cycle -- steps by its whole range.** It is
+`N.walkMove(c.speed, c.sp.speed)`, a pure function the draw computes each frame, and
+`speed` is 0 or full because the resolver's step is all-or-nothing: it either puts the
+body the whole `span` or refuses. So the amplitude goes 0 to 1 in one frame when an
+animal starts and 1 to 0 when it stops. Measured over six 1800-frame trials: more than
+half the range in one frame on **0.79%** of the turtle's frames (85 of 10800, about one
+a minute) and **0.09%** of the frog's (10 of 10800). Attributing the drawn pose frame by
+frame, a `move` step of 1.000 is worth **0.4255 rad** on a turtle wing and 0.624 is worth
+0.2275 -- so this is not a rounding, it is half a radian of wing in 1/60 s.
+
+**Why no fix shipped.** Easing `speed` itself is the root fix and it is not safe: the
+stride's phase advance reads it (`walkGait` takes `min(ground covered, spd * dt)`), so a
+speed that lags the ground would slide the feet -- the exact law the movement chapter
+spent a round buying. Easing the amplitude the draw reads instead means the draw and
+`walkGait` read two different figures for the same thing, which is the "one number in
+two places" this project keeps paying for. Neither is a reason to leave it alone
+forever, but both are reasons not to do it on a 0.79% snap without someone watching the
+stride law while it happens.
+
+**The other finding, which is bigger and older.** The turtle's largest single-frame pose
+change is **0.5411 rad** on `wingL`, and it is NOT a signal: `move` did not step and
+`speed` did not move on that frame. It is the swing itself. What is *not* wrong is the
+stride law -- measured, the turtle's one stride is worth 0.1373 / 0.2854 / 0.6679 m at
+`move` 0.2 / 0.42 / 1.0 and gives a step rate of **2.11-2.17** a second against the
+human's 2.41-2.48, which is the law holding. So what is left is the shape of the swing:
+`footAt` runs +1 to -1 in a straight line through the stance, the stance is 30-62% of a
+cycle, and the hip takes whatever angle puts the foot there -- which is a steep stretch
+of curve at the middle of a stance. Whether 0.54 rad in a frame reads as a flipper
+blurring or as a flipper working is a question about looking at it, and it has not been
+looked at.
+
+**Three things this scan settled as NOT defects, recorded so they are not re-investigated.**
+The frog has no gait at all and should not: every part of it carries `stride: 0`, so
+`gaitStride` answers 0.0000 and `walkGait` returns without advancing -- a hopper takes
+its ground in arcs, not strides. The body's pitch (`tilt`) is 0 through a whole hop for
+both animals, and that is the law rather than an omission: both bodies gate it on the
+water's hold, the player's and the animal's alike, and a frog's body staying level in
+flight is what a frog does. And the body you wear moves at its own record's speed in
+every form -- 4.489 m in three seconds as a person, **2.062 m** as the frog and 1.437 m
+as the turtle, against record speeds of 4.7, 1.8 and 1.45 -- which is the complaint the
+user made about turning into a frog and moving like a person, verified closed rather
+than assumed.
+
+The instruments are `tools/signalscan-probe.js` (the sweep), `tools/movesnap-probe.js`
+(the attribution), `tools/formspeed-probe.js` (the worn forms) and
+`tools/hoptilt-probe.js` (the hop), kept out of the tree by the rule in `.gitignore`.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
