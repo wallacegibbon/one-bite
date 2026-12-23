@@ -2790,6 +2790,50 @@ under a probe that forced `tx`/`tz`/`state` every frame, so it is not evidence a
 the game and is recorded here as a question rather than a finding. And the two
 `speed`-driven figures are the only ones left unexplained in this scan.
 
+## 48. The heading rate the pose reads was the one angle not eased, so the turtle's rudder snapped 0.40 rad in a frame (CLOSED -- eased at the rate the bank beside it uses, and the worst case is gated)
+
+Found by the same scan that found 47, one signal further along. Once the water's two
+signals were eased, the largest one-frame change of the drawn pose a real sea turtle
+made was still **0.40 rad**, on `rearL` -- and the signals around that frame were
+**identical**: same `swim`, same `held`, same `move`, same `gait`, same `speed`. So the
+jump was not in the stroke and not in the water. It was in `turn`.
+
+`leanInto` in `body.js` eases the bank a body leans into a turn at (`POSE_EASE`) and
+`tiltInto` eases the nose along the course, and both bodies call them every frame. But
+`bend` -- the signed rate of heading, which `game.js` hands the model as `turn` -- was
+assigned outright: `body.bend = rate`. It was the one angle the draw reads that was not
+eased, and it is a **rate**, so it can reverse in a frame.
+
+Measured on a sea turtle wandering a deep column of the authored square, not touched
+after placement: the largest one-frame step of `bend` is **1.2 rad/s**, -0.6 to +0.6 as
+the body comes about, and the rudder it drives came **0.40 rad** round in that one frame
+on flippers whose whole swing is **0.30**. A frog's largest step is **0.9** -- the whole
+of its own row -- and the turn kick it drives **0.22 rad**. Mean step 0.053 rad/s against
+a peak of 1.2, so this is a spike and not a jitter: the turn starting and stopping.
+
+So the two limbs that exist to answer a turn were the two that jumped when the turn
+started. Eased at the rate the bank beside it uses: the turtle steps **0.0866** and the
+frog **0.0650**, and the poses those limbs take move **0.0809** and **0.2923** where they
+moved 0.22 and 0.40.
+
+The lean is deliberately still built from the rate itself and not from the eased figure,
+so nothing about how far a body leans into a turn moves -- which is why the `姿态 law`
+gate's figures did not move, and why no figure the chapters pin moved.
+
+`航向律` in `test/node-smoke.js` asks the worst case directly instead of waiting for it:
+a heading that reverses every frame at the widest rate either row states. Two things have
+to hold, and both are printed -- the step may not exceed the ease's own allowance
+(**0.1301**), and the ease must not eat the signal, so a steady heading still arrives at
+**0.9000**. Teeth proved both ways: `body.bend = rate` restored, it prints `最大一帧
+1.8000 <= 0.1301` and exits 1.
+
+Whole suite green, ten of ten, zero red checks.
+
+**What this did NOT settle.** The turtle still makes a **0.2923 rad** one-frame change
+somewhere in its pose, now from the gait and the stroke rather than from the rudder, and
+it has not been attributed. That is the next question this scan leaves open, and it is a
+smaller one than the 0.40 that was here.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated

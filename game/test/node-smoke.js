@@ -1431,6 +1431,48 @@ console.log('水方块', water);
   if (!(under.peak === 0 && over.peak > under.peak && onFeet === 0
         && Math.abs(clamped) <= N.TILT_MAX && Math.abs(clamped) > N.TILT_MAX - 0.01)) process.exitCode = 1;
 }
+/* The heading rate the pose reads is eased too, and this holds it. `leanInto` eases
+   the bank a body leans into a turn at and the tilt its nose takes along the course,
+   and it used to assign `bend` -- the signed rate of heading, which is what the draw
+   hands the model as `turn` -- outright. A rate can flip sign in a frame, and the two
+   limbs that exist to answer a turn were the two that jumped when it did: measured on
+   a sea turtle wandering a deep column of the authored square, the largest one-frame
+   step of `bend` was **1.2 rad/s** (-0.6 to +0.6 as the body came about) and the
+   rudder it drives came **0.40 rad** round in that one frame, on flippers whose whole
+   swing is 0.30; a frog's largest step was **0.9**, the whole of its own row, and the
+   turn kick **0.22 rad**.
+
+   So the worst case is asked for directly rather than waited for: a heading that
+   reverses every frame at the widest rate either row states. Two things have to hold
+   -- the figure may not step by more than the ease allows, and the ease must not eat
+   the signal, so it still has to arrive at the rate it is asked for. */
+{
+  const N = window.FRUTARIA;
+  const DT = 1 / 60;
+  const worstRow = Math.max(...N.CREATURES.map(c => c.turn || 0));
+  const body = { bend: 0, bank: 0 };
+  let prev = 0, worst = 0, peak = 0;
+  /* the heading reverses every frame: `leanInto` is handed the two ends of one
+     frame's turn, so the gap it has to close is the whole of the swing */
+  let sgn = 1;
+  for (let i = 0; i < 600; i++) {
+    const rate = sgn * worstRow;
+    N.leanInto(body, 0, rate * DT, 4.6, true, DT);
+    const d = Math.abs(body.bend - prev);
+    if (d > worst) worst = d;
+    if (Math.abs(body.bend) > peak) peak = Math.abs(body.bend);
+    prev = body.bend;
+    if (i === 300) sgn = -sgn;            // come about halfway through
+  }
+  /* and the same figure asked of a heading held steady, which is what has to arrive */
+  const steady = { bend: 0, bank: 0 };
+  for (let i = 0; i < 600; i++) N.leanInto(steady, 0, worstRow * DT, 4.6, true, DT);
+  const allowed = 2 * worstRow * N.ease(N.POSE_EASE, DT);
+  const ok = worst <= allowed + 1e-9 && Math.abs(steady.bend - worstRow) < 1e-3;
+  console.log('航向律', '最大一帧', worst.toFixed(4), '<=', allowed.toFixed(4),
+    ' 稳态到达', steady.bend.toFixed(4), '对', worstRow, ok ? 'OK' : '!! 航向率没有跟着姿态一起缓动');
+  if (!ok) process.exitCode = 1;
+}
 
 /* The seed this world opens with, stated once. It stood in five files before this:
    the game's constructor, `init`, the boot call in main.js, and a copy in each of

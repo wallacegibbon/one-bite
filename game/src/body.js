@@ -46,7 +46,19 @@
   function leanInto(body, hd0, hd1, spd, carried, dt) {
     const raw = spd > BEND_SPD_MIN ? N.angleDelta(hd0, hd1) / Math.max(dt, 0.001) : 0;
     const rate = Math.abs(raw) < BEND_DEAD ? 0 : raw;
-    body.bend = rate;
+    /* Eased, at the rate the bank below it and the tilt beside it are eased at.
+       `bend` was the one angle the draw reads that was not: it is the signed rate
+       of heading, and a rate can flip sign in a frame. Measured on a sea turtle
+       wandering a deep column of the authored square, the largest one-frame step of
+       it is **1.2 rad/s** -- -0.6 to +0.6 as the body comes about -- and the rudder
+       it drives came **0.40 rad** round in that one frame, on a pair of flippers
+       whose whole swing is 0.30. A frog's largest step is **0.9**, the whole of its
+       own row, and the turn kick it drives **0.22 rad**. So the two limbs that
+       exist to answer a turn were the two that jumped when the turn started.
+       The lean below is still built from the rate itself and not from the eased
+       figure, so nothing about how far a body leans moves; what moves is only the
+       rate the pose is handed, which is the thing that was jumping. */
+    body.bend += (rate - body.bend) * N.ease(POSE_EASE, dt);
     const lean = carried
       ? Math.max(-BANK_MAX, Math.min(BANK_MAX, Math.atan(rate * spd / LEAN_G)))
       : 0;
