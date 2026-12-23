@@ -2912,14 +2912,33 @@ calls. To read `go`, `ground` or `riser` on a blocked frame you have to add the
 reading to `entities.js` itself, or lift the resolver out into `body.js` where it can
 be called -- which is the refactor this item would want anyway if it is to be gated.
 
-**The mechanism, found, and the fix.** The refusal is in `stand()`, and it is not a
-collision: on the blocked frames `standY` answers a surface at `y=14` while the body
-is at `y=13.22`, so `feet = floor(gy + 0.2)` lands on **14** and `solidAt(bx, 14, bz)`
-is true. The gap is 0.774 m against a `LIFT_REACH` of 1.6, so the lift check is not
-what fires -- the feet cell is. One refusal in one column of the body's rectangle makes
-`stand` false, `ground` null, `along` null, and the body takes no step. The signature
-was identical on every trial that got stuck: `gy=14`, `feet=14`, `y` between 13.22 and
-13.23.
+**The mechanism, found -- and a first reading of it that was wrong.** The refusal is in
+`stand()`, and it is not a collision with anything the body is standing in.
+
+The first reading of this said the body's own origin was inside rock, because `standY`
+answered 14 while the body was at 13.22 and `terrainY` returns the first `rockAt` cell
+plus one. **That is false, and it was checked rather than left standing:** over eight
+trials of each animal, 7200 frames apiece, the cell the body's origin is in is solid on
+**0** frames -- rock 0, foliage 0. A body in this game is never inside terrain.
+
+The refusing column is a **neighbour** of the body's own. `stand()` asks every column
+the body's rectangle spans, not the one under its centre, and on a captured frame the
+body stood at 45,107 while every refusal came from column **44,106** -- `standY` 14,
+`feet` 14, `solidAtFeet` true. One refusal in one column of that rectangle makes
+`stand` false, `ground` null, `along` null, and the body takes no step.
+
+And `terrainY` is doing what it says. It scans **down** from `floor(y + STAND_SCAN)`
+and returns the first `rockAt` cell plus one, so in a column that is solid above the
+scan height it answers a cell that is itself solid. For a body standing in the open
+that is the surface under its feet; for a column whose mass rises past the body it is a
+cell inside the rock, and `stand()` refusing the feet cell is then the correct answer
+to a different question -- **this is a face, not a floor.** So the resolver is not
+broken here.
+
+Which leaves the real question, and it is not a physics one: the animal does not find
+its way round the face. It spends **23.6%** of its frames asking to go somewhere it
+cannot, on runs where that reaches 81%. That is the errand picker and the contour, and
+it is where this item belongs next time it is taken up.
 
 But the *animal* defect was never the stuck body -- a body may legitimately be against
 something. It was that `this.speed` was handed `spd`, the rate the animal **asked**
