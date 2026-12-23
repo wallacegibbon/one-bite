@@ -3109,15 +3109,29 @@ environment's haze and veil are still converging on it. It is recorded because a
 that large in a first row will look like a defect to whoever runs this next, and it is
 not one.
 
-**What it has NOT yet measured, and the one thing standing in the way.** The body did not
-move through the lens: `speed` read 0 and `x` did not change across all fourteen frames,
-so there was no stride to difference. The 240-frame run-up that was supposed to bring it
-up to speed left it standing, which is the blocked-column case item 49 describes rather
-than a fault in the probe. Until the animal is actually crossing the frame -- a body in
-open water with somewhere to go, or the same on sand where it hauls -- item 50's
-question is still open, and the angle figures still stand on their own. The fix is a
-placement, not an instrument: pick the column by where the body can travel, not merely
-by where the water is deep.
+**What it has NOT yet measured, and what the second run added.** The probe now asks the
+placement question properly -- deep water AND open at the height the body occupies, in
+the direction it travels and either side -- and it **refuses to film** unless the body
+actually crossed the frame, which is the lesson of the first run built into the tool.
+
+It still refuses, for both animals. Placed in a column 8 deep with open water ahead, the
+body you wear covers **0.75 m** as the turtle and **1.25 m** as the frog over a 240-frame
+run-up with the forward key held, and then stands: `x` frozen and `speed` 0 for every
+frame filmed. So the instrument is finished and the question is still open.
+
+**An observation from that, offered as an observation and not as a finding.** On flat dry
+ground the same body covers 2.062 m in three seconds as the frog and 4.489 m as a person
+(item 50). Under water in the same run it covered 1.25 m in four. That is backwards
+against the animal's own row, which states a swim speed of **4.6** against a land speed of
+**1.8** -- a body built for water should be the faster of the two, and docs/03 says the
+sea's figure is over the frog's "because the wings are built for it". I am NOT claiming
+this is a defect: the probe drives the body with a held forward key and no steering, in
+the middle of a dive cycle that moves the body up and down on its own clock, and a body
+being carried toward its hang depth is not being measured for how fast it swims. It is
+written down because it is the kind of number that would be believed too easily, in
+either direction, and because whoever picks this up should measure the swim speed the way
+`docs/03` measures it -- over a window, on a body going somewhere -- before concluding
+either way.
 
 ## Key facts a new session needs
 
