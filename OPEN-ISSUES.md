@@ -3292,6 +3292,40 @@ dry sand in the light and writes a frame, which is the only way to tell whether 
 this worked -- and it is what showed the dome rising before the check was ever run.
 Both halves are gitignored by the rule in `.gitignore`.
 
+## 53. The turtle was checked against a real animal, and the first reading of that check was wrong (recorded so the correction is not re-made)
+
+The user pointed at `~/.agents/skills/browser-skill` and said reference material --
+images included -- was fair game. It was used, and it earned its place immediately.
+
+A green sea turtle from above (`Chelonia mydas`, Wikimedia) shows a fusiform carapace,
+widest forward of the middle and tapering to both ends, long blade-like front flippers
+swept back, and short broad rear flippers. Wikipedia's own text agrees on the body plan:
+"more fusiform ... tapering at both ends ... the streamlined body plan reduces friction
+and drag".
+
+**Measured against that, the first reading said the rear flippers were twice too long --
+0.49 of carapace length against a real 0.24 -- and that the fix was to shorten them.**
+That is wrong, and it is wrong in a way worth writing down: it measured the **box extent**
+of the part, and most of that box is **buried under the shell**. The rear flipper's boxes
+run 1.90 in z, but 1.60 of that is underneath the carapace and only **0.30 shows past its
+rear edge** -- 0.08 of carapace length, and roughly as wide as it is long, which is what
+a short broad paddle is. Shortening it on that reading would have made a correct animal
+worse.
+
+What the corrected measurement does say, and it is the only thing on the table: the
+carapace is **1.13** long to its width against a real animal's about **1.25**, so the
+shell is a little too broad for its length. That is a small difference, it would mean
+re-authoring every station of the shell, and nothing in this project is broken by it. It
+is recorded and NOT acted on, because acting on a proportion drawn from one photograph
+of one species is not a measurement.
+
+**The carry-forward, which is the point of the item.** A part's box extent is not the
+part. Any proportion taken off a voxel model has to ask what is VISIBLE -- what shows
+past the shell, what the eye is actually given -- and a number taken off the boxes alone
+will describe geometry the viewer never sees. That is the same class of mistake as
+measuring a mean against a final speed (item 49) and measuring one unpinned run (item 49
+again): the instrument was pointed at something that was not the thing being claimed.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
