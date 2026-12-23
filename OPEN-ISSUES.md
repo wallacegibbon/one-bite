@@ -2581,6 +2581,66 @@ rows were vacuous -- `held > 0.01` puts both sides of the comparison inside the 
 could only ever read zero -- which is why the law is stated about `held = 0` and only about
 `held = 0`.
 
+## 45. The chapters were audited for misleading, wrong and stale content, and the figures are sound -- but the rule that keeps them sound is discipline and not a check, and four figures lean on a source that is not committed or not run (open; the method is here so the next round does not rebuild it)
+
+The user asked for the whole set to be gone through, on the suspicion that it holds a lot of
+misleading, wrong and out-of-date content. That suspicion was right about this project and wrong
+about the chapters: the one proven case of stale text is in the LEDGER, and it is item 43 -- three
+items (41, 42, 43) were still saying the frog's swim fix had been reverted after `598012b` had landed
+it. Closed there. What follows is the audit of `docs/` itself.
+
+**What a committed check actually covers, and it is less than the chapters contain.** `docs-sync`
+parses the markdown TABLES -- zone, POI, creature (model, scale, motion, turn, alert, herd), rarity,
+the three storage tiers, cellar-tree, scale, the kinds the sea builds -- plus key bindings, the
+presence of every fruit, creature and plant, the eight chapters themselves, and a `CLAIMS` list of
+**43** figures, every one of them a fact about the world the data generates. The chapters hold
+**2285** figures in bold. So the tables and the world are checked, and the other ~2200 are held by
+the rule in this file's own preamble -- a figure belongs in a chapter only if a committed check
+prints it -- which nothing enforces.
+
+**What was run, and what it found.**
+
+*Names.* Every file path a chapter points at, and every bare `name.js` in backticks: **all of them
+exist**. The first pass of this reported 41 dead identifiers and every one was the scanner splitting
+`game/test/play.js` on the dot; that is recorded because a re-run will hit it again.
+
+*Constants.* Ten flagged, all ten false positives of a regex that only matched `const NAME = scalar`
+and missed `N.HUMAN_FORM`, `const FLAP = [`, and two constants sharing a line. The one that looked
+like a real mismatch was not: `FRAME_SHARE` is `2*atan(0.9/5.55)/(84 deg in rad)` = **0.21930** and
+the chapter quotes **0.2193**.
+
+*Figures.* Every bolded number in every chapter, matched on digits against every suite record in
+`/tmp` and every test and tool source, allowing the rounding a chapter is allowed to use. 2278 are
+printed. **85** are figures the chapter itself marks as the old reading, which is what they are for.
+**7** are presented as current and no run prints them, and each was read individually:
+
+  - `0.383` (03) -- `GRAVITY * dt` = 23/60 = 0.3833, the velocity one frame of gravity takes off a
+    launch, which is exactly what the sentence says it is. Arithmetic on two constants the chapter
+    names. Not a defect.
+  - `28.3 m` (07) -- is in `game/test/shots.js`. A committed check, which `all.sh` deliberately does
+    not run (`shots.js is not in here`), so its record is not in a log. Printed, but not in the run.
+  - `89.1`, `45.9` (07) -- the two mean-luma readings of the water-light fix, and the chapter marks
+    them **After**. Same category as the one above: a film measurement, in a suite the run skips.
+  - `925`, `893` (07) -- the census of what the POI pages name: 925 pages, 893 of them sand at
+    26.9-31.8 m out. **No check prints these and no test source contains the digits.** This is the
+    real gap: a world census in a chapter, held by nothing.
+  - `644` (07) -- cells that differ between two world trees with one removal, every one of them
+    cloud. Its only source anywhere in the tree is `tools/isleprobe.js`, which `.gitignore` excludes,
+    so it can never be re-printed. It is a record of a change that has already shipped, so it cannot
+    drift -- but by the rule as written it does not belong in a chapter without a check behind it.
+
+**So the honest summary is: the chapters are sound, and the rule is not.** Nothing in the build will
+tell you if `925` stops being 925, and nothing will tell you if a chapter pins a figure to a state
+that has since changed -- which is precisely how items 41 to 43 came to say a landed fix was out of
+the tree. The instrument is two scratch scans (`tools/doc-name-scan.js`, `tools/doc-fig-scan.js`, both
+matching the `*probe*`/`*-scan*` rule and so never committed, per the rule already in `.gitignore`);
+the method is short enough to rebuild and both of their false-positive traps are named above.
+
+**What would actually close this**, and is left undone rather than half-done: a check that holds a
+registry of the figures the chapters pin as current and fails when one stops appearing in a suite
+record. That is `docs-sync`'s `CLAIMS` list grown from 43 world figures to the animal and animation
+ones, and it is the difference between the rule being a habit and the rule being a gate.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
