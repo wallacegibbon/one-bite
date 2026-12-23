@@ -3119,19 +3119,28 @@ body you wear covers **0.75 m** as the turtle and **1.25 m** as the frog over a 
 run-up with the forward key held, and then stands: `x` frozen and `speed` 0 for every
 frame filmed. So the instrument is finished and the question is still open.
 
-**An observation from that, offered as an observation and not as a finding.** On flat dry
-ground the same body covers 2.062 m in three seconds as the frog and 4.489 m as a person
-(item 50). Under water in the same run it covered 1.25 m in four. That is backwards
-against the animal's own row, which states a swim speed of **4.6** against a land speed of
-**1.8** -- a body built for water should be the faster of the two, and docs/03 says the
-sea's figure is over the frog's "because the wings are built for it". I am NOT claiming
-this is a defect: the probe drives the body with a held forward key and no steering, in
-the middle of a dive cycle that moves the body up and down on its own clock, and a body
-being carried toward its hang depth is not being measured for how fast it swims. It is
-written down because it is the kind of number that would be believed too easily, in
-either direction, and because whoever picks this up should measure the swim speed the way
-`docs/03` measures it -- over a window, on a body going somewhere -- before concluding
-either way.
+**And the observation that run produced was WRONG, which is the useful part of it.** It
+looked as though the body were slower under water than on dry ground -- 1.25 m in four
+seconds against 2.062 m in three -- and that would have been backwards against a row
+stating a swim speed of 4.6 over a land speed of 1.8. Measured the way docs/03 measures
+it, over a twelve-second window on a straight heading, with the ground actually covered:
+
+    frog    dry land 0.521 m/s   deep water 1.187 m/s   (row: 1.8 land, 4.6 swim)
+    turtle  dry land 0.062 m/s   deep water 1.062 m/s   (row: 1.45 land, 6.4 swim)
+
+Water is the faster of the two for both animals -- by 2.3 times for the frog and by
+seventeen for the turtle -- which is the direction the row states. The earlier number
+was the stalled body from the paragraph above, not a swim: the probe had filmed a body
+that was not moving and read its stillness as a speed. That is the same mistake item 49's
+first version made in the other direction, a single unpinned run reported as a
+measurement, and it is why the observation was written down as an observation rather than
+as a finding.
+
+What those numbers do NOT say is that a body swims at its record's speed. It covers 26%
+of the frog's 4.6 and 17% of the turtle's 6.4, which is the `cruise * 0.42 * pace` ask
+and not a defect: `ask` has never been the record's figure, and docs/03 quotes wild frogs
+at 1.59-2.32 m/s against this worn body's 1.187, on a different path through the same
+water. Recorded so that the next round does not read 26% as a bug either.
 
 ## 52. The turtle reads as building blocks (asked for by the user; OPEN -- one attempt made, measured, and reverted because it broke a committed check)
 
