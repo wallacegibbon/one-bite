@@ -3219,6 +3219,33 @@ check wraps `MeshBuilder.prototype.upload` inside the page to catch it. So the p
 crease distribution has to be measured in the browser, either by widening that step or by
 filming the three bodies side by side -- not by a desk probe.
 
+**Measured, in the browser, and it settles the question.** `tools/creaseprobe.js` wraps
+`MeshBuilder.prototype.upload` inside the page the way the check does and reads the
+vertex data off the meshes it catches. It agrees with the committed check to the face:
+the check reports 570 faces and **339** creased on this tree, the probe reports 570 and
+**340** -- the one face of difference is the `v + 24 <= length` boundary in the probe,
+not a disagreement about the animal. So the split it prints is trustworthy:
+
+    human   46 creased of 102 faces   (45.1%)   23 tones
+    frog    84 creased of 138 faces   (60.9%)   29 tones
+    turtle 210 creased of 330 faces   (63.6%)   52 tones
+
+**One animal is two thirds of the shading noise in the whole game.** The turtle carries
+210 of the 339 creased faces, and its `body` part alone -- the shell, 32 boxes, 192
+faces -- is creased on **138 of 192 (71.9%)**, the worst single part of any body in the
+valley, with the frog's worst part sitting at 66.7% over seven boxes and the human's at
+83.3% over one. The shell is the largest part in the game and the noisiest, and those
+two facts are the same fact: thirty-two separately-shaded slabs laid end to end is
+thirty-two edges for the eye to read, and "looks like building blocks" is precisely what
+thirty-two edges looks like.
+
+So item 52's two halves -- the user's complaint and the check that rejected the first
+attempt -- are the same defect, and the direction is now measured rather than guessed:
+**fewer** distinct shadings on the shell, driven from 210 creased faces and 52 tones
+toward the frog's 84 and 29. Adding stations was the opposite of that, which is why it
+failed. Nothing here proposes the fix; the figure to move and the part to move it on are
+both known now, and that is what was missing.
+
 The eye is available for this and was used. `tools/sandlookprobe.js` puts the animal on
 dry sand in the light and writes a frame, which is the only way to tell whether any of
 this worked -- and it is what showed the dome rising before the check was ever run.
