@@ -1379,7 +1379,7 @@
          `held` as well as on the speed, so a body sitting still in shallow water
          keeps the pose its feet are for -- and it still sets the pose a stroke
          starts from. What it does not do is size the stroke. */
-      const amp = wings ? s1 : Math.max(s1, TREAD * (1 - s1));
+      const amp = wings ? s1 : Math.max(s1, TREAD * (1 - s1) * held);
       /* and the stroke itself this frame, read off the table. Going somewhere
          it is the full STROKE on its own clock. At a standstill it is not a
          stroke at all: a stroke carries a hold, the last 44 % of the cycle the
@@ -1590,6 +1590,10 @@
      was looking at; nothing there holds a copy of the numbers. */
   N.FLAP_RATE = FLAP_RATE;
   N.RUDDER = RUDDER;
+  /* the stroke's own clock, exported for the same reason FLAP_RATE is: a check that
+     wants to know how far a leg travels over one whole stroke has to walk one whole
+     stroke, and a copy of 4.2 in the test is a second number to keep in step */
+  N.SWIM_RATE = SWIM_RATE;
   N.gaitStride = gaitStride;
   N.walkMove = walkMove;
   /* the other half of the law, for anything that has to know when a foot is on

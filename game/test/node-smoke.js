@@ -163,6 +163,57 @@ const extents = (modelId, sc) => {
   console.log('行走穿地', notes.join(' | '), bad ? '!! ' + bad + ' 个身体走在地上之下' : 'OK');
   if (bad) process.exitCode = 1;
 }
+/* The tread belongs to the hold. `TREAD` is the floor under a stroke and its own
+   comment says what it is for: a body the water is holding up that is going
+   nowhere is not kicking at the lake, but it is not a statue either, so its legs
+   run the same table shrunken to the effort of staying in place. That is a
+   statement about the HOLD -- and the floor did not read it. It was
+   `max(s1, TREAD*(1-s1))`, so the instant a body's stroke signal crossed the
+   water gate the full floor appeared whether or not anything was holding the body
+   up, and the pose stepped: read off partAngles, a frog's thigh ran 0.0000 rad of
+   hip pitch on the land side of the gate and **0.19 rad** on the other side of
+   it, in one frame, because the amplitude went from nothing to 0.178.
+   A body wading a shore the water does not carry is exactly that case -- the
+   column is deep enough to wet it and not deep enough to hold it up, `held` is 0
+   there, and a wild frog driven along one of Mirrorlake's 138 such columns spends
+   a third of its frames past the gate with nothing holding it. So the floor is
+   multiplied by the hold now, which is what its own comment always said it was.
+   What it cost: nothing. Every figure the chapters pin is unchanged to the digit
+   -- swimming 0.333 m of sweep and 0.125 of rise, floating 0.037 and 0.014, the
+   land pose foot y 0.016 and knee 82.54 -- because every one of them is a body
+   the water holds, where `held` is 1 and the factor does nothing. What it bought
+   is the step collapsing: measured the same way, a body in water the water does
+   not carry spreads **0.0033 rad** of hip pitch at a crawl against the **0.0579**
+   it treads at when the water does hold it -- 5.7% of it, where before the factor
+   it was very nearly all of it -- while the same body crossing that column at
+   speed still strokes, and strokes 13 times what the tread is. */
+{
+  const N = window.FRUTARIA;
+  const th = N.MODELS.frog.parts.find(p => p.name === 'thighL');
+  const entry = { part: th, pivot: th.pivot };
+  const cyc = 2 * Math.PI / N.SWIM_RATE;
+  /* how far this part's hip pitch travels over one whole stroke, which is the
+     measure of whether it is stroking at all */
+  const spread = (o) => {
+    let lo = 1e9, hi = -1e9;
+    for (let i = 0; i <= 180; i++) {
+      const st = Object.assign({ t: 1.37 + (i / 180) * cyc, gait: 0, move: 0, air: 0,
+        crouch: 0, phase: 0, off: 0, swim: 0, held: 0, turn: 0 }, o);
+      const a = N.partAngles(entry, st, 0);
+      if (a.rx < lo) lo = a.rx;
+      if (a.rx > hi) hi = a.rx;
+    }
+    return hi - lo;
+  };
+  const tread = spread({ swim: 0, held: 1 });        // held up, going nowhere: it treads
+  const wade = spread({ swim: 0.011, held: 0 });     // not held up, barely moving
+  const cross = spread({ swim: 0.9, held: 0 });      // not held up, crossing it at speed
+  const ok = tread > 0 && wade < tread / 4 && cross > tread * 4;
+  console.log('踩水律', 'held=1 静止踩水', tread.toFixed(4),
+    ' held=0 浅水爬行', wade.toFixed(4), '占', (100 * wade / tread).toFixed(1) + '%',
+    ' held=0 浅水疾行', cross.toFixed(4), '倍', (cross / tread).toFixed(1), ok ? 'OK' : '!! 踩水floor没有跟着hold');
+  if (!ok) process.exitCode = 1;
+}
 /* Back-face culling is on for every draw the renderer makes (engine.js: the
    culler is enabled once, and only the selection highlight ever turns it off),
    and nothing in the game calls frontFace, so GL's own rule stands: a triangle
