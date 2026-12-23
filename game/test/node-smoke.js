@@ -163,6 +163,68 @@ const extents = (modelId, sc) => {
   console.log('行走穿地', notes.join(' | '), bad ? '!! ' + bad + ' 个身体走在地上之下' : 'OK');
   if (bad) process.exitCode = 1;
 }
+/* The same law asked of the HOP, which is the question the gate above does not ask:
+   it walks every body through a stride, and a frog does not walk. The `air` weight
+   is a different pose entirely and no stride gate sets it, so a body could put a
+   foot through the ground on the way up and the way down and nothing would say.
+   That is what happened -- 0.0041 m under on the landing and 0.0054 m under on the
+   launch (item 46) -- and the FOOT block's compensation now reads the air pose's
+   turn as well as the gait's, so this holds it.
+   Simulated with the game's own ease rather than a pose built by hand: `airAmt`
+   goes in at 7 a second and out at 11 (`airInto` in body.js), which is why `air`
+   is not 1 at a small `off` and why assuming it is gives the dip at the wrong
+   place. The body is thrown at the launch both bodies were measured making and
+   integrated under the game's gravity until it settles, and every part of every
+   body is asked for its lowest point against the ground under it. */
+{
+  const N = window.FRUTARIA, DT = 1 / 60, G = N.GRAVITY;
+  const scales = { human: N.HUMAN_FORM.scale };
+  for (const fruit of N.FRUITS) scales[fruit.creature] = N.CREATURE_BY_ID[fruit.creature].scale;
+  const apply = (m, q) => [m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12],
+    m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13],
+    m[2] * q[0] + m[6] * q[1] + m[10] * q[2] + m[14]];
+  let bad = 0;
+  const notes = [];
+  for (const modelId of Object.keys(scales)) {
+    const sc = scales[modelId];
+    const parts = N.MODELS[modelId].parts.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+    const H = N.MODEL_H[modelId] * sc;
+    const lowOf = (e, st) => {
+      const m = F.partMatrix(F.M4.create(), F.M4.create(), e, st, parts);
+      let lo = 1e9;
+      for (const b of e.part.boxes) for (const fx of [b[0], b[0] + b[3]])
+        for (const fy of [b[1], b[1] + b[4]]) for (const fz of [b[2], b[2] + b[5]])
+          lo = Math.min(lo, apply(m, [fx, fy, fz])[1] * sc);
+      return lo;
+    };
+    /* the two throws worth asking about: the full launch, and a small one, because
+       the dip is worst at a small `off` and a big hop spends less time there */
+    for (const v0 of [8.3, 2.0]) {
+      let air = 0, y = 0, vy = v0, worst = { w: 1e9 };
+      for (let i = 0; i < 300; i++) {
+        const want = y > 0.0005 ? 1 : 0;
+        air += (want - air) * Math.min(1, DT * (want ? 7 : 11));
+        vy -= G * DT; y += vy * DT;
+        if (y < 0) { y = 0; vy = 0; }
+        const off = Math.max(0, Math.min(1, y / H));
+        for (const e of parts) {
+          const st = { t: i * DT, gait: 0, move: 0, air, crouch: 0, phase: 0,
+            off, swim: 0, held: 0, turn: 0 };
+          const w = y + lowOf(e, st);
+          if (w < worst.w) worst = { w, part: e.part.name, off: +off.toFixed(3) };
+        }
+        if (i > 30 && y === 0 && vy === 0) break;
+      }
+      if (worst.w < -0.0005) {
+        bad++;
+        console.log('!! 跳跃穿地', modelId, worst.part, worst.w.toFixed(4), 'at off', worst.off);
+      }
+      notes.push(modelId + '@' + v0 + ' ' + worst.w.toFixed(4));
+    }
+  }
+  console.log('跳跃穿地', notes.join(' | '), bad ? '!! ' + bad + ' 次跳跃把脚放进地里' : 'OK');
+  if (bad) process.exitCode = 1;
+}
 /* The tread belongs to the hold. `TREAD` is the floor under a stroke and its own
    comment says what it is for: a body the water is holding up that is going
    nowhere is not kicking at the lake, but it is not a statue either, so its legs

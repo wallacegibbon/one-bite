@@ -2641,7 +2641,7 @@ registry of the figures the chapters pin as current and fails when one stops app
 record. That is `docs-sync`'s `CLAIMS` list grown from 43 world figures to the animal and animation
 ones, and it is the difference between the rule being a habit and the rule being a gate.
 
-## 46. A hopping frog puts its foot through the ground at launch and again at landing -- 4 to 5 mm, on every hop, and the gate that holds the ground law does not look at the hop (open; the measurement is here so it does not have to be taken again)
+## 46. A hopping frog puts its foot through the ground at launch and again at landing -- 4 to 5 mm, on every hop, and the gate that holds the ground law does not look at the hop (CLOSED -- the air pose's turn now counts for the lift, and the hop is gated)
 
 Found by asking a question the walking gate does not ask. `行走穿地` in `test/node-smoke.js` walks
 every body through a full stride and asks whether any part goes below the ground it stands on, and
@@ -2683,10 +2683,51 @@ gate stopped it at **0.402 m** against **0.350 m** (item 43).
 
 **What is NOT known, and should not be asserted.** Whether 4 mm reads at all. It is 1% of a body
 0.429 m tall, it lasts a frame or two, and the body is moving at several metres a second through both
-ends of the hop -- so this is recorded as a law the body breaks, not as a defect seen on screen. The
+ends of the hop -- so this was recorded as a law the body breaks, not as a defect seen on screen. The
 instrument is a scratch scan (`tools/sink-scan.js` extended to the hop, gitignored per the rule
 already in `.gitignore`); the simulation above is short enough to rebuild and the numbers to beat are
 the two figures at the top.
+
+---
+
+**-- and it is closed, which is why the heading now says so rather than the paragraph above. Read the
+paragraph as the measurement and not as the state of the tree.**
+
+The fix was the one this item said was not a one-liner, reached by a route the item did not expect.
+The complication was that `p.corners` is a flat `[y,z,y,z,...]` table read against a single rotation,
+because a limb in the walk cycle turns about one axis, while the air pose is three components
+composing through the parent. But the table is already a **rotX** table -- `v = y*cos - z*sin` is
+rotX's y' -- and the one component that matters for a shin swinging its foot is its `rx`. So the angle
+the lift reads became the gait's swing **plus the air pose's `rx`**, which is a change to one
+expression and not to the table.
+
+**Why the water is excluded, and why that is not a dodge.** Under water there is no ground to keep a
+foot off, the stroke is a different law whose figures are pinned in 07, and -- the reason it matters --
+a body floating already has `air` at 1 and `off` at 1, so admitting the air pose there would lift
+every swimming limb by the whole of the stroke's own turn. So the clause reads
+`gait + (in water ? 0 : air[0] * lift)`. The crouch stays out for the reason it was always out: it is
+a body loading a jump on the ground it stands on, where `lift` is already 0, so there is nothing for
+the clause to add.
+
+**What it cost, measured rather than assumed.** Nothing. Read the same way before and after, the frog
+swims **0.333 m** of sweep against **0.125 m** of rise with the knee **39.9** to **178.6** and the foot
+crossing the centre line **0**; it floats **0.037** and **0.014**; its land pose is foot y **0.016**
+and knee **82.54**; a turn is **0.249** and **0.072**. Every one of those is a body in the water or on
+the ground with no air pose on, which is exactly the set the clause does not touch. The whole suite is
+green and `0` checks are red.
+
+**And it is gated, so it cannot come back.** `跳跃穿地` in `test/node-smoke.js` sits beside
+`行走穿地` and asks the question that one does not: it throws each of the three bodies at the launch
+both were measured making (**8.3** and **5.617** m/s) and at a small one (**2.0**), integrates under
+the game's gravity with `airInto`'s own ease, and asks every part of every body for its lowest point
+against the ground under it. All six readings are **0.0000**. Proved with teeth in both directions:
+with the clause removed the frog's foot reads **-0.0051** and **-0.0054** at `off` 0.095 and 0.127 and
+the gate goes red; with it in, all six are clean.
+
+**One thing this did NOT settle**, and it is worth naming so it is not mistaken for settled: the
+person's `air` pose was never the suspect and still is not -- they read 0.0000 before and after -- but
+the clause now applies to all three bodies, so a future `air` pose on the human or the turtle is
+covered by the same gate rather than by luck.
 
 ## Key facts a new session needs
 

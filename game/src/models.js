@@ -1513,14 +1513,37 @@
     /* The lift that goes with a swing, and the answer to the heave. See the
        FOOT block above the models: this is the joint the model does not have,
        and this is the limb refusing to be carried down when the body above it
-       dips. Only the land gait's own turn counts here -- the air pose, the
-       crouch and the water stroke move this part too, and none of them wants a
-       lift: the first two are poses a body takes when the ground has gone away,
-       and the third is a stroke under water. */
+       dips.
+       Which turns count here used to be the land gait's alone -- the comment
+       read "the air pose, the crouch and the water stroke move this part too,
+       and none of them wants a lift: the first two are poses a body takes when
+       the ground has gone away". That reasoning is sound at height and false at
+       the ground, and a hopping frog was paying for it: the `air` pose turns the
+       shin 1.4 rad, the mitigation `lift = min(air, off)` scales that down as the
+       ground comes back, and scaling is not cancelling -- any turn of the shin
+       swings a foot hanging 0.117 m below the shin's own hinge, so at 0.064 of a
+       body-height of clearance the 0.09 rad still given put the foot **0.0041 m**
+       under the sand on the way down and **0.0054 m** under it on the way up
+       (item 46). A foot is not allowed under the ground it is standing near
+       because the body happens to be in the air.
+       So the angle this law reads is the gait's swing **plus the air pose's**,
+       and the water is left out of it on purpose rather than by oversight: under
+       water there is no ground to keep a foot off, the stroke is a different law
+       with its own figures measured in the chapters, and a body floating has
+       `air` at 1 and `off` at 1 already, so including it there would lift every
+       swimming limb by the whole of the stroke's own turn. Read the same way
+       before and after, the swim is unchanged to the digit -- 0.333 m of sweep
+       and 0.125 of rise, the knee 39.9 to 178.6, the foot crossing the centre
+       line 0 -- and so is the float, the land pose and the turn, because none of
+       them is a body out of the water with an air pose on. The crouch is left out
+       with the water for the same reason it was always left out: it is a body
+       loading a jump on the ground it is standing on, and `lift` is already 0
+       there, so there is nothing for this to add. */
     if (p.corners) {
       let drop = 0;
-      if (gait) {
-        const gc = Math.cos(gait), gs = Math.sin(gait);
+      const ang = gait + ((swim > 0.01 || held > 0.01) ? 0 : (p.air ? p.air[0] * lift : 0));
+      if (ang) {
+        const gc = Math.cos(ang), gs = Math.sin(ang);
         let low = p.footLow;
         for (let i = 0; i < p.corners.length; i += 2) {
           const v = p.corners[i] * gc - p.corners[i + 1] * gs;
