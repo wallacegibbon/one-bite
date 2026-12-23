@@ -104,6 +104,65 @@ const extents = (modelId, sc) => {
   console.log('模型/碰撞盒', bodies.length, '个身体', bad ? '!! ' + bad + ' 个穿模' : 'OK');
   if (bad) process.exitCode = 1;
 }
+/* The gate above asks whether a model fits the box its body collides with, and it
+   asks it of the boxes **as authored** -- it never poses anything, so it cannot
+   see a body driven somewhere by its own gait. This asks the question one step
+   further, and the step was missing: does a body stay on the ground it walks on
+   **while it walks**?
+   Every part that rests on the model's ground line is walked through a full stride
+   on the game's own gait and asked for the lowest point the draw would put under
+   it. Nothing may go below the line. What this caught, and nothing else could:
+   the sea turtle's shell. Its body rests at 0.00 because it has no legs to stand
+   on and the row gives it no launch -- docs/03 says it hauls the shell along with
+   its flippers -- so the ride the `bob` animation gives every body was spending
+   half of every stride pushing the plastron through the sand it drags on. Measured
+   off the matrices the draw uploads at the row's own 1.45 m/s: the shell reached
+   **-0.0572 m**, five centimetres seventy-two of shell under the ground it drags
+   on. The clamp in `partAngles` now holds the ride at the
+   line, and the same measurement reads **0.0000** -- while the frog's and the
+   person's feet, which are what reach the ground for them, still read 0.0000 and
+   were never near the clamp.
+   The parts asked are the ones that rest on the line, which is the FOOT law's own
+   definition of touching it and not a new one: a turtle's rear flippers rest 0.12
+   up and are therefore outside it, as they have always been, and the 4.2 mm a
+   trailing plate takes up at the bottom of its swing is printed below rather than
+   asserted away. */
+{
+  const apply = (m, q) => [m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12],
+    m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13],
+    m[2] * q[0] + m[6] * q[1] + m[10] * q[2] + m[14]];
+  const scales = { human: F.HUMAN_FORM.scale };
+  for (const fruit of F.FRUITS) scales[fruit.creature] = F.CREATURE_BY_ID[fruit.creature].scale;
+  let bad = 0;
+  const notes = [];
+  for (const modelId of Object.keys(scales)) {
+    const sc = scales[modelId];
+    const parts = F.MODELS[modelId].parts.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+    let rest = 0, any = 0, restName = '-', anyName = '-';
+    for (let i = 0; i <= 240; i++) {
+      const st = { t: i / 60, gait: i / 240, move: 1, air: 0, crouch: 0,
+        phase: 0, off: 0, swim: 0, held: 0, turn: 0 };
+      for (const e of parts) {
+        const m = F.partMatrix(F.M4.create(), F.M4.create(), e, st, parts);
+        const rests = e.part.restLow <= F.FOOT;
+        for (const b of e.part.boxes) for (const fx of [b[0], b[0] + b[3]])
+          for (const fy of [b[1], b[1] + b[4]]) for (const fz of [b[2], b[2] + b[5]]) {
+            const y = apply(m, [fx, fy, fz])[1] * sc;
+            if (y < any) { any = y; anyName = e.part.name; }
+            if (rests && y < rest) { rest = y; restName = e.part.name; }
+          }
+      }
+    }
+    if (rest < -0.0005) {
+      bad++;
+      console.log('!! 行走穿地', modelId, restName, rest.toFixed(4));
+    }
+    notes.push(modelId + '  resting ' + rest.toFixed(4) + '(' + restName + ')  all '
+      + any.toFixed(4) + '(' + anyName + ')');
+  }
+  console.log('行走穿地', notes.join(' | '), bad ? '!! ' + bad + ' 个身体走在地上之下' : 'OK');
+  if (bad) process.exitCode = 1;
+}
 /* Back-face culling is on for every draw the renderer makes (engine.js: the
    culler is enabled once, and only the selection highlight ever turns it off),
    and nothing in the game calls frontFace, so GL's own rule stands: a triangle

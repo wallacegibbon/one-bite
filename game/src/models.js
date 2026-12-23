@@ -538,6 +538,21 @@
     MODEL_W[k] = x1 > x0 ? [(x1 - x0) / 2, (z1 - z0) / 2, (x0 + x1) / 2, (z0 + z1) / 2] : [0.5, 0.5, 0, 0];
   }
 
+  /* Where each part rests, measured the same way: the lowest face of the lowest
+     box it is carved from, in model units off the ground the body stands on.
+     Most parts never ask for it. A person's hips rest 3.75 units up and a frog's
+     body 0.80, because their legs are what reach the ground and carry the ride;
+     the sea turtle's shell rests at **0.00**, because it has no legs to stand on
+     and the row gives it no launch at all -- on sand it hauls the shell along
+     with its flippers, and docs/03 says exactly that. That one difference is the
+     whole of the defect below, and this is the number that names it. */
+  for (const k in MODELS)
+    for (const p of MODELS[k].parts) {
+      let low = Infinity;
+      for (const b of (p.boxes || [])) low = Math.min(low, b[1]);
+      p.restLow = low === Infinity ? 0 : low;
+    }
+
   /* A limb with no ankle cannot swing and keep its foot on the ground.
      A foot is carved flat on the model's ground line and it sticks out in front
      of the hinge it turns on, so rotating the limb -- at the hip, or at the
@@ -1224,6 +1239,31 @@
            ? Math.sin(t * 2.2 + ph) * st.move * BOB
            : rideOf(stance) * Math.cos((u - stance / 2) * 4 * Math.PI) * st.move * BOB) +
           Math.sin(t * 2.2 + ph) * 0.05;
+      /* A body that rests on the ground is not driven below it. The ride above
+         is a translation of the whole part, and for most bodies that is harmless
+         because the part is nowhere near the ground: a person's hips rest 3.75
+         units up and their legs carry the ride, a frog's body 0.80. The sea
+         turtle's shell rests at **0.00** -- it has no legs to stand on, the row
+         gives it no launch, and docs/03 says it hauls the shell along with its
+         flippers -- so half of every stride was spent pushing the plastron
+         through the sand it drags on. Measured off the matrices the draw uploads,
+         walking at the row's own 1.45 m/s: the shell reached **-0.0572 m**, five
+         centimetres seventy-two of shell under the sand it drags on. The FOOT block below
+         cannot catch this and was never meant to: it lifts a *limb* by as much as
+         its own turn drives the corners it carries below where they rest, and
+         this is not a turn, it is the body coming down on the ground it is
+         standing on. A shell that lifts as the flippers haul and settles back
+         onto the sand is the animal; a shell that plunges into it is not. So the
+         ride is clamped at the ground line and no lower, which costs a dragging
+         body the downward half of a ride it had no room for anyway and leaves
+         every other body in the valley untouched -- the clamp only binds where a
+         part rests within FOOT of the line, and the frog's and human's bodies do
+         not. Read by the gate that holds this -- the walking-under-ground gate in
+         test/node-smoke.js, which prints its figures beside the model gate's own
+         -- the shell reached **-0.0572 m** before and reads **0.0000** now, and
+         the frog's and the person's feet, which are what reach the ground for
+         them, read 0.0000 and were never near the clamp. */
+      if (p.restLow <= FOOT) dy = Math.max(dy, -p.restLow);
     } else if (anim === 'pulse') {
       sc = 1 + (0.10 + 0.16 * st.move) * (0.5 + 0.5 * Math.sin(t * 2.6 + ph));
     }
@@ -1533,6 +1573,10 @@
   N.stanceOf = stanceOf;
   N.MODEL_H = MODEL_H;
   N.MODEL_W = MODEL_W;
+  /* the law's own definition of a part touching the ground, exported so the gate
+     that holds it asks the same question the code does rather than a second copy
+     of the number -- see the walking gate in test/node-smoke.js */
+  N.FOOT = FOOT;
   N.buildModelMeshes = buildModelMeshes;
   N.partMatrix = partMatrix;
   /* the pose on its own, without a matrix or a mesh around it: a gait is a
