@@ -1610,3 +1610,56 @@ console.log('水方块', water);
     if (bad.length) process.exitCode = 1;
   }
 }
+/* A body's speed is the ground it is COVERING, not the ground it is asking for.
+   `spd` is `ask` -- the rate the animal wants to travel at -- and the resolver above
+   refuses a step without telling anyone: a body whose column answers no ground keeps
+   `ask` and covers nothing. `this.speed` used to be handed that figure outright, and
+   `speed` is what the draw turns into `move`, the amplitude of the whole walk cycle,
+   so a body the ground had refused stood there with its legs held at whatever point
+   of the swing the frozen phase left them. `walkGait` already refuses to advance the
+   phase on those frames -- it takes the lesser of the ground covered and `spd * dt` --
+   so the pose was a stride stuck halfway through.
+
+   Measured over twelve thirty-second trials of a sea turtle in the deepest column of
+   the authored square: it covered **73.3%** of the ground its own speed claimed, on
+   runs as bad as 15.4%, claiming motion on **23.6%** of its frames and not getting
+   it. The frog on the same water covered 99.7% and missed on 0.3%. With the figure
+   asked of the ground actually covered, both read **1.000** and neither misses a
+   frame.
+
+   What this holds is the invariant, frame by frame, for every animal: a body whose
+   speed is not nothing has covered ground this frame. It is proved against the code
+   it replaces rather than asserted -- with `this.speed = spd` restored this prints a
+   nonzero count and goes red. */
+{
+  const N = window.FRUTARIA, DT = 1 / 60;
+  const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
+  N.generate(W, 20261223);
+  const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
+  const depth = (x, z) => { let n = 0; for (let y = 0; y < W.h; y++) if (isL(x, y, z)) n++; return n; };
+  const topSolid = (x, z) => { for (let y = W.h - 1; y >= 0; y--) if (W.get(x, y, z) && !isL(x, y, z)) return y; return -1; };
+  let deep = null;
+  for (let x = 3; x < W.w - 3 && !deep; x++) for (let z = 3; z < W.d - 3; z++)
+    if (depth(x, z) >= 6) { deep = { x, z }; break; }
+  const bad = [], notes = [];
+  for (const id of Object.keys(N.CREATURE_BY_ID)) {
+    const sp = N.CREATURE_BY_ID[id];
+    const pl = new N.Player(W);
+    const c = new N.Creature(sp, deep.x + 0.5, topSolid(deep.x, deep.z) + 1.2, deep.z + 0.5);
+    const g = { time: 0, creatures: [c], player: pl, particles: null };
+    let lying = 0, moving = 0, still = 0;
+    for (let i = 0; i < 900; i++) {
+      const px = c.x, pz = c.z;
+      c.update(DT, pl, W, g); g.time += DT;
+      const covered = Math.hypot(c.x - px, c.z - pz);
+      if ((c.speed || 0) > 1e-9) {
+        moving++;
+        if (covered <= 1e-9) lying++;         // claims a rate and covered nothing
+      } else still++;
+    }
+    if (lying) bad.push(`${id} 有 ${lying} 帧报着速度却没动`);
+    notes.push(`${id} 报速度的帧 ${moving} 其中没动 ${lying}`);
+  }
+  console.log('步速律', notes.join(' | '), bad.length ? '!! ' + bad.join(', ') : 'OK');
+  if (bad.length) process.exitCode = 1;
+}

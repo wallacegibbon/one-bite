@@ -2834,7 +2834,7 @@ somewhere in its pose, now from the gait and the stroke rather than from the rud
 it has not been attributed. That is the next question this scan leaves open, and it is a
 smaller one than the 0.40 that was here.
 
-## 49. The sea turtle is erratic where the frog is not: it covers 73% of the ground its own speed claims, and on some runs nearly all of it (OPEN -- and the first version of this item was WRONG, see below)
+## 49. A body's speed was the ground it ASKED for, not the ground it covered, so a refused step left the animal standing mid-stride (CLOSED -- the figure is now asked of the ground covered, and the invariant is gated)
 
 **The first version of this item said the turtle's pose was animated three times
 faster than its body travels. That was wrong, and it is worth more as a correction
@@ -2911,6 +2911,44 @@ load, so wrapping the exports from a probe does not reach the locals the resolve
 calls. To read `go`, `ground` or `riser` on a blocked frame you have to add the
 reading to `entities.js` itself, or lift the resolver out into `body.js` where it can
 be called -- which is the refactor this item would want anyway if it is to be gated.
+
+**The mechanism, found, and the fix.** The refusal is in `stand()`, and it is not a
+collision: on the blocked frames `standY` answers a surface at `y=14` while the body
+is at `y=13.22`, so `feet = floor(gy + 0.2)` lands on **14** and `solidAt(bx, 14, bz)`
+is true. The gap is 0.774 m against a `LIFT_REACH` of 1.6, so the lift check is not
+what fires -- the feet cell is. One refusal in one column of the body's rectangle makes
+`stand` false, `ground` null, `along` null, and the body takes no step. The signature
+was identical on every trial that got stuck: `gy=14`, `feet=14`, `y` between 13.22 and
+13.23.
+
+But the *animal* defect was never the stuck body -- a body may legitimately be against
+something. It was that `this.speed` was handed `spd`, the rate the animal **asked**
+for, on frames where the resolver had refused the step. `spd`'s own comment says it is
+"the rate it is covering ground at, which is what the body is drawn at", and nothing
+had ever asked it of the ground covered. So the draw was handed a cruising rate for a
+body standing still, `move` -- the amplitude of the whole walk cycle -- came out full,
+and `walkGait` had already refused to advance the phase on those frames. The pose was
+a stride frozen halfway through, swinging at a rate the body was not travelling at.
+
+The fix is one line at the first point in the frame that can know the answer, after
+the move has happened: `this.speed` is `spd` only if the body actually covered ground,
+and nothing otherwise. The lean is untouched, because `leanInto` is handed `spd` and
+not `this.speed`.
+
+Measured. Over the twelve trials: the turtle's ground-over-claim goes from **0.733** to
+**1.000** and its frames claiming motion without covering it from **23.6%** to **0**;
+the frog from 0.997 to **1.000** and from 0.3% to **0**. `moved/claim` median, p10 and
+p90 are 1.000 for both animals at all three quantiles.
+
+`步速律` in `test/node-smoke.js` holds the invariant frame by frame for every animal: a
+body whose speed is not nothing has covered ground this frame. Its teeth are draw-
+dependent in how many frames it catches but not in whether it catches them -- with
+`this.speed = spd` restored it printed 86, 10, 16, 4 and 49 lying frames across five
+runs and went red every time; with the fix in, **0** across five runs.
+
+Whole suite green, ten of ten, zero red checks. The four prose figures in 03 that this
+could have moved (1.59, 2.32, 1.87, 1.93 m/s over the thirty-second windows) are all
+still printed by the run.
 
 **What to carry forward, which is the part worth keeping.** Any measurement of an
 animal in this project has to either pin the creature's random state the way

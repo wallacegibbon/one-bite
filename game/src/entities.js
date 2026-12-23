@@ -2473,7 +2473,34 @@
           if (Math.abs(off) > budget) this.yaw = yaw0 + (off > 0 ? budget : -budget);
         }
       }
-      this.speed = spd;
+      /* `spd` is the rate this body is COVERING GROUND at -- the comment above says
+         so, and it is what the body is drawn at, what the lean is read from and what
+         a body standing on its feet has no other way of having. This is the first
+         place in the frame that can know it, because the move above has already
+         happened, so it is asked of the ground actually covered rather than of the
+         ground asked for.
+
+         It was not. `spd` is `ask`, the rate the animal WANTS, and the resolver
+         above refuses a step without saying so to anyone: a body whose column
+         answers no ground keeps `ask` and covers nothing. Measured over twelve
+         thirty-second trials of a sea turtle in the deepest column of the authored
+         square, it covers **73.3%** of the ground its own speed claims, on runs as
+         bad as 15.4%, and on **23.6%** of its frames it claims motion and does not
+         get it -- while the frog, on the same water, covers 99.7% and claims-and-
+         covers-misses on 0.3%.
+
+         What that costs is the animal. `speed` is what the draw turns into `move`,
+         the amplitude of the whole walk cycle, so a body the ground has refused
+         stands there with its legs held at whatever point of the swing the frozen
+         phase happened to leave them -- not at rest, not mid-stride, but at an
+         extreme of a stride it is not taking. `walkGait` already refuses to advance
+         the phase on those frames (it takes the lesser of the ground covered and
+         `spd * dt`), so the pose was a stride stuck halfway through, swinging at a
+         rate the body was not travelling at.
+
+         A body that covers no ground has no stride, which is the law the movement
+         chapter already states for a body standing still. */
+      this.speed = Math.hypot(this.x - gx, this.z - gz) > 1e-9 ? spd : 0;
       this.squash = Math.max(0, this.squash - dt * SQUASH_DECAY);
 
       /* A body the water is holding up turns by tilting; a body on foot does
