@@ -2380,7 +2380,7 @@ frame of the bounce, the body rising **0.79 m** over the shelf wearing the pose 
 still) -- is not taken either, and is named here so that whichever way it goes the next round does
 not have to find it again.
 
-## 41. In deep water the swim's amplitude was never the problem and the thigh never moves (found by rendering the user's own frame; open -- the fix is in the carving, not in the table)
+## 41. In deep water the swim's amplitude was never the problem and the thigh never moves (CLOSED -- the diagnosis was right and the prescription was not: the thigh moves now, through the pose and the table rather than the carving)
 
 The user came back with "腿怎么还是那个样子，你什么都没做？？？" and they were right, for a
 reason the previous round's own readings hid.
@@ -2420,7 +2420,16 @@ origin -- so no rotation of it keeps the foot low while the thigh swings. A leg 
 from the hip instead of hanging under it is what the stroke has to be posed against, and the table
 above is only readable once that is true.
 
-## 42. The thigh's mass sits on the axis it rotates about, so no stroke can move it -- measured, and the table is ruled out (open; the user has authorised re-carving the animal)
+*Correction, and the reason this item's heading now says CLOSED: the last sentence above is right and
+the paragraph it sits in is not. The leg did have to trail back from the hip rather than hang under
+it -- but it did not have to be re-CARVED to get there. `heldPose` and the STROKE table turn the limb
+against the same hip and keep it inside the same box, which is why `node-smoke` still reports
+`模型/碰撞盒 3 个身体 OK` while the thigh now travels **0.028 m** fore and aft and **0.019 m** up and
+down instead of the **0.012 m** this item recorded as nothing. Item 43 carries the figures and the
+route; what is recorded here is only that "the fix is in the carving" was the wrong prescription for
+a right diagnosis.*
+
+## 42. The thigh's mass sits on the axis it rotates about, so no stroke can move it -- measured, and the table is ruled out (CLOSED -- it moves now; see 43 for the figures and for why the box was never the obstacle)
 
 Follows 41, and turns its guess into a measurement. The user said the frog may be re-designed if
 the old way is a dead end; this is what the old way is.
@@ -2455,7 +2464,7 @@ pin the old shape (the sweep against the rise, the foot against the back, the kn
 two turning readings that take the outside leg's bite off the same travel) are the ones to re-bound
 against the new one, not the ones to argue with.
 
-## 43. The stroke's fix is found and measured, and the carving that delivers it has to fit inside the collision box (open; carries every number so the next round does not re-find them)
+## 43. The stroke's fix is found and measured, and the carving that delivers it has to fit inside the collision box (CLOSED -- it landed by a route this item did not anticipate: through the pose, not the carving)
 
 Follows 41 and 42. The user authorised re-designing the animal, and the fix was found -- by a Node
 instrument that runs the model's own kinematics and reproduces `kickReadOffTheDraw`'s figures to the
@@ -2493,6 +2502,43 @@ which the longer surface turning away from the light takes from **1.3 to 2.0** t
 
 Everything is reverted; the tree is at the commit before this item, the suite is green and `0` checks
 are red.
+
+**-- and that last line is no longer true, which is why this item is being corrected rather than left
+standing. Read the paragraph above as history and not as the state of the tree.**
+
+This item was written in `0731b42`, when the fix really was reverted and the collision box really was
+the thing blocking it. It was then landed in **`598012b` -- "the frog's hind legs now run out at the
+sides of the body and trail back from there, through the pose and not the carving"** -- and the item
+was never updated, so for a long while the ledger told the next reader that a fix was out of the tree
+when it was in it. That is the trap this correction exists to remove: an item that says "reverted"
+when the tree says otherwise sends the next session either to redo work that is done or, worse, to
+undo it.
+
+**What actually landed, and why the box was never the obstacle after all.** The gate in item 43 is
+real -- running the thigh's *box* back along z does put the animal at **0.402 m** against the
+**0.350 m** the box and its slack allow, and `node-smoke` says so. But the model gate reads the boxes
+**as authored** and never poses anything, so a change to `heldPose` and to the STROKE table cannot
+touch it. The fix therefore went in through the pose and the table, and the boxes did not move:
+`shinL.heldPose` is **`[0.75, 0, -0.1]`**, the STROKE hip column runs **0.45 / 1.30 / 0.45**, and
+`thighL`'s box is still the original `[-1.95, 0.9, -1.4, 1.05, 1.2, 2]`. `node-smoke` reports
+`模型/碰撞盒 3 个身体 OK`. So the item's own diagnosis was right about the box and wrong about what
+was required: the leg did not have to be carried out from the hip by running its box back, because
+the angle the limb is held at does the same work inside the same box.
+
+**The figures as they stand now**, read off the matrices the draw uploads by the instrument this item
+names (`tools/stokeprobe.js`), so the next round does not have to take them again: swimming, the foot
+runs **0.333 m** of sweep against **0.125 m** of rise, the knee folds to **39.9 deg** and runs out to
+**178.6**, the pair opens to **0.685 m** and shuts to **0.273 m**, the foot stands **0.342 m** out
+from the centre line and never crosses it (**0**), and the thigh itself now travels -- **0.028 m**
+fore and aft and **0.019 m** up and down, against the **0.012 m** item 42 recorded as "no stroke can
+move it". Floating, the same stroke shrinks to **0.037 m** of sweep and **0.014 m** of rise. And the
+land pose has not moved at any point: foot y **0.016**, knee **82.54**, identical to the digit, which
+is the claim every one of these changes had to keep.
+
+**The two bounds item 43 predicted would move did move**, and they are already re-pinned in the
+chapters rather than outstanding: `shallowStroke` and the flank's band. Nothing in this item is
+left to do. What remains of 41 and 42 is only their history -- both said the fix had to be in the
+carving, and the carving is exactly where it did not have to be.
 
 ## Key facts a new session needs
 
