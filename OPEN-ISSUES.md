@@ -2641,6 +2641,53 @@ registry of the figures the chapters pin as current and fails when one stops app
 record. That is `docs-sync`'s `CLAIMS` list grown from 43 world figures to the animal and animation
 ones, and it is the difference between the rule being a habit and the rule being a gate.
 
+## 46. A hopping frog puts its foot through the ground at launch and again at landing -- 4 to 5 mm, on every hop, and the gate that holds the ground law does not look at the hop (open; the measurement is here so it does not have to be taken again)
+
+Found by asking a question the walking gate does not ask. `行走穿地` in `test/node-smoke.js` walks
+every body through a full stride and asks whether any part goes below the ground it stands on, and
+the frog passes at **0.0000**. But a frog does not walk -- it hops -- and the hop is a different pose
+entirely: the `air` weight, applied through `p.air`, which no stride gate ever sets.
+
+So the same question asked of the hop. The body's own clearance is `off`, in body heights, and the
+draw is handed `air` eased by the game's own `airInto` -- in at 7 a second, out at 11, which is why
+the two are not the same number and why assuming `air = 1` at a small `off` is wrong. Simulated with
+that ease and the launch both bodies were measured making (**5.617 m/s**), taking the lowest point of
+every part of every body against the ground under it:
+
+  - the frog's **foot**, at **off 0.064** with `air` at 0.965, **0.45 s** into the hop -- that is the
+    landing -- reaches **0.0041 m** under the ground.
+  - the same body at a smaller hop of 2.0 m/s reaches **0.0054 m** under it at **off 0.127**, `air`
+    0.525, **0.1 s** in -- that is the launch.
+  - the person and the sea turtle are clear at **0.0000** on the same simulation, so this is the
+    hopper's and not a general one.
+
+**Why the existing law does not catch it, and why that is not an oversight.** The FOOT block lifts a
+limb by as much as its own turn drives the corners it carries below where they rest, and its comment
+says why the air pose is excluded on purpose: *"Only the land gait's own turn counts here -- the air
+pose, the crouch and the water stroke move this part too, and none of them wants a lift: the first two
+are poses a body takes when the ground has gone away."* That reasoning is sound at height and false at
+the ground. The mitigation for it is already there -- `lift = p.stands ? Math.min(air, off) : air` --
+and it does its job, which is why the figure is 4 mm and not the **0.154 m** over 169 of 360 frames
+this same block records the bug used to be. But it scales the pose rather than cancelling the dip: any
+rotation of the shin swings a foot that hangs 0.117 m below the shin's own hinge, so at `off` 0.064
+the 0.09 rad the pose is still given is enough to put the foot under the sand.
+
+**What closing it would take, and why it is not a one-liner.** The compensation would have to cover
+the air pose as well as the gait. `p.corners` is a flat `[y,z,y,z,...]` table measured from the hinge
+and read against a single rotation (`cos(gait)`, `sin(gait)`), because a limb swinging in the walk
+cycle turns about one axis; the air pose is three (`[1.4, 0, 0]` on the shin, `[0.55, 0, 0.12]` on the
+thigh, and they compose through the parent). So the fix is not widening the table but giving the air
+pose its own corner set or evaluating the posed matrix directly -- and either way it has to be measured
+against the collision box, because the last time this animal's leg was carried further out the model
+gate stopped it at **0.402 m** against **0.350 m** (item 43).
+
+**What is NOT known, and should not be asserted.** Whether 4 mm reads at all. It is 1% of a body
+0.429 m tall, it lasts a frame or two, and the body is moving at several metres a second through both
+ends of the hop -- so this is recorded as a law the body breaks, not as a defect seen on screen. The
+instrument is a scratch scan (`tools/sink-scan.js` extended to the hop, gitignored per the rule
+already in `.gitignore`); the simulation above is short enough to rebuild and the numbers to beat are
+the two figures at the top.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
