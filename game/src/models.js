@@ -249,7 +249,18 @@
           ] },
         { name: 'shinL', parent: 'thighL', pivot: [-1.42, 1.0, -1.35], anim: 'knee', sign: -1, stride: 0, stands: 1, bend: -1,
           air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [0.75, 0, -0.1], boxes: [
-            [-1.8, 0.1, -1.3, 0.8, 1.0, 1.0, '#4e7a3c'],
+            [-1.8, 0.1, -1.3, 0.8, 1.0, 1.0, '#4e7a3c']
+          ] },
+        /* The ankle. The foot used to be the shin's own last box, which meant the
+           limb ended in a paddle that was RIGIDLY AT RIGHT ANGLES to the shin and
+           could not be pointed: a frog's hind foot extends the limb, it does not
+           hang off it at ninety degrees. So the foot is a part of its own, hung off
+           the shin at the ankle, and what it does in the water is its own to decide.
+           On dry ground it turns nothing -- no `air`, no `crouch`, `stride: 0` -- so
+           it rides the shin exactly where the box always was, and the land pose is
+           the land pose it was. */
+        { name: 'footL', parent: 'shinL', pivot: [-1.42, 0.22, -0.5], anim: 'walk', sign: -1, stride: 0,
+          swimPose: [0.30, 0, -0.15], boxes: [
             [-1.9, 0, -0.6, 1.02, 0.24, 1.4, '#6a9a52']           // long foot
           ] },
         { name: 'thighR', parent: 'body', pivot: [1.35, 1.75, -0.75], anim: 'walk', sign: 1, stride: 0, stands: 1,
@@ -258,7 +269,10 @@
           ] },
         { name: 'shinR', parent: 'thighR', pivot: [1.42, 1.0, -1.35], anim: 'knee', sign: 1, stride: 0, stands: 1, bend: -1,
           air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [0.75, 0, 0.1], boxes: [
-            [1.0, 0.1, -1.3, 0.8, 1.0, 1.0, '#4e7a3c'],
+            [1.0, 0.1, -1.3, 0.8, 1.0, 1.0, '#4e7a3c']
+          ] },
+        { name: 'footR', parent: 'shinR', pivot: [1.42, 0.22, -0.5], anim: 'walk', sign: 1, stride: 0,
+          swimPose: [0.30, 0, 0.15], boxes: [
             [0.88, 0, -0.6, 1.02, 0.24, 1.4, '#6a9a52']
           ] }
       ]

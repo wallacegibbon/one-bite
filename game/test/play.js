@@ -2962,7 +2962,11 @@ const { sim } = require('./simwait');
     const shin = parts.find(e => e.part.name === 'shinL');
     const shinR = parts.find(e => e.part.name === 'shinR');
     const thigh = parts.find(e => e.part.name === 'thighL');
-    const footBox = shin.part.boxes[shin.part.boxes.length - 1];
+    /* The foot turned into a part of its own when it got an ankle, so the rig reads
+       it off that part and not off the shin's last box -- which is the shin now. */
+    const footL = parts.find(e => e.part.name === 'footL');
+    const footR = parts.find(e => e.part.name === 'footR');
+    const footBox = footL.part.boxes[0];
     const bodyBox = raw[0].boxes[0];
     const SC = p.bodyScale();
     const BACK = bodyBox[2] * SC;              // the body's own rear edge, in metres
@@ -2986,7 +2990,7 @@ const { sim } = require('./simwait');
     };
     const worn = () => capture(s => s.t === g.time && s.phase === 0);
     const footAt = (st) => {
-      const m = pm.call(N, N.M4.create(), N.M4.create(), shin, st, parts);
+      const m = pm.call(N, N.M4.create(), N.M4.create(), footL, st, parts);
       let zlo = 1e9, zhi = -1e9, ylo = 1e9, yhi = -1e9;
       for (const fx of [footBox[0], footBox[0] + footBox[3]])
         for (const fy of [footBox[1], footBox[1] + footBox[4]])
@@ -3023,10 +3027,12 @@ const { sim } = require('./simwait');
            side of the other one: a foot that does that is a foot pointing in */
         const side = e.part.name.endsWith('L') ? -1 : 1;
         cross = Math.max(cross, side < 0 ? Math.max(0, hi) : Math.max(0, -lo));
-        const fb = e.part.boxes[e.part.boxes.length - 1];
+        const fe = e.part.name === 'shinL' ? footL : footR;
+        const mf = pm.call(N, N.M4.create(), N.M4.create(), fe, st, parts);
+        const fb = fe.part.boxes[0];
         const cx = fb[0] + fb[3] / 2, cy = fb[1] + fb[4] / 2, cz2 = fb[2] + fb[5] / 2;
-        const fc = [m[0] * cx + m[4] * cy + m[8] * cz2 + m[12], m[1] * cx + m[5] * cy + m[9] * cz2 + m[13],
-          m[2] * cx + m[6] * cy + m[10] * cz2 + m[14]];
+        const fc = [mf[0] * cx + mf[4] * cy + mf[8] * cz2 + mf[12], mf[1] * cx + mf[5] * cy + mf[9] * cz2 + mf[13],
+          mf[2] * cx + mf[6] * cy + mf[10] * cz2 + mf[14]];
         centres.push(fc);
         foot = Math.max(foot, Math.abs(fc[0] * SC));
         /* the fold at the knee, in degrees: the angle at the shin's own pivot
@@ -4719,7 +4725,8 @@ What was measured before any of this was fixed, over 180 frames of walking
     const raw = N.MODELS.frog.parts;
     const parts = raw.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
     const shin = parts.find(e => e.part.name === 'shinL');
-    const footBox = shin.part.boxes[shin.part.boxes.length - 1];
+    const footL = parts.find(e => e.part.name === 'footL');
+    const footBox = footL.part.boxes[0];
     const bodyBox = raw[0].boxes[0];
     const SC = p.bodyScale();
     const FLANK = Math.abs(bodyBox[0]) * SC;
