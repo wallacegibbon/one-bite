@@ -2729,6 +2729,67 @@ person's `air` pose was never the suspect and still is not -- they read 0.0000 b
 the clause now applies to all three bodies, so a future `air` pose on the human or the turtle is
 covered by the same gate rather than by luck.
 
+## 47. The animals did not ease the water's two signals and the stroke was read as a switch -- a frog snapped 0.85 rad in one frame entering the water, and a body kept stroking on dry land forever (CLOSED -- one ease for both bodies, the stroke scaled by it, and the gate holds both halves)
+
+Found by asking a question no existing gate asks: is any pose **discontinuous in a
+signal the game drives continuously**? The tread floor was found this way an item ago
+and it was assumed to be the only one. It is not.
+
+Scanning every continuously-driven weight across its own range at 60 fps, for every
+part of every body, flagged a step at `swim` 0.508 -- which turned out to be an
+artifact of the probe coupling `held` to `swim` with `v > 0.5 ? 1 : 0`, a coupling the
+game does not have. Chasing that instead led to the real thing, in two halves.
+
+**The animals did not ease.** `Player.update` eases `held` and `stroking`
+(`entities.js`, `dt * 6`) with a comment saying why: *"a body crosses the water's hold
+at the surface and at the lakebed, and a pose that snaps there shows the seam"* and
+*"wings that stop and start again on the frame is a body having a seizure"*.
+`Creature.update` assigned both as `? 1 : 0` every frame. So the two bodies answered
+the same water differently, and the animals -- the ones the user asked to be looked
+at hardest -- were the ones showing the seam. Measured with the game's own signals and
+the draw's own state builder, across that one frame: a frog's front leg came
+**0.85 rad** further round than the frame before it, a sea turtle's wing **0.53 rad**.
+
+**And the share was read as a switch.** `strokeOf` returned the whole stroke for any
+nonzero `stroking`. An ease read as a switch does no easing: every value from 1 down
+to the last representable one handed the pose the full stroke, and the stroke then
+fell off a cliff. Worse, an exponential ease never *arrives* -- measured on the body
+you wear, out of deep water and walking, **sixty seconds** later the draw was still
+being handed a **0.96** stroke on dry land, because `held` had settled at
+**1.875e-165** and 1.875e-165 is truthy. A frog paddling down a path with its legs
+never stopping: the complaint the old `swim` floor was removed for, arriving by the
+other door. (`stroking` itself never reached 0 at all in 3600 frames.)
+
+The fix is one ease for both bodies -- `waterSignal` in `body.js`, beside `airInto`,
+which settles onto the want rather than creeping toward it forever, because a body out
+of the water is not held up by 1.9e-165 -- and `strokeOf` scaled by it. The creature's
+per-frame `this.held = 0` clear became two `want` locals defaulting to no, since
+zeroing the body every frame would erase the ramp before it started.
+
+Measured, not assumed. The wind-down of the stroke a body is handed after leaving the
+water: as the share, **0.904 → 0.262 → 0.079 → 0** over about 36 frames with a worst
+single frame of **0.0964**; as the switch it was, **0.96** held and then **0.9605** in
+one frame. And the spawn snap that started this: the frog's first drawn frame went
+from **0.85 rad** to **0.0809 rad**.
+
+`水势门` in `test/node-smoke.js` holds both halves and asks the ease itself
+(`N.waterSignal`) for its own allowance rather than keeping a second copy of the rate
+or the settle: no frame may step either signal by more than the ease allows, and a
+body ashore has to read exactly 0. Both animals step **0.0952** against an allowance
+of **0.0952** and read 0 at frame **69** of the 180 spent ashore. Teeth proved both
+ways: the ease replaced with `heldWant`/`strokeWant`, the gate prints
+`一帧跳了 1.0000` for both animals and exits 1.
+
+Whole suite green twice, ten of ten, zero red checks, and no figure the chapters pin
+moved -- every one of them is a body at steady state, where the ease has arrived and
+the share is 1.
+
+**What this did NOT settle.** `c.speed` flickers between its cruise and 0 on some
+frames in a synthetic run, which would step `swim` with it; that was measured only
+under a probe that forced `tx`/`tz`/`state` every frame, so it is not evidence about
+the game and is recorded here as a question rather than a finding. And the two
+`speed`-driven figures are the only ones left unexplained in this scan.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated

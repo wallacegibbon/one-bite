@@ -1496,3 +1496,75 @@ console.log('水方块', water);
     ' MODEL_H', Object.keys(F.MODEL_H).join('/'), ' RARITY', Object.keys(F.RARITY).join('/'));
   if (miss.length) process.exitCode = 1;
 }
+/* The water's two signals are eased, and read as a SHARE. Both halves of that were
+   missing on one side or the other, and each half is a defect on its own.
+
+   The animals did not ease at all: `held` and `stroking` were assigned `? 1 : 0`
+   every frame, so the frame a frog crossed into water the draw was handed a pose
+   **0.85 rad** further round at its front leg than the frame before it, and a sea
+   turtle **0.53 rad** at its wing. The body you wear has always eased these two,
+   and its own comment said why -- a pose that snaps at the waterline shows the
+   seam -- so the two bodies were answering the same water differently.
+
+   And the share was read as a switch. `strokeOf` returned the whole stroke for
+   any nonzero `stroking`, and an ease read as a switch does no easing: measured on
+   the body you wear, out of deep water and walking on dry land, sixty seconds
+   later the draw was still being handed a **0.96** stroke, because the ease had
+   settled at 1.9e-165 and 1.9e-165 is truthy. That is a frog paddling down a path
+   with its legs never stopping.
+
+   So: one ease for both bodies (`waterSignal`, which settles onto the want rather
+   than creeping toward it forever, because a body out of the water is not held up
+   by 1.9e-165), and the stroke scaled by it. What this holds is the two things
+   that follow -- no frame may step these signals by more than the ease allows, and
+   a body at rest has to read exactly what the water answers. */
+{
+  const N = window.FRUTARIA, DT = 1 / 60;
+  const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
+  N.generate(W, 20261223);
+  const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
+  const depth = (x, z) => { let n = 0; for (let y = 0; y < W.h; y++) if (isL(x, y, z)) n++; return n; };
+  const topSolid = (x, z) => { for (let y = W.h - 1; y >= 0; y--) if (W.get(x, y, z) && !isL(x, y, z)) return y; return -1; };
+  let deep = null, dry = null;
+  for (let x = 3; x < W.w - 3; x++) for (let z = 3; z < W.d - 3; z++) {
+    const d = depth(x, z);
+    if (d >= 6 && !deep) deep = { x, z };
+    if (d === 0 && topSolid(x, z) > 20 && !dry) dry = { x, z };
+  }
+  if (!deep || !dry) { console.log('水势门 !! 找不到深水柱或干地柱'); process.exitCode = 1; }
+  else {
+    const bad = [];
+    const notes = [];
+    for (const id of Object.keys(N.CREATURE_BY_ID)) {
+      const sp = N.CREATURE_BY_ID[id];
+      const pl = new N.Player(W);
+      const c = new N.Creature(sp, deep.x + 0.5, topSolid(deep.x, deep.z) + 1.2, deep.z + 0.5);
+      const g = { time: 0, creatures: [c], player: pl, particles: null };
+      let prev = null, worstStep = 0, settleAt = -1;
+      /* 3 s in the water the column holds, then 3 s on dry land: both crossings
+         are where the snap was, and the second is where the leak was */
+      for (let i = 0; i < 360; i++) {
+        const inDeep = i < 180;
+        const at = inDeep ? deep : dry;
+        c.x = at.x + 0.5; c.z = at.z + 0.5;
+        c.y = inDeep ? W.liquidSurfaceAt(at.x, at.z) - 1 : topSolid(at.x, at.z) + 1.05;
+        c.update(DT, pl, W, g); g.time += DT;
+        if (prev) {
+          const st = Math.max(Math.abs(c.held - prev.held), Math.abs(c.stroking - prev.stroking));
+          if (st > worstStep) worstStep = st;
+        }
+        prev = { held: c.held, stroking: c.stroking };
+        if (i >= 180 && c.stroking === 0 && settleAt < 0) settleAt = i - 180;
+      }
+      const onLand = { held: c.held, stroking: c.stroking };
+      /* the ease allows this much in one frame, and no more */
+      const allowed = N.waterSignal(0, 1, DT);
+      if (worstStep > allowed + 1e-9) bad.push(`${id} 一帧跳了 ${worstStep.toFixed(4)}`);
+      if (onLand.held !== 0 || onLand.stroking !== 0)
+        bad.push(`${id} 上岸后 held=${onLand.held} stroking=${onLand.stroking}`);
+      notes.push(`${id} 最大一帧 ${worstStep.toFixed(4)}<=${allowed.toFixed(4)} 上岸归零@${settleAt}`);
+    }
+    console.log('水势门', notes.join(' | '), bad.length ? '!! ' + bad.join(', ') : 'OK');
+    if (bad.length) process.exitCode = 1;
+  }
+}

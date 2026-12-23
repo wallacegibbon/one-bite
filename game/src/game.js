@@ -95,9 +95,22 @@
      over frames rather than in one; both drawn bodies ask the same question, and
      it used to be answered twice and differently, with a floor under the
      creature's answer that kept a hovering frog stroking at a lake it was not
-     moving through. */
+     moving through.
+
+     And the gate is a SHARE, not a switch. It used to be read as one --
+     `stroking ? full : nothing` -- while both bodies eased it, and an ease that
+     is read as a switch does no easing at all: every value from 1 down to the
+     last representable one handed the pose the whole stroke, and the stroke then
+     fell off a cliff on the frame the signal reached zero. Measured on the body
+     you wear, out of deep water and walking: sixty seconds later the draw was
+     still being handed a **0.96** stroke on dry land, because the ease had
+     settled at 1.9e-165 and 1.9e-165 is truthy. That is a frog paddling down a
+     path with its legs never stopping, and it is the same complaint the old floor
+     above was removed for, arriving by the other door. Scaled by the share, the
+     stroke winds down over the frames the ease takes -- which is what "a body
+     coasting to a stop strokes less and less as it coasts" has always meant. */
   function strokeOf(stroking, spd, swimSpeed) {
-    return (stroking && swimSpeed) ? Math.min(1, spd / swimSpeed) : 0;
+    return (stroking && swimSpeed) ? Math.min(1, spd / swimSpeed) * stroking : 0;
   }
   /* The water a drawn body stands in, for the shader. The static world carries
      its depth under the surface in with it -- the mesher measures it once when

@@ -84,6 +84,36 @@
     body.airAmt += (want - body.airAmt) * Math.min(1, dt * (want ? AIR_EASE_IN : AIR_EASE_OUT));
   }
 
+  /* The two signals the draw reads to decide whether the water is carrying this
+     body: whether it is holding it up (`held`), and whether the body has water in
+     front of it to push (`stroking`). One ease, for both bodies alike -- the same
+     argument `leanInto` above is unified for, and for the same reason.
+
+     Both are facts about a place, and both change in a single frame: a body
+     crosses the surface, the column under it stops carrying its weight, or its
+     feet reach the bottom. A pose that switches with them snaps, and the snap is
+     not small. Measured across that one frame, with the game's own signals and
+     the draw's own state builder, the pose a frog is handed came **0.85 rad**
+     further round at its front leg than the frame before it, and a sea turtle
+     **0.53 rad** at its wing -- a front leg of a frog swinging half a radian in
+     1/60 s is a flinch, and a turtle's wing snapping is a wing coming off.
+
+     The player's body already eased these two and the animal's did not, which is
+     how the two came to disagree about the same water: the player's own comment
+     on that ease says a pose that snaps at the waterline shows the seam. So this
+     is the seam the animals were still showing.
+
+     It settles onto the want instead of creeping toward it forever. An
+     exponential approaches its target without arriving, and these two are read
+     as facts rather than as angles -- a body out of the water is not held up by
+     1.9e-165 -- so a body at rest has to read exactly what the water answers. */
+  const WATER_EASE = 6;      // per second
+  const WATER_SETTLE = 1e-3;
+  function waterSignal(have, want, dt) {
+    const next = have + (want - have) * N.ease(WATER_EASE, dt);
+    return Math.abs(want - next) <= WATER_SETTLE ? want : next;
+  }
+
   /* The rate the squash a body landed with is given back. The landing's squash is
      spent, not stored: the frame the feet arrive is the frame the body is at its
      flattest, and the frames after are the legs standing back up -- so this runs
@@ -1136,6 +1166,10 @@
   N.leanInto = leanInto;
   N.tiltInto = tiltInto;
   N.airInto = airInto;
+  /* exported so a check can ask the ease itself rather than keep a second copy of
+     the rate and the settle -- see the water gate in test/node-smoke.js */
+  N.waterSignal = waterSignal;
+  N.WATER_EASE = WATER_EASE;
   N.GRAVITY = GRAVITY;
   N.LEAN_G = LEAN_G;
   N.LIFT_REACH = LIFT_REACH;

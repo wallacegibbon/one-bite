@@ -9,7 +9,7 @@
      fields of every body record. The alias keeps the code below readable. */
   const HUMAN = N.HUMAN_FORM;
 
-  const { ARC_PROBE, GRAVITY, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp } = N;
+  const { ARC_PROBE, GRAVITY, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
 
 
   class Player {
@@ -1161,16 +1161,18 @@
          body crosses the water's hold at the surface and at the lakebed, and a
          pose that snaps there shows the seam. `heldUp` is a property of the
          column, so it cannot chatter; `grounded` is the part that can, which is
-         why the pose ramps instead of switching. */
+         why the pose ramps instead of switching. The ease is the one the animals
+         share (`waterSignal` in body.js) -- it used to be written out here alone,
+         which is how the two bodies came to answer the same water differently. */
       const heldWant = (this.inWater && heldUp && !this.grounded) ? 1 : 0;
-      this.held += (heldWant - this.held) * Math.min(1, dt * 6);
+      this.held = waterSignal(this.held, heldWant, dt);
       /* and the stroke's own gate, asked of the same two facts without the hold:
          a body in the water and not standing on its bottom has water in front of
          it. Eased for the same reason the hold is: the `grounded` flag flickers
          for a frame at a time where a body is wading, and wings that stop and
          start again on the frame is a body having a seizure. */
       const strokeWant = (this.inWater && !this.grounded) ? 1 : 0;
-      this.stroking += (strokeWant - this.stroking) * Math.min(1, dt * 6);
+      this.stroking = waterSignal(this.stroking, strokeWant, dt);
       if (!this.grounded) this.crouch = 0;
       /* The landing's squash is spent, not stored: the frame the feet arrive is
          the frame the body is at its flattest, and the frames after it are the
@@ -1588,8 +1590,14 @@
       this.inWater = inWater;      // the draw reads it: a body built for water kicks, it does not run
       // and the draw reads the surface itself: see Player#update, and uWaterY in engine.js
       this.wSurf = wSurf;
-      // cleared for the frame, and set by the branch that is actually in the water's hold
-      this.held = 0;
+      /* What the water would answer for this body, and whether it has water to
+         push: both default to no, and the branch that is actually in the water's
+         hold sets them. They are NOT cleared on the body itself -- the ease that
+         spends them lives where they are set, and zeroing `held` here every frame
+         would erase the ramp before it started and put the snap straight back. A
+         body that never reaches the water branch is answered "no" by these two
+         defaults, which is the same answer the old clear gave it. */
+      let heldWant = 0, strokeWant = 0;
       /* What is holding this body up: the water of the column it stands in, or
          its own feet. One law (`waterHoldsUp`), asked twice a frame -- by the
          step gate below and by the altitude below that -- and each of them asks
@@ -2610,16 +2618,23 @@
            `liquidSurfaceAt` in world.js), and the answer is the same two-block
            line every other reader of that law asks */
         const holds = waterHolds(gy);
-        // and it holds this body up only while the body is off the bottom: a
-        // frog sitting on the lakebed has feet under it, and a body with feet
-        // does not kick at nothing
-        this.held = (holds && this.y > gy + 0.2) ? 1 : 0;
+        /* What the water would answer for this body, held until the ease below
+           spends it. Both are facts about the column and both change in one
+           frame -- the body crosses into shallow water, or its feet reach the
+           bottom -- and a pose that switches with them snaps: measured across
+           that frame the draw handed a frog a pose 0.85 rad further round at its
+           front leg and a sea turtle 0.53 rad at its wing. The body you wear has
+           always eased these two (`waterSignal` in body.js); the animals did not,
+           so the two bodies answered the same water differently. */
+        heldWant = (holds && this.y > gy + 0.2) ? 1 : 0;
         /* The stroke's gate, without the species test and without the depth
            test: an animal in water and off its bottom has water in front of it,
            and whether the column is holding it up is a separate fact. For a frog
            the two answers are the same; for an animal that breathes air they are
            not, and the wings have to follow the water, not the hold. */
-        this.stroking = (this.inWater && this.y > gy + 0.2) ? 1 : 0;
+        strokeWant = (this.inWater && this.y > gy + 0.2) ? 1 : 0;
+        this.held = waterSignal(this.held, heldWant, dt);
+        this.stroking = waterSignal(this.stroking, strokeWant, dt);
         if (holds) {
           /* A frog does not swim in one layer. It holds a depth of its own,
              sinks now and then and comes back up to breathe, on a cycle of its
