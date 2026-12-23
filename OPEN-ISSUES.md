@@ -3087,6 +3087,38 @@ The frames are in `/tmp/look-*.png`, which is outside the tree; the probes that 
 them are `tools/turtlelookprobe.js` and `tools/sandlookprobe.js`, gitignored by the rule
 in `.gitignore`.
 
+**The instrument item 51 asked for is now built, and half-proven.**
+`tools/framediff-probe.js` films N consecutive frames through a lens that is rebuilt at
+the **same place** every frame -- the one thing the look probes do not do, because a lens
+that follows the body hides the motion. The differ is twenty lines of PIL and, per the
+rule in `.gitignore`, neither half is kept: open each adjacent pair, `ImageChops
+.difference`, and print the share of pixels whose largest channel changed by more than a
+hair and the mean absolute change across every channel of every pixel. Both were run and
+the diff is real.
+
+What it proved on the first run: a body that is **not moving produces a static frame**.
+Thirteen adjacent pairs of a turtle sitting in deep water came back at **0.00%** of
+pixels moved and a mean channel change of 0.01 of 255, every pair but the first. That is
+the idle part breathing at a depth no viewer would call motion, and it is the same
+finding the sand frames reached by hash (two distinct files, not one) seen at the
+strength of pixels rather than bytes.
+
+The first pair is **43.01%** moved and a mean of 75.76, and it is the probe's own doing,
+not the game's: that is the frame after the lens is first established, while the
+environment's haze and veil are still converging on it. It is recorded because a number
+that large in a first row will look like a defect to whoever runs this next, and it is
+not one.
+
+**What it has NOT yet measured, and the one thing standing in the way.** The body did not
+move through the lens: `speed` read 0 and `x` did not change across all fourteen frames,
+so there was no stride to difference. The 240-frame run-up that was supposed to bring it
+up to speed left it standing, which is the blocked-column case item 49 describes rather
+than a fault in the probe. Until the animal is actually crossing the frame -- a body in
+open water with somewhere to go, or the same on sand where it hauls -- item 50's
+question is still open, and the angle figures still stand on their own. The fix is a
+placement, not an instrument: pick the column by where the body can travel, not merely
+by where the water is deep.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
