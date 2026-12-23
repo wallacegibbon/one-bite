@@ -3133,6 +3133,48 @@ either direction, and because whoever picks this up should measure the swim spee
 `docs/03` measures it -- over a window, on a body going somewhere -- before concluding
 either way.
 
+## 52. The turtle reads as building blocks (asked for by the user; OPEN -- one attempt made, measured, and reverted because it broke a committed check)
+
+The user's word was tai kuai ji mu -- too much like building blocks. That is the same
+thing the eye found in item 51 without being asked: on sand the animal read as a low
+dark mass and could not be confidently identified as a sea turtle. It is a fair
+complaint, and it is about the modelling rather than the light.
+
+**What was tried, and why it was undone.** The shell is six coarse stations along its
+length, each a full-width slab, so its outline is a staircase of six steps -- which is
+exactly what the complaint describes. Two changes were made, both sound in isolation:
+the wall and the dome were subdivided from six stations to fifteen following the same
+curve at the same ends and the same widest station, so the bounding extent did not move
+at all (x -4.95..4.95, y 0..2.90, z -4.15..4.60 before and after, and the collision
+gate stayed green); and the dome plates were given individual heights, so the crown
+rises from the margins to the middle of the shell and falls again instead of being a
+row of plates cut level across it -- which is the one thing that reads as a lid on a
+stack of bricks rather than as the back of an animal. Body top went from 1.470 to 1.713
+model units against a MODEL_H of 1.8, so it fits, and on the frame it did read better:
+the top of the animal became a curve seen from the side.
+
+**It broke a committed check, and that is the whole reason it is reverted.** `the crease
+is on the joints and not smeared over the body` went red: the turtle shades in **67
+tones**, which is what that check reads as a smeared body. More stations means more
+distinct faces at slightly different depths and angles, and the check exists precisely
+to stop shading noise on a body being mistaken for form. So the subdivision has a cost
+the project already decided it does not want -- and paying it silently by loosening the
+check would have been the wrong trade. Reverted; the suite is green again (play exits 0,
+zero red checks) and the tree is clean.
+
+**What the next attempt has to solve, which is the useful part.** The two goals are in
+tension, and the naive route to the first damages the second: a shell that reads as a
+curve needs finer steps, and a body that shades cleanly needs fewer distinct faces. So
+the way through is probably not more boxes but better ones -- the same station count
+with the tones held down, moving the OUTLINE (where each station begins and ends, and
+how the dome rises) rather than the NUMBER of stations. The tone count is the number to
+watch: that check prints it, and 67 is the figure that failed.
+
+The eye is available for this and was used. `tools/sandlookprobe.js` puts the animal on
+dry sand in the light and writes a frame, which is the only way to tell whether any of
+this worked -- and it is what showed the dome rising before the check was ever run.
+Both halves are gitignored by the rule in `.gitignore`.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
