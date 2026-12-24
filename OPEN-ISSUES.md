@@ -3362,6 +3362,50 @@ than in the tree, per the rule in `.gitignore`: `tools/rudderlook-probe.js` (ste
 for real so `bend` is a rate, and film it) and the depth finding above. If the rudder is
 ever to be seen, the depth is the first thing to fix and the placement is the second.
 
+## 55. The stroke measured in pixels for the first time: the turtle's frame moves twelve times the frog's, and it is design (OPEN as an answer to 50, closed as a measurement)
+
+Item 50 asked whether 0.5411 rad of wing in a frame reads as a flipper blurring or as a
+flipper working, and said the question was about motion and a still frame cannot answer
+it. This answers it in the units the question was asked in.
+
+`tools/strokefilm-probe.js` parks the body at one place, holds the water's hold and the
+stroke at full, and advances **only the clock**. So what differs between two frames is
+the animal -- not the camera, not ground scrolling past, not a body that has swum
+somewhere else, which is what defeated four earlier attempts. Adjacent frames are
+differenced for the share of the frame that moved and the mean absolute change.
+
+    turtle   worst pair  8.71% of the frame moved   mean-of-means 0.54
+    frog     worst pair  0.71% of the frame moved   mean-of-means 0.04
+
+**Twelve times, and the turtle's stroke amplitude is the SMALLER of the two.** At 2.4 m/s
+the draw hands the turtle `min(1, 2.4/6.4)` = 0.375 and the frog `min(1, 2.4/4.6)` =
+0.522. So the difference is not amplitude, it is rate and size: `FLAP_RATE` is **15 rad/s
+= 2.39 strokes a second** against `SWIM_RATE` 4.2 = 0.67, a factor of 3.57, and a wing
+tip travelling 0.471 m up and down sweeps far more pixels than a webbed foot.
+
+**And the rate is not an accident.** docs/07 pins it: one cycle every 0.419 s, the tip
+running about 2.5 m of path a second at 2.39 strokes, "0.471 m up and down against
+0.056 m fore and aft -- a flap and not a paddle". The same chapter records the user
+asking for the blade to be a thin sheet rather than a thick one, and it is 0.045 m
+through against 0.287 of its own extent. So a fast, high-amplitude flap is the design,
+it was measured when it was made, and it is what the pixels now confirm is actually
+reaching the frame.
+
+**What this settles and what it does not.** It settles that the animal is MOVING -- that
+the stroke is not a figure in a table but 8.71% of a frame between two instants a
+sixtieth of a second apart. It does NOT settle whether a viewer calls that working or
+blurring, and no measurement can: that is a judgement about watching it, and the honest
+state is that nobody has watched a turtle stroke in this project. What is now available
+to whoever does is the film itself and the number beside it.
+
+Two things the run corrected about itself, both worth keeping. The first left `vx` and
+`vz` at zero while setting `speed`, and got fifteen frames of nothing moved at all --
+because the draw sizes the stroke from `strokeOf(stroking, hypot(vx, vz), swimSpeed)` and
+not from `speed`. A parked body with its legs still, which would have read as "the
+turtle does not move". And the body is filmed two metres under the surface rather than at
+the bed, for the reason item 54 gives: down there it is the same dark blue as the water
+and nothing reads.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
