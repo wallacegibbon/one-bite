@@ -9,7 +9,7 @@
      fields of every body record. The alias keeps the code below readable. */
   const HUMAN = N.HUMAN_FORM;
 
-  const { ARC_PROBE, GRAVITY, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
+  const { ARC_PROBE, GRAVITY, HOP_LOAD, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hopWeight, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
 
 
   class Player {
@@ -1042,7 +1042,7 @@
                make. */
             const arc = roomFor(hop, legsFor(hop));
             this.hopT -= dt;
-            this.wind = arc && arc.up > 0 ? Math.min(1, this.wind + dt / 0.16) : 0;
+            this.wind = arc && arc.up > 0 ? Math.min(1, this.wind + dt / HOP_LOAD) : 0;
             if (this.hopT <= 0 && arc && arc.up > 0) {
               pushArc(arc);
               pushOff(arc.up);
@@ -1053,8 +1053,11 @@
             }
           }
         }
-        // the wind-up: the legs load while the feet are on the ground
-        this.crouch = hop ? this.wind : 0;
+        /* the wind-up: the legs load while the feet are on the ground, and the
+           weight the draw is handed eases back off the same rate it loaded at
+           rather than leaving in no frames at all -- see `hopWeight` in body.js,
+           which is where the 1.1168 rad this replaced is measured. */
+        this.crouch = hopWeight(this.crouch, hop ? this.wind : 0, dt);
       }
 
       /* ---- the body points along the path it is taking ----
@@ -1173,7 +1176,7 @@
          start again on the frame is a body having a seizure. */
       const strokeWant = (this.inWater && !this.grounded) ? 1 : 0;
       this.stroking = waterSignal(this.stroking, strokeWant, dt);
-      if (!this.grounded) this.crouch = 0;
+      if (!this.grounded) this.crouch = hopWeight(this.crouch, 0, dt);
       /* The landing's squash is spent, not stored: the frame the feet arrive is
          the frame the body is at its flattest, and the frames after it are the
          legs standing back up. Letting the decay run first, as it does here,
@@ -2828,7 +2831,7 @@
                 ask, hop.period, dt, arcFit, room, front);
             const fits = arc ? arc.up : 0;
             const carry = arc ? arc.carry : 0;
-            this.wind = fits > 0 ? Math.min(1, this.wind + dt / 0.18) : 0;
+            this.wind = fits > 0 ? Math.min(1, this.wind + dt / HOP_LOAD) : 0;
             if (this.hopT <= 0 && fits > 0 && Math.abs(this.y - gyH) <= 0.02) {
               /* One push, one arc: the legs give `fits` up and `carry` along the
                  ground, along the heading the body is holding, and that heading is
@@ -2935,7 +2938,11 @@
           if (hop) {
             const airWant = this.y > gyH + 0.02 ? 1 : 0;
             airInto(this, airWant, dt);
-            this.crouch = this.y <= gyH + 0.02 ? this.wind : 0;
+            /* The two halves of one transition, and now eased the same way. The
+               condition is the same one `airWant` was just asked of, inverted,
+               and the crouch spends itself over `HOP_LOAD` as the body leaves
+               instead of in the frame the legs push off. */
+            this.crouch = hopWeight(this.crouch, this.y <= gyH + 0.02 ? this.wind : 0, dt);
             /* The ground takes the rate back. A body that has arrived and has no
                vertical rate of its own has landed, and the legs that gave the
                arc are what stop it: the horizontal rate goes to 0 with the

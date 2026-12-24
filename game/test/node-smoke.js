@@ -225,6 +225,91 @@ const extents = (modelId, sc) => {
   console.log('跳跃穿地', notes.join(' | '), bad ? '!! ' + bad + ' 次跳跃把脚放进地里' : 'OK');
   if (bad) process.exitCode = 1;
 }
+/* The crouch is the third signal the draw reads off a body and it was the only one
+   of the three that was a switch: `wind` ramps up over `HOP_LOAD` while the feet
+   are down and was put to zero in no frames at all on the frame the legs push
+   off. `air` beside it -- the other half of the same transition, asked of the
+   same condition inverted four lines above it -- has always been eased.
+   So the law is asked here rather than measured once: the weight may not move
+   faster than the rate it is loaded at, in either body, and the pose consequence
+   of that is then a number this file can hold. `Math.random` is held still for
+   the run because a hop's own period is drawn from it
+   (`hop.period * (0.75 + Math.random() * 0.55)`), and a gate that measured a
+   different hop every run could only hold a range. */
+{
+  const N = window.FRUTARIA, DT = 1 / 60;
+  const rnd = Math.random;
+  Math.random = () => 0.5;                        // one hop period, one errand, every run
+  try {
+    const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
+    N.generate(W, 20261223);
+    const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
+    const topSolid = (x, z) => { for (let y = W.h - 1; y >= 0; y--) { const b = W.get(x, y, z); if (b && !isL(x, y, z)) return y; } return -1; };
+    const flat = (x, z, n) => { for (let k = 1; k <= n; k++) if (topSolid(x, z + k) !== topSolid(x, z)) return false; return true; };
+    const RUN = 30;
+    let at = null;
+    for (let x = 8; x < W.w - RUN - 8 && !at; x++) for (let z = 8; z < W.d - RUN - 8; z++) {
+      if (isL(x, topSolid(x, z) + 1, z) || topSolid(x, z) < 20 || !flat(x, z, RUN)) continue;
+      at = { x, z, y: topSolid(x, z) }; break;
+    }
+    const notes = [];
+    let bad = 0;
+    /* the weight itself: how far one frame may move it */
+    const allowance = DT / N.HOP_LOAD;
+    for (const [have, want, may] of [[1, 0, -allowance], [0.5, 0, -allowance], [0, 1, 1]]) {
+      const step = N.hopWeight(have, want, DT) - have;
+      if (Math.abs(step - may) > 1e-9) {
+        bad++;
+        console.log('!! 跳跃势律 hopWeight', have, '->', want, 'stepped', step.toFixed(6), 'allowance', may.toFixed(6));
+      }
+    }
+    /* and the consequence, in the body: the largest single-frame step of any
+       angle any part takes across a whole crossing of flat dry ground */
+    for (const id of ['frog', 'turtle']) {
+      const sp = N.CREATURE_BY_ID[id];
+      const pl = new N.Player(W);
+      const c = new N.Creature(sp, at.x + 0.5, at.y + 1.05, at.z + 0.5);
+      const g = { time: 0, creatures: [c], player: pl, particles: null };
+      c.orbit = null; c.state = 'wander';
+      const parts = N.MODELS[sp.model].parts.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+      let prev = null, worst = { d: 0, who: '', crouch: 0, was: 0 }, cw = 0, cworst = 0;
+      let airborne = 0, loaded = 0, run = 0, spells = 0;
+      for (let i = 0; i < 900; i++) {
+        c.tx = at.x + 0.5; c.tz = at.z + RUN - 1.5;
+        c.update(DT, pl, W, g); g.time += DT;
+        if ((c.airAmt || 0) > 0.5) airborne++;
+        /* how much of the animal's land time it stands at the clamp of the weight
+           -- the reason the weight is worth an ease and not a detail */
+        if ((c.crouch || 0) > 0.99) { loaded++; run++; } else if (run) { spells++; run = 0; }
+        const st = { t: g.time, gait: c.gait || 0, move: N.walkMove(c.speed, sp.speed),
+          air: c.airAmt || 0, off: c.off === undefined ? 1 : c.off, crouch: c.crouch || 0,
+          phase: c.phase || 0, swim: c.swim || 0, held: c.held || 0, turn: c.bend || 0 };
+        const ang = parts.map(e => { const a = N.partAngles(e, st, 0); return [a.rx, a.ry, a.rz]; });
+        if (prev) {
+          let d = 0, who = '';
+          for (let k = 0; k < ang.length; k++) for (let j = 0; j < 3; j++) {
+            const s = Math.abs(ang[k][j] - prev[k][j]);
+            if (s > d) { d = s; who = parts[k].part.name; }
+          }
+          if (d > worst.d) worst = { d, who, crouch: st.crouch, was: cw };
+        }
+        cworst = Math.max(cworst, Math.abs(st.crouch - cw));
+        cw = st.crouch;
+        prev = ang;
+      }
+      if (cworst > allowance + 1e-9) {
+        bad++;
+        console.log('!! 跳跃势律', id, 'the crouch signal stepped', cworst.toFixed(4), 'over', allowance.toFixed(4));
+      }
+      notes.push(id + ' 姿态最大一帧 ' + worst.d.toFixed(4) + '(' + worst.who + ', crouch ' +
+        worst.was.toFixed(2) + '->' + worst.crouch.toFixed(2) + ') 蹲伏信号 ' + cworst.toFixed(4) +
+        ' 腾空 ' + (airborne / 900 * 100).toFixed(1) + '% 满载 ' + (loaded / 900 * 100).toFixed(1) + '%/' + spells + '次');
+    }
+    console.log('跳跃势律', notes.join(' | '), ' 权重每帧至多', allowance.toFixed(4),
+      bad ? '!! ' + bad + ' 处超过' : 'OK');
+    if (bad) process.exitCode = 1;
+  } finally { Math.random = rnd; }
+}
 /* The tread belongs to the hold. `TREAD` is the floor under a stroke and its own
    comment says what it is for: a body the water is holding up that is going
    nowhere is not kicking at the lake, but it is not a statue either, so its legs

@@ -3799,3 +3799,60 @@ only one in the suite that does -- which is why it is the only one that broke. T
 time it reads. The general rule this adds: **a rig that moves a body has to let the
 body's own signals arrive before it counts them**, and where it does not, the count has
 to say so.
+
+## 58. The push-off was the largest single-frame step of any angle in the frog's body, and it was a switch beside two that had been eased (CLOSED -- found by scanning for the next snap, not by being told)
+
+The two switches this session's earlier rounds fixed were the water's two signals
+(0.85 rad at a frog's front leg) and a heading rate into a rudder (0.40 rad). Both are
+signals the draw reads and both were eased. So the question this round asked was simply:
+**what other signal does the draw read that is still a switch?** There is one, and it is
+the third: `crouch`.
+
+`air` and `crouch` are two halves of one transition and both bodies ask them of one
+condition inverted, four lines apart -- `airWant = y > gyH + 0.02 ? 1 : 0` for the first
+and `y <= gyH + 0.02 ? wind : 0` for the second. `air` has always been eased. The
+crouch loaded over a fifth of a second (`wind` ramping) and was put to zero in **no
+frames at all** on the frame the legs pushed off.
+
+Measured over 900 frames of a frog crossing flat dry ground, reading the angles every
+part takes off `partAngles` -- the same function the draw calls -- with `Math.random`
+held still so the hop's own period and the errand are the same every run:
+
+    before   worst single-frame step of any angle  1.1135 rad  shinL, crouch 1.00 -> 0.00, air 0.119
+    after                                    worst  0.2607 rad  shinL, crouch 0.00 -> 0.09, air 0.53
+    the weight's own step                        1.0000  ->  0.0926   (allowance dt/HOP_LOAD)
+
+64 degrees of knee in 1/60 s, on the push-off, which is the most conspicuous frame of
+the animal's primary land motion. And the weight is not a detail: the frog is in the air
+**19.6%** of its time on dry ground and stands at the clamp of it **54.4%**, in 16 spells
+of up to 31 frames.
+
+**The law was already written down, next door.** The comment over the air pose in
+models.js argues it for the pose the crouch belongs with: "the pose has to arrive as the
+ground goes away and leave before the ground comes back, which is also what an animal
+does". The crouch was the one pose in the game that broke it.
+
+`hopWeight(have, want, dt)` in `body.js` eases the weight down at the rate it loaded at,
+and `HOP_LOAD` is now one number for both directions and both bodies -- the player loaded
+over 0.16 s and the animal over 0.18, an unexplained difference between the same animal
+worn two ways, and the player's is 0.18 now. Where the weight is still tracked directly
+is while the feet are down, because the caller's own ramp is already the ease.
+
+`跳跃势律` in `node-smoke.js` holds it and asks the weight itself for its allowance rather
+than keeping a copy, the way `水势门` does. With the switch put back it prints
+`hopWeight 1 -> 0 stepped -1.000000`, `the crouch signal stepped 1.0000 over 0.0926`,
+and the pose figure 1.1135, and goes red three times; `跳跃穿地` beside it reads 0.0000
+either way, because a foot under the ground is a different law and this one does not
+touch it.
+
+**What this did NOT settle, and it is the next question on the animals.** The worst step
+in the body is now mid-flight on the air pose easing in -- the ease that was always
+there, at `AIR_EASE_IN` 7 -- and 0.2607 rad is still 15 degrees a frame. Nothing in this
+round touched it and nothing claims it is right. And separately: a body that is **in
+flight** takes no pitch at all. `tiltInto` is gated on the water carrying the body in
+both bodies, and the sentence that justifies it -- "a body on foot stays level, because
+feet grip and the ground answers" -- is true of a body standing and of a body walking,
+and says nothing about a body 1.2 m above the ground with nothing under it. Measured:
+`tilt` reads exactly **0.0000** across 600 frames in every run while the body is in the
+air 18 to 41% of them, its climb rate swinging over +-6.9 m/s. That is a level box on a
+parabola, and it has not been decided whether it should be fixed.

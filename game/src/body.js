@@ -96,6 +96,38 @@
     body.airAmt += (want - body.airAmt) * Math.min(1, dt * (want ? AIR_EASE_IN : AIR_EASE_OUT));
   }
 
+  /* The weight of a crouch, and the one direction it used to be allowed to move.
+
+     `air` above is eased in and out, and the crouch is the signal beside it -- the
+     other half of the same transition, since a body that is off the ground is not
+     loading a jump and a body loading one is not off the ground. Both bodies
+     compute the two from one condition, four lines apart, and ease one of them.
+     The crouch went the other way: `wind` ramps up over a fifth of a second while
+     the feet are down, and on the frame the legs push off it is put to zero in no
+     frames at all.
+
+     Measured over 900 frames of a frog crossing flat dry ground, reading the
+     angles every part takes off the same function the draw calls: the largest
+     single-frame step of ANY angle in that body was **1.1168 rad**, at the knee,
+     on the frame `crouch` went 1.000 -> 0.000 with `air` at 0.119. That is 64
+     degrees of knee in 1/60 s, it is the push-off, and it is the most conspicuous
+     frame of the animal's whole land motion -- a frog spends 40% of its time on
+     dry ground in the air. Both switches this was landed beside were smaller and
+     both were fixed: 0.85 rad at the water gate, 0.40 rad at a rudder. The
+     comment over the air pose in models.js already argues this law for the pose
+     next door -- "the pose has to arrive as the ground goes away and leave before
+     the ground comes back, which is also what an animal does" -- and the crouch
+     was the one pose that broke it.
+
+     So it eases down at the rate it was loaded at, and that is one number for
+     both directions and both bodies: a hop is loaded over `HOP_LOAD` seconds and
+     spent over the same. Up it goes as fast as the caller asks, because the
+     caller's own ramp is already the ease. */
+  const HOP_LOAD = 0.18;      // seconds to load a hop, and to spend one
+  function hopWeight(have, want, dt) {
+    return want >= have ? want : Math.max(want, have - dt / HOP_LOAD);
+  }
+
   /* The two signals the draw reads to decide whether the water is carrying this
      body: whether it is holding it up (`held`), and whether the body has water in
      front of it to push (`stroking`). One ease, for both bodies alike -- the same
@@ -1178,6 +1210,8 @@
   N.leanInto = leanInto;
   N.tiltInto = tiltInto;
   N.airInto = airInto;
+  N.hopWeight = hopWeight;
+  N.HOP_LOAD = HOP_LOAD;
   /* exported so a check can ask the ease itself rather than keep a second copy of
      the rate and the settle -- see the water gate in test/node-smoke.js */
   N.waterSignal = waterSignal;
