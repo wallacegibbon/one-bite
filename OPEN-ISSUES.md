@@ -3856,3 +3856,57 @@ and says nothing about a body 1.2 m above the ground with nothing under it. Meas
 `tilt` reads exactly **0.0000** across 600 frames in every run while the body is in the
 air 18 to 41% of them, its climb rate swinging over +-6.9 m/s. That is a level box on a
 parabola, and it has not been decided whether it should be fixed.
+
+## 59. Two questions asked of a hopping body and answered by measurement: the pitch is left alone on purpose, and the heading was never a snap (CLOSED -- one decision not to act, one thing confirmed)
+
+Both came out of scanning for the next mechanical tell in the frog's land motion after
+the push-off (item 58). Neither produced a change, and both are recorded so the next
+reader does not spend the round again.
+
+**A body in flight takes no pitch, and that is now a decision rather than an oversight.**
+`tiltInto` is gated on the water carrying the body in both bodies, and the sentence that
+justifies it -- a body on foot stays level, because feet grip and the ground answers --
+is true of a body standing and of a body walking and says nothing about a body a metre
+and a half above the ground with nothing under it. Measured: `tilt` reads exactly
+**0.0000** across 600 frames in every run while the body is in the air 18 to 41% of
+them, its climb rate swinging over +-6.9 m/s. So the question was asked properly rather
+than assumed: what WOULD the draw be handed if the gate were opened to a body in flight?
+
+    longest flight on flat ground   10 to 12 frames (0.17 to 0.20 s), six draws of Math.random
+    the flight path asks for        -0.17..-0.28 nose up to +0.600 (clamped) nose down
+    what the ease actually delivers -0.015..-0.032 nose up to +0.163..+0.194 nose down
+    what it is handed today          0.0000 to 0.0000
+
+The ease that carries the pitch is `POSE_EASE`, tuned for water where a climb rate
+changes over seconds. A hop's flight is a fifth of a second, so the pitch cannot arrive:
+opening the gate would buy **10 degrees of nose-down at the end of a fall and 1.7
+degrees on the rise** -- not a body pointing along its path, the ease lagging behind one.
+That is not natural and beautiful, it is an artefact, so the gate stays as it is and the
+sentence that justifies it should be read as being about a body that is STANDING. A frog
+in the air is already saying something with its legs: the air pose tucks them and, since
+item 58, the crouch spends itself smoothly under them.
+
+**The heading was never a snap, and this is worth having written down because it was
+the other obvious place a mechanical animal shows.** Over 60 s of wandering on dry
+ground, the worst one-frame turn of heading is **0.0150 rad** for the frog and
+**0.0100** for the sea turtle, the median is 0.00004 and 0.00000, and **no frame of
+either** turns more than 0.1 rad. A body that changed its mind about where it was going
+and turned in one frame would be the most visible tell there is, and it does not do it.
+
+**And the stride law holds outside the water it was measured in.** Item 49 measured a
+sea turtle in the deepest column of the square covering 73.3% of the ground its own
+speed claimed and claiming-and-not-covering on 23.6% of its frames; the fix made
+`speed` the ground actually covered. Over the same 60 s on dry ground the ratio of what
+the body claims to where it goes is **1.000** for both animals -- 44.11 m claimed
+against 44.11 m travelled for the frog, 4.94 against 4.94 for the turtle. The law is
+not a water law.
+
+**What these runs do NOT say, and the reason is the rig rather than the animals.** A
+creature's errand picker owns `tx`/`tz`: a rig that writes them every frame fights it
+and measures a body that is not going anywhere, which is what the first version of this
+probe did (it reported a frog crossing at 0.74 m/s that was in fact milling in a
+2.6 x 9.3 m box). Let to wander, these two cover 0.735 and 0.082 m/s against records of
+1.8 and 1.45, and move in 21.9% and 11.0% of their frames. That is not a speed
+measurement and no figure here quotes it as one: an animal that sits and then goes is
+what an animal does, the stillness is the `pause` its own record gives it, and nothing
+in these runs was refused any ground it asked for.
