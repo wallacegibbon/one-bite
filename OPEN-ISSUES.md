@@ -4080,3 +4080,46 @@ is written against -- the share of a cycle a stance takes, the lift that keeps a
 of the sand, the ride of the body over its own stride -- and every figure in that law is
 pinned. Trading 0.23 rad on four frames of nine hundred for re-pinning all of that is not
 a good round, and saying so here is what stops the next one spending it again.
+
+## 64. The figure audit continued past the kick, and five more numbers in the body-motion paragraphs were not what the tree does (CLOSED -- every one verified across seven runs, not one)
+
+The scan cannot tell a stale figure from a record of one, so the 142 it lists have to be
+read. Filtering for the ones whose sentence carries no history marker inside 320 characters
+narrows it to 36, and reading those turns up five that are stated as what the game does now
+and are contradicted by a step that prints them -- in the two paragraphs about how a body
+moves, which is where a wrong number does the most damage.
+
+    the kick seen from behind, against its own mirror   chapter 0.972 / 0.815   runs 0.973 / 0.841
+      ...and the clause built on it                     "nearly a fifth"        1 - 0.841 = 0.159, a sixth
+    a body letting go of its height                     chapter 0.542 nose-down  run 0.261
+    a body climbing                                     chapter -0.31           run -0.439
+    the two draws of a banked body                      chapter 10130 pixels    runs 9954 to 10351
+
+**The first four are the same to the digit across all seven runs of this tree** -- the
+seven `play` logs this session wrote, which is as good a sample as a figure quoted in a
+chapter is ever going to get -- so they are not sampling, they are numbers that were written
+down before the readings that replace them were taken and never revisited. 0.542 and -0.31
+in particular are the shape a chapter keeps when a measurement is promised and then taken
+elsewhere: the sentence reads as a result and is a placeholder.
+
+**The fifth is a different kind of wrong and the worse of the two.** `diff` is a pixel count
+between two renders of the same body, one level and one banked, and across those seven runs
+it ran **9954, 9996, 10009, 10131, 10156, 10326, 10351**. The check holds it as `> 400`,
+which is the honest form of the claim -- the two draws are not the same frame -- and the
+chapter quoted one run's value as though it were a property of the renderer. A pixel count
+that moves with the machine has no business being a figure; the range is now stated as a
+range and the bound is what is held.
+
+**And the lean band was a range wearing a number's clothes.** "Peaks at 0.142-0.207 rad"
+presented both ends as properties; the slow end is 0.142 in every run, the fast one ran
+0.187 to 0.207, and the reason it moves is now written down where the check is (item 61):
+the lean is built on the heading rate the body reached and the drive does not own that
+rate. The slow end is quoted to the digit, the fast one as the range it has.
+
+**What the audit did NOT clear, stated so the next reader does not take it for cleared.**
+Line 81 still carries `1.46 rad/s` and `94 frames` for the quarter-turn drive and the
+steered-straight run, and neither appears in any log the suite has written -- they may be
+printed by a step that only runs on a page the tree does not keep, which the chapter says
+of some of its figures and not of these. Nothing in this item claims the remaining ~130 are
+clean; the filter that produced these 36 is a keyword filter and it has false negatives in
+both directions.
