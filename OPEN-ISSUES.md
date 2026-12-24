@@ -3999,3 +3999,84 @@ depends on a rate the rig did not pin was compared as if the rig had pinned it.*
 first was the wild body's hold counted across the frames its own ease was still arriving
 (item 57). The rule this adds: a check that compares two bodies has to either pin the
 quantity it compares on, or compare a quantity that is already normalised by it.
+
+## 62. The systematic figure scan was run for the first time, and the kick paragraph it flagged was wrong in four places (CLOSED -- the audit the user asked for, done as a scan rather than by reading)
+
+The user asked for every document to be gone over for figures that mislead, are wrong, or
+are out of date. Reading 400 lines of prose per chapter does not find those; `tools/
+figurescan.js` does, because it asks the one question that can be asked mechanically --
+which bold number in a chapter does no current run print. Run against this session's ten
+logs: **803 bold figures, 668 printed by a current run, 135 not.**
+
+Most of the 135 are the tool's own third category and are not defects: a sentence that
+says "used to pay", "let go", "before" is a record of a measurement, not a claim about
+the tree. What the scan is for is the ones stated as what the game does now. The kick
+paragraph in 07 is one, and it was wrong four ways against a run whose every figure is
+printed two lines below it:
+
+    the foot's centre, behind the body's rear edge   chapter 0.273 / 0.057   run 0.280 / 0.051
+    the gathered foot against the hip it hangs from chapter "below" 0.228   run 0.232 -- ABOVE it
+    how far below the back of the body              chapter 0.116           run 0.093  (0.325 - 0.232)
+    the driven foot                                 chapter 0.113           run 0.111 -- level with the belly
+    "behind the edge for the whole cycle"            chapter: always        run: 0.051 m INSIDE it at the near end
+
+`back` and `fwd` are the same across all six runs of this tree (-0.449 and -0.118) and the
+body's rear edge is -0.169, so 0.280 and 0.051 are not sampling noise; the pair in the
+chapter sums to the same 0.330 of sweep, which is why nobody noticed -- a split that is
+wrong by 7 mm still adds up.
+
+And the sentence built on them was wrong in the direction that matters. A foot at -0.118
+is inside the body's own span, whose rear edge stands at -0.169, so the swimming foot
+does NOT stay behind the edge for the whole cycle -- it comes **0.051 m inside** it, under
+the rear of the body. That is what the step's own bound says (`fwd <= MID - 0.05`: under
+the rear, never under the middle) and what the chapter two sentences further on already
+said; the sentence under audit claimed more than the check holds, and the reading that
+does keep the feet clear of the edge is the FLOATING frog, 0.115 and 0.078 m behind it.
+So the two distances are now printed as `edgeBack` and `edgeFwd` instead of leaving a
+reader to subtract an edge out of a position -- which is the same mistake as 0.351 one
+paragraph earlier, caught the second time by the same scan. And **0.116 is printed by no run at all**: it is the one
+figure in that sentence with nothing behind it, which is exactly what the scan exists to
+find and what a reader checking the others against the log would have walked past.
+
+**One figure of my own from the round before was in the same state.** "Inside the 0.351 m
+the two hips are themselves apart" was arithmetic I had done (2.70 model units at the
+frog's 0.13 scale) and no check printed, so the scan flagged it. The kick step now reads
+the separation off the model's own pivots and prints it as `HIPS`, and the check holds the
+shut against it -- `kSw.gapMin < kick.HIPS` -- so the sentence's claim is now the check's
+claim and cannot drift: a kick that ends with the legs together is one whose feet come
+closer to each other than the body they hang from is wide.
+
+**What the scan does not answer, and why that is stated rather than glossed.** It cannot
+tell a stale figure from a history one; only a reader can, and the tool says so itself.
+Of the 135 it lists, the ones still to be read are mostly in the two longest paragraphs of
+07 -- the swim/tread paragraph and the ring-patrol paragraph -- where a measurement from
+one round sits inside a sentence about another. Nothing here claims the rest are clean.
+
+## 63. The walk amplitude is a switch too, and it was measured, found small, and left alone (CLOSED as a measurement -- the axis was scanned, not assumed clean)
+
+The crouch was the last *signal* the draw read that was a switch, so the obvious next
+question was whether the amplitude of the whole walk cycle is one. It is: `walkMove` is
+`min(1, spd/top)` with `* (spd > 0.2 ? 1 : 0)` on the end -- nothing at all below a crawl
+and the full share above -- and it is computed fresh every frame out of the ground the
+body covered that frame, which is not a smooth number for a body that hops.
+
+Measured over 900 frames on flat dry ground, `Math.random` held still:
+
+    frog    move steps a whole 1.0000 in one frame, 28 times of 899 -- every take-off and landing
+    turtle  move steps 0.4256 in one frame, 4 times of 899 -- four starts out of a pause
+            worst part-angle step that carries it: 0.2296 rad at the wing, on a frame where move went 0.426 -> 0.000
+
+**And it is left alone, on the numbers.** The frog has no part that walks at all -- every
+one of its legs carries `stride: 0`, because a frog does not walk -- so a 1.0 step in its
+amplitude swings nothing; what the frog's angles do at a landing is the air pose easing
+out, which is a rate the project chose and argued and gates. The turtle's wing does move
+with it, and 0.23 rad is a ninth of the 1.1135 rad the crouch was, a little over half the
+0.40 rad the rudder was, and it happens on 4 frames of 900. It is also *right* in the
+sense that matters: the body's own speed goes to zero in that frame, so a wing that kept
+swinging after the animal stopped would be a leg skating under a body that had halted.
+
+What easing it would cost is the reason it stays: `move` is the amplitude the stride law
+is written against -- the share of a cycle a stance takes, the lift that keeps a foot out
+of the sand, the ride of the body over its own stride -- and every figure in that law is
+pinned. Trading 0.23 rad on four frames of nine hundred for re-pinning all of that is not
+a good round, and saying so here is what stops the next one spending it again.

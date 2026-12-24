@@ -2962,6 +2962,7 @@ const { sim } = require('./simwait');
     const shin = parts.find(e => e.part.name === 'shinL');
     const shinR = parts.find(e => e.part.name === 'shinR');
     const thigh = parts.find(e => e.part.name === 'thighL');
+    const thighR = parts.find(e => e.part.name === 'thighR');
     /* The foot turned into a part of its own when it got an ankle, so the rig reads
        it off that part and not off the shin's last box -- which is the shin now. */
     const footL = parts.find(e => e.part.name === 'footL');
@@ -2974,6 +2975,14 @@ const { sim } = require('./simwait');
     const FLANK = Math.abs(bodyBox[0]) * SC;  // and the flank of it, both sides
     const TOP = (bodyBox[1] + bodyBox[4]) * SC;   // and the back of it, above the belly
     const HIP = thigh.pivot[1] * SC;          // and the hip the hind leg hangs from
+    /* and the width the two hips are themselves apart. The shut at the end of a
+       drive is measured against it and not against a number kept in prose: a foot
+       that has come toward the other past the width of the body it hangs from is
+       the whole of what "the kick ends with the legs together" means, and a figure
+       only a chapter states is a figure that can go stale in silence. Read off the
+       model's own pivots rather than computed from a scale, so it moves with the
+       model. */
+    const HIPS = Math.abs(thighR.pivot[0] - thigh.pivot[0]) * SC;
     const MID = (bodyBox[2] + bodyBox[5] / 2) * SC;  // and the middle of it, fore and aft
     const capture = (pred) => {
       seen.length = 0;
@@ -3083,6 +3092,18 @@ const { sim } = require('./simwait');
       const r3 = v => +v.toFixed(3);
       return { swim: r3(st0.swim || 0), held: r3(st0.held || 0), air: r3(st0.air || 0),
         move: r3(st0.move || 0),
+        /* and the same two, measured from the body's own rear edge rather than
+           from the origin it is hung under: how far behind that edge each end of
+           the cycle is, positive behind it and negative inside it. `back` and
+           `fwd` are positions in the body's frame and the edge is a third number,
+           so a chapter quoting the distance has to do the arithmetic itself --
+           and a figure a chapter does that arithmetic for is a figure nothing
+           checks. Read off the model, the edge is -0.169 and the swimming foot
+           runs from 0.280 behind it to 0.051 INSIDE it, which is why the claim
+           this reading supports is the one the check below holds -- under the rear
+           of the body, never under its middle -- and not "behind it the whole way
+           round", which the same body does not do. */
+        edgeBack: r3(BACK - mn(cz)), edgeFwd: r3(BACK - mx(cz)),
         back: r3(mn(cz)), fwd: r3(mx(cz)), travel: r3(mx(cz) - mn(cz)), rise: r3(mx(cy) - mn(cy)),
         footY: [r3(mn(cy)), r3(mx(cy))],
         gapMin: r3(gap[0]), gapMax: r3(gap[1]),
@@ -3227,7 +3248,8 @@ const { sim } = require('./simwait');
       return out;
     };
     const out = { lake, dry, BACK: +BACK.toFixed(3), BELLY: +BELLY.toFixed(3), FLANK: +FLANK.toFixed(3),
-      TOP: +TOP.toFixed(3), HIP: +HIP.toFixed(3), MID: +MID.toFixed(3), holdMin: +hold.toFixed(2) };
+      TOP: +TOP.toFixed(3), HIP: +HIP.toFixed(3), HIPS: +HIPS.toFixed(3),
+      MID: +MID.toFixed(3), holdMin: +hold.toFixed(2) };
     let lastSt = null;
     out.float = run(lake, lake.top - 1.2, [[4, {}]]);
     out.swim = run(lake, lake.top - 1.2, [[2, { fwd: true }]], 'fast');
@@ -3518,7 +3540,12 @@ const { sim } = require('./simwait');
      a figure that can go stale in silence. `0.6` has teeth -- the sine above would
      fail it -- and the ceiling is the same claim read the other way. */
   check('the stroke keeps the pair wide at the sides and sweeps back: it never shuts behind the body',
-    !!kSw && kSw.gapMin >= 0.25 && kSw.gapMax >= 0.6 && kSw.gapMax <= 0.78 && kSw.back <= kick.BACK, kick);
+    /* and the shut is held against the width of the hips the feet hang from, read
+       off the model in this same step rather than against a figure only prose
+       states: a kick that ends with the legs together is a kick whose feet come
+       closer to each other than the body they hang from is wide. */
+    !!kSw && kSw.gapMin >= 0.25 && kSw.gapMin < kick.HIPS
+      && kSw.gapMax >= 0.6 && kSw.gapMax <= 0.78 && kSw.back <= kick.BACK, kick);
   /* Is the kick smooth? The same law the sea turtle's wing is held to, asked of a
      leg, and asked on the direction of travel rather than on the height the wing
      reaches -- because a leg has two travelling axes and a HOLD, and the hold is
