@@ -3326,6 +3326,42 @@ will describe geometry the viewer never sees. That is the same class of mistake 
 measuring a mean against a final speed (item 49) and measuring one unpinned run (item 49
 again): the instrument was pointed at something that was not the thing being claimed.
 
+## 54. The turtle has now been SEEN swimming, which closes one half of a long gap; the rudder's deflection still has not (partly closed)
+
+Every round of this project has ended with the same confession: the conclusions are read
+off matrices and angles and none of them have been looked at. Two things moved this
+round, and one of them is a negative result worth keeping.
+
+**What worked, and it was one number.** The animal was being filmed five and a half
+metres under the surface film, where a sea turtle is the same dark blue as the water
+around it and nothing reads at all -- three consecutive frames of open water, which look
+exactly like a probe that has lost the animal. Placed **two metres under the surface**
+instead, with light above it, the animal is simply there: shell, flippers swept back,
+rear appendages trailing, the whole body reading as one animal moving through water. The
+gap was never the camera. It was the depth.
+
+**What did not work, and why it is recorded.** A clean A/B of the rudder -- the same
+body, the same bearing, only `bend` changed -- was attempted four ways and never landed.
+The failures were not the bearing: the first three put the lens in front of the body
+looking away from it (a sign error, `p.z + cos*d` where behind is `p.z - cos*d`), and
+the fourth used the bearing this project has filmed the turtle from successfully twice.
+The real obstacle is that **a body that has been swum somewhere ends up somewhere**, and
+sometimes that somewhere is inside terrain or out of frame. Setting the draw's two
+signals directly at a fixed spot -- `held`, `stroking`, `inWater`, `speed`, `bend` --
+instead of earning them by swimming removed the placement problem and still produced an
+empty frame, which is not explained and is left unexplained here.
+
+So the rudder stands where it has always stood: **measured, gated, and never seen.**
+`play.js` holds that both blade tips travel the same SIGNED way in a turn, that the sweep
+reverses when the turn does, and that the span between them is kept; the gate has teeth
+proved both ways. What no run has produced is a frame where a reader could see the blades
+move. That is a real gap and it is not closed by a check.
+
+**The carry-forward.** Two instruments from this round are worth keeping in mind rather
+than in the tree, per the rule in `.gitignore`: `tools/rudderlook-probe.js` (steer a body
+for real so `bend` is a rate, and film it) and the depth finding above. If the rudder is
+ever to be seen, the depth is the first thing to fix and the placement is the second.
+
 ## Key facts a new session needs
 
 - Seed `20261008` (the default in `game/src/game.js`). World is generated
