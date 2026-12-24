@@ -854,14 +854,16 @@
      the body and never under its middle; they are then **driven** back and in
      together, the whole foot against the water the whole way, and shut on the
      centre line behind the body; and the body rides the drift that is left.
-     Read off the matrices the draw uploads, the new cycle runs each foot 0.33 m
-     fore and aft but only 0.19 m up and down, opens the pair from 0.17 m apart
-     at the end of a drive to 0.54 m across at the gather, folds the knee to 52
-     deg and straightens it to 175, and never once puts a foot inside the body
-     the foot hangs from. The old sine ran each foot 0.42 m fore and aft while
-     the two stayed 0.43 m apart from each other through the whole cycle: a body
-     cycling two legs up and down under itself, pushing no water anywhere, and
-     from behind it never changed shape.
+     Read off the matrices the draw uploads, the cycle runs each foot **0.331 m**
+     fore and aft but only **0.122 m** up and down, opens the pair from **0.275 m**
+     apart at the end of a drive to **0.685 m** across at the gather, folds the
+     knee to **41 deg** and straightens it to **178**, and never once puts a foot
+     inside the body the foot hangs from (**0**). Every one of those is printed by
+     `kickReadOffTheDraw` in `game/test/play.js`, which reads them off the same
+     matrices and holds the two ends of the pair's travel. The old sine ran each
+     foot 0.42 m fore and aft while the two stayed the same distance apart through
+     the whole cycle: a body cycling two legs up and down under itself, pushing no
+     water anywhere, and from behind it never changed shape.
      The table is that cycle: [phase, hip, knee, hipOut, kneeOut, heave]. The
      angles are offsets from the pose the water already holds the leg in
      (`heldPose`), so a stroke starts and ends where a floating leg sits. The two
@@ -877,14 +879,26 @@
      next recovery the legs do nothing at all, which is the point of the stroke.
      `heave` is the body riding it -- it settles as the legs recover and surges
      as they drive. */
-  /* The stroke, and the one thing it is for: the hind legs stay OUT at the sides
-     for the whole of it and sweep BACK from there -- they push the water backwards,
-     which is what carries the body. They do not gather under the body and do not
-     shut back and in together: a foot drawn to the centre line mid-stroke is a foot
-     under the body, which is what the swim used to look like from behind. The
-     turn-out is therefore the same at every phase, and what changes along the cycle
-     is the bend of the knee and the push backwards: the legs run out at the sides,
-     the knee loads, and the sweep back is made from where the leg already is. */
+  /* What that table is, and the one thing the stroke is for. The hind legs do the
+     pushing: they sweep BACK along the body's own level and carry the body with
+     them, and the gather happens under the REAR of the body and never under its
+     middle, because a foot drawn forward under the chest pushes the body nowhere.
+     From behind, the animal therefore changes shape twice a stroke -- the pair
+     opens to nearly twice the width the body is across at the gather and shuts to
+     inside the width of its own hips at the drive -- and that is the half of a
+     breaststroke a viewer reads.
+     **The turn-out is a column of this table and it moves**, from -0.25 at the
+     drive through +0.70 at the gather. It was not always so, and the paragraph
+     that used to sit here said it was: a stroke was landed in `c9b5e26` in which
+     the legs stayed out at the sides for the whole cycle and never gathered or
+     shut, and that row's turn-out really was the same at every phase. It was
+     reverted two commits later -- `6c9647c` and `53b5d41` put the gather and the
+     hold back -- and the paragraph went with the design but stayed in the file, so
+     for a dozen commits the note over this table described an animal that was not
+     in the tree. It is recorded here because the revert was a decision and not an
+     accident: a kick that ends with the legs together and extended behind the body
+     is what a kick ends with, and a foot that never comes off the centre line at
+     the end of a drive is a stroke that never finishes. */
   const STROKE = [
     [0.00, 0.45, 1.05, -0.25, 0.00, 0.12],   // driven: kicked straight, the feet together behind the body
     [0.28, 0.45, 1.05, -0.25, 0.00, 0.00],   // held: the pause -- nothing moves here, the body coasts

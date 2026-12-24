@@ -3131,12 +3131,108 @@ const { sim } = require('./simwait');
       drive(true);
       const out = stroke(hit.st);
       out.body = hit.body;
+      lastSt = hit.st;                       // the state the stroke below is walked from
+      return out;
+    };
+    /* Is the stroke SMOOTH? The sea turtle's wing is asked this by
+       `theSeaTurtleStrokesBothWingsTogether`, and the question is the same here
+       because the machinery is the same: `strokeAt` eases between its rows with
+       smoothstep, whose derivative is zero at BOTH ends of every segment, so a
+       joint stops at every row boundary -- not only where the curve turns over.
+       A row that sits mid-transit is a hesitation the animal pays for every
+       stroke, and a frog pays four a minute.
+       The turtle's own test does not carry over, and that is the point of asking
+       it here rather than assuming it. There the tip is asked whether the near
+       stop sits near an extreme of its own HEIGHT, which is enough for a wing
+       that travels 0.471 m up and down against 0.056 m fore and aft. A leg has
+       two travelling axes and, worse, a HOLD: two of the table's four rows are
+       the same row, so the legs are still for a fifth of every cycle and the
+       body coasts through it. That stillness is not a defect, it is what a
+       breaststroke is, and a check that called it one would be a check that
+       demanded the animal paddle without pausing.
+       So the law is asked on the direction of travel instead, which covers both
+       cases and neither needs the table: a near-stop is a hesitation when the
+       tip carries on the way it was going, and it is the stroke turning over
+       when it sets off the other way. Read off the path and not off a copy of
+       the numbers, so it holds for whatever rows the table grows next. */
+    const hesitate = (st0) => {
+      if (!st0) return null;
+      const n = 360, cyc = 2 * Math.PI / N.SWIM_RATE;
+      const out = {};
+      for (const e of [footL, footR]) {
+        const bx = e.part.boxes[0], pv = e.pivot || [0, 0, 0];
+        /* ONE corner of the foot, picked once at phase zero and tracked all the
+           way round. Picking the furthest corner on every sample lets a different
+           corner win as the part turns and the path jumps between them, which
+           reads as a foot that teleports -- and a probe that did exactly that
+           reported a stroke 236 steps of 240 spent not moving. */
+        let corner = null;
+        const pts = [];
+        /* three periods walked, because the stroke's own stillness straddles the
+           phase any single window is cut at: judged over one period the hold was
+           the one run thrown away for sitting on the boundary. */
+        for (let i = 0; i <= n * 3; i++) {
+          const stf = Object.assign({}, st0, { t: st0.t + (i / n) * cyc });
+          stf._loc = {};                     // the parent cache the draw hands fresh each frame
+          const m = pm.call(N, N.M4.create(), N.M4.create(), e, stf, parts);
+          if (!corner) {
+            let bd = -1;
+            for (const fx of [bx[0], bx[0] + bx[3]]) for (const fy of [bx[1], bx[1] + bx[4]])
+              for (const fz of [bx[2], bx[2] + bx[5]]) {
+                const d = (m[0] * fx + m[4] * fy + m[8] * fz + m[12] - pv[0]) ** 2 +
+                  (m[1] * fx + m[5] * fy + m[9] * fz + m[13] - pv[1]) ** 2 +
+                  (m[2] * fx + m[6] * fy + m[10] * fz + m[14] - pv[2]) ** 2;
+                if (d > bd) { bd = d; corner = [fx, fy, fz]; }
+              }
+          }
+          pts.push([(m[0] * corner[0] + m[4] * corner[1] + m[8] * corner[2] + m[12]) * SC,
+            (m[1] * corner[0] + m[5] * corner[1] + m[9] * corner[2] + m[13]) * SC,
+            (m[2] * corner[0] + m[6] * corner[1] + m[10] * corner[2] + m[14]) * SC]);
+        }
+        const seg = [];
+        for (let i = 1; i < pts.length; i++)
+          seg.push([pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]]);
+        const len = seg.map(v => Math.hypot(v[0], v[1], v[2]));
+        const peak = Math.max(...len);
+        const runs = [];
+        for (let k = 0; k < len.length; k++)
+          if (len[k] < peak / 6) {
+            const l = runs[runs.length - 1];
+            if (l && k === l.to + 1) l.to = k; else runs.push({ from: k, to: k });
+          }
+        /* the nearest step that actually moves, searched out from either end of
+           a run: a stillness has no direction of its own, and the hold is a
+           hundred samples long. */
+        const moving = (k, step) => {
+          for (let j = k; j >= 0 && j < seg.length; j += step) if (len[j] > peak * 1e-4) return seg[j];
+          return null;
+        };
+        let unexplained = 0, judged = 0, worst = 0;
+        for (const r of runs) {
+          if (r.from < 4 || r.to > seg.length - 5) continue;
+          const a = moving(r.from - 1, -1), b = moving(r.to + 1, 1);
+          if (!a || !b) continue;
+          judged++;
+          const dot = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (Math.hypot(...a) * Math.hypot(...b));
+          if (dot >= 0) unexplained++;
+          if (-dot > worst) worst = -dot;
+        }
+        out[e.part.name] = { peak: +peak.toFixed(5), runs: judged, unexplained,
+          /* the share of a cycle the foot spends all but still -- the hold, and
+             the turnover at the gather beside it. This is the figure the chapter
+             quotes for the pause, so it is printed and not merely asserted. */
+          still: +(len.slice(n, 2 * n).filter(v => v < peak / 6).length / n).toFixed(3),
+          flip: +worst.toFixed(3) };
+      }
       return out;
     };
     const out = { lake, dry, BACK: +BACK.toFixed(3), BELLY: +BELLY.toFixed(3), FLANK: +FLANK.toFixed(3),
       TOP: +TOP.toFixed(3), HIP: +HIP.toFixed(3), MID: +MID.toFixed(3), holdMin: +hold.toFixed(2) };
+    let lastSt = null;
     out.float = run(lake, lake.top - 1.2, [[4, {}]]);
     out.swim = run(lake, lake.top - 1.2, [[2, { fwd: true }]], 'fast');
+    const swimSt = lastSt;
+    out.hesitate = hesitate(swimSt);
     out.dug = run(lake, lake.top - 1.2, [[10, { down: true }]]);
     out.land = run(dry, dry.y + 0.01, [[3, {}]]);
     out.hop = run(dry, dry.y + 0.01, [[0.5, { jump: true }], [0.35, {}]], 'high');
@@ -3212,6 +3308,25 @@ const { sim } = require('./simwait');
           in: wf.inWater ? 1 : 0, gnd: wf.grounded ? 1 : 0, y: +wf.y.toFixed(2),
           held: +(wf.held || 0).toFixed(2), air: +(wf.airAmt || 0).toFixed(2),
           dive: +(wf.diveTo || 0).toFixed(2) };
+        /* The hold is waited for before the premise below is counted, and the
+           waiting is printed beside the reading rather than hidden in it.
+           `held` is EASED -- `waterSignal`, entities.js -- which is what a body
+           crossing the water's hold has to have, and this rig puts a body 1.2 m
+           under the surface of a column it was not in with the signal at 0. The
+           water then takes the frames its ease takes to take the body's weight:
+           0.1 of the signal a frame at the loop's own 1/60, so five or six.
+           Counted from the first frame of the send those are six frames of
+           "the hold was lost" that no part of the leg caused, and the check went
+           red with nothing in the game changed -- on the runs that found their
+           frog already swimming `held` was near 1 at the send and the same six
+           frames were not there to count. This is the ease arriving, and it
+           arrived here first because this is the only reading in the suite that
+           asks a body for its hold frame by frame across a placement.
+           The waiting is bounded and the bound is the claim: a leg that never
+           gives the body the hold spends the whole of it here and still reads
+           `lost` over the counted window, which is the reading that must go red. */
+        let warm = 0;
+        while (warm < 120 && (wf.held || 0) < 0.5) { wf.update(1 / 60, p, W, g); p.update(1 / 60, {}, g); warm++; }
         const n = Math.round(secs * 60);
         /* the premise the pose read rests on, kept per run rather than assumed:
            how many of these frames the water's hold was off this body, how close
@@ -3279,7 +3394,7 @@ const { sim } = require('./simwait');
         s.body = { spd: +wf.speed.toFixed(2), y: +wf.y.toFixed(2), held: +(wf.held || 0).toFixed(2),
           inWater: wf.inWater ? 1 : 0, state: wf.state,
           to: +Math.hypot(wf.x - lake.x, wf.z - lake.z).toFixed(1),
-          hold: { lost, over: +over.toFixed(2), room: +room.toFixed(2),
+          hold: { lost, warm, over: +over.toFixed(2), room: +room.toFixed(2),
             pitch: +p.pitch.toFixed(2), band: bandIn } };
         return s;
       };
@@ -3389,18 +3504,38 @@ const { sim } = require('./simwait');
        kick ending short of straight. */
     !!kSw && kSw.kneeMin >= 25 && kSw.kneeMin <= 70 && kSw.kneeMax >= 165 && kSw.kneeMax <= 180, kick);
   /* and the pair of them, which is what the eye actually reads: the two feet open
-     to 0.54 m across at the gather, beside the hips and out past the flanks, and
-     shut to 0.16 m apart behind the body at the end of the drive. The sine kept
-     them 0.07-0.12 m apart through the whole cycle, each leg going up and down
-     under itself, and from behind the body changed no shape whatever. */
+     to **0.685 m** across at the gather, beside the hips and out past the flanks,
+     and shut to **0.275 m** apart behind the body at the end of the drive -- which
+     is inside the **0.351 m** the two hips are themselves apart, so the feet have
+     come toward each other past the width of the body they hang from. The sine
+     this replaced kept the pair the same distance apart through the whole cycle,
+     each leg going up and down under itself, and from behind the body changed no
+     shape whatever. `footCross` is the guard on how far the shut goes and it reads
+     0: together on the centre line, never over it onto the far side.
+     Both ends are held and not merely printed. The floor on the closing is what
+     this check has always asked; the band on the opening is newer, because the
+     gather's width is quoted in a chapter now and a figure a check only prints is
+     a figure that can go stale in silence. `0.6` has teeth -- the sine above would
+     fail it -- and the ceiling is the same claim read the other way. */
   check('the stroke keeps the pair wide at the sides and sweeps back: it never shuts behind the body',
-    /* The pair opens to 0.834 m at the gather and closes to 0.273 m at the drive, and the
-       sentence is about the closing: a frog's kick ENDS with the legs together behind the
-       body, not with them held apart. 0.273 m is inside the 0.352 m the two hips are
-       themselves apart, so the feet have come toward each other past the width of the
-       body they hang from -- and `footCross` is the guard on how far, and it reads 0:
-       together on the centre line, never over it onto the far side. */
-    !!kSw && kSw.gapMin >= 0.25 && kSw.back <= kick.BACK, kick);
+    !!kSw && kSw.gapMin >= 0.25 && kSw.gapMax >= 0.6 && kSw.gapMax <= 0.78 && kSw.back <= kick.BACK, kick);
+  /* Is the kick smooth? The same law the sea turtle's wing is held to, asked of a
+     leg, and asked on the direction of travel rather than on the height the wing
+     reaches -- because a leg has two travelling axes and a HOLD, and the hold is
+     the stroke and not a defect in it. Read off the path the foot actually takes,
+     three periods of it, so no run of stillness is cut in half by the window. */
+  check('and the stroke does not hesitate: the foot all but stops only where its own travel turns over -- at the hold, and at the far end of the gather -- and nowhere else in the cycle',
+    !!kick.hesitate && ['footL', 'footR'].every(nm => kick.hesitate[nm] &&
+      kick.hesitate[nm].runs > 0 && kick.hesitate[nm].unexplained === 0), kick.hesitate);
+  /* and the hold is there, and it is a share of the stroke and not the stroke: the
+     pause is what a breaststroke is, and a body that never pauses is paddling.
+     Read off the foot's own path rather than off the table, so the figure is the
+     one the eye sees -- the body's ride over the pause counts as movement, and
+     correctly so. Measured: the foot is still 0.342 of a cycle against the table's
+     own 0.28 of identical rows, and the turn-over at the gather is the rest. */
+  check('and the stroke keeps its hold: the foot spends a fifth of the cycle at least and half of it at most all but still, which is the pause a breaststroke is built around',
+    !!kick.hesitate && ['footL', 'footR'].every(nm => kick.hesitate[nm] &&
+      kick.hesitate[nm].still >= 0.2 && kick.hesitate[nm].still <= 0.5), kick.hesitate);
   check('the wild body was still crossing when its stroke was read',
     !!kWl && kWl.body.inWater === 1 && kWl.body.spd > 1, kick);
   /* That pose is the pose of a swim only while the water has its hold on the

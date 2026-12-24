@@ -3679,3 +3679,123 @@ and nothing reads.
   `/tmp/m26flake/*` (loops, logs, parser),
   `/tmp/m26*.js` (headless probes: dust guard replica, cavity map, tower map,
   frog repros, yaw sweep, targeted shove, spawn census).
+
+## 56. The frog's kick was asked the question the turtle's wing is asked, and the answer to it was already in the tree -- written down three times, and wrong twice (CLOSED, and one committed comment reverted a design that was not in the tree)
+
+Two questions were open on the frog and one of them had been answered by a file that
+contradicted itself.
+
+**Did the kick hesitate?** The turtle's wing was held to a law about this and a row was
+removed from its table to satisfy it (`play.js` `theSeaTurtleStrokesBothWingsTogether`:
+"the tip may all but stop where its own travel turns over, at the top and the bottom of
+the arc, and nowhere else"). The frog's kick reads the same `strokeAt` and the same
+smoothstep, whose derivative is zero at both ends of every segment, so it has the same
+exposure at the same kind of boundary and nothing had asked it.
+
+It does not hesitate, and the law has to be restated to say so. The turtle's test asks
+whether a near-stop sits near an extreme of the tip's **height**, which is enough for a
+wing that travels 0.471 m up and down against 0.056 m fore and aft. A leg has two
+travelling axes and, worse, a **hold**: two of the four rows of `STROKE` are the same
+row, so the legs are still for a fifth of every cycle and the body coasts through it.
+That stillness is the stroke and not a defect in it, so a check written on height alone
+would have demanded that a frog paddle without pausing. What decides is the **direction**
+of travel: a near-stop is a hesitation when the foot carries on the way it was going, and
+it is the stroke turning over when it sets off the other way.
+
+Measured over three periods of the foot's own path -- three because the hold straddles
+the phase any single window is cut at, and the first window tried threw away the one run
+that mattered -- both feet, `kickReadOffTheDraw`:
+
+    hold      0.342 of a cycle   cos -1.000   turns over
+    gather    0.028 of a cycle   cos -1.000   turns over
+    unexplained 0 of 6 runs judged
+
+**The law has teeth, and the still-share bound does not.** A row was put at the middle of
+the drive -- the same shape of mistake the turtle's `0.72` row was -- and the committed
+check went red at once: `unexplained 3`, cos **+1.000**, the foot carrying straight on
+through the pause. The `still` share moved from 0.342 to **0.344** across that edit, so
+the bound that pins the hold would not have seen it. That is the whole argument for the
+direction test over a count, and it is why the row is not in the tree.
+
+**And the note above `STROKE` described an animal that had left the tree twelve commits
+earlier.** `c9b5e26` landed a stroke in which the legs stayed out at the sides for the
+whole cycle and never gathered or shut; over it went the sentence "the turn-out is
+therefore the same at every phase", which was true of that table -- its `out` column was
+`0.45` at all four rows. `6c9647c` and `53b5d41` put the gather and the hold back, the
+`out` column became `-0.25 / -0.25 / +0.70 / -0.25`, and the paragraph went with the
+design but stayed in the file. The table it sits over says the opposite of the paragraph
+over it, in the column the paragraph calls constant.
+
+**Four figures beside it were stale too, and the check that prints them was two lines
+away.** `models.js` claimed the rise was 0.19 m against the 0.122 the kick step prints,
+the pair shut at 0.17 m against 0.275, opened at 0.54 m against 0.685, and the knee at
+52/175 against **41/178**. `play.js` claimed the pair opens to **0.834 m** -- which is
+not a frog's figure at all, it is the sea turtle's widest authored corner standing
+0.834 m from its own middle (`models.js` 330, item 1719 of this file), borrowed for a
+different animal and a different quantity. `docs/07` said the knee folds to 52 deg and
+runs out to 175 in one sentence and to 41 and 180 two sentences earlier, and said the
+stroke's hold is "the last **44%** of the cycle" while a later sentence in the same
+chapter says "rather more than a quarter" -- the 44% is the still share of the old
+table's `0.56..1.00` span, and the hold in this table is 0.28 of the cycle, 0.342 as the
+foot's path reads it. The hips are **0.351 m** apart (2.70 model units at the frog's own
+0.13 scale) and two places rounded it to 0.352.
+
+So the kick now has the figure held rather than merely printed: the pair's opening is
+bounded at **0.6..0.78** against 0.685 measured, the hold is bounded at a fifth of the
+cycle at least and half at most against 0.342, and the hesitation itself is asked as a
+law. Every figure quoted above is printed by a step that ran green on this tree.
+
+**What is not settled.** The frog's forelegs are held by `swimPose` and take no part in
+the stroke, which is what a frog does and was not measured for hesitation -- they cannot
+hesitate in a stroke they are not in. And the kick has been measured, gated and filmed as
+a silhouette (item 51) but never watched as a stroke by anyone; item 54's gap was the
+turtle's, and the frog's equivalent has not been asked.
+
+## 57. A check in the suite went red with nothing in the game changed, and the cause was an ease this session landed (CLOSED -- found by gating item 56, fixed at the reading that asked)
+
+Gating item 56, `play` came back with one red check and nothing else:
+
+    CHECK FAILED: and the pose was read off a body the water was holding up:
+      the hold never left it on the leg, and the lakebed stayed 4 m under its feet
+      wild.body.hold = { lost: 6, over: 6.43, room: 10 }
+
+`over` was fine -- the body never came within 6.43 m of the bed -- so this was not the
+lakebed case the check's own long comment is about. It was `lost: 6`: six frames of the
+two-second send in which `wf.held` read under 0.5.
+
+**The cause is `waterSignal`.** The water's hold is eased now, not assigned (`414a731`,
+the fix for a pose that snapped at the water gate), and this rig puts a body 1.2 m under
+the surface of a column it was not in with the signal at 0. The water then needs the
+frames its ease needs to take the body's weight -- a tenth of the signal a frame at the
+loop's own 1/60, so five or six -- and the rig was counting every frame of the send. Six
+frames of "the hold was lost" that no part of the leg caused.
+
+Why it had not fired before: the reading takes whichever frog of the kind the valley
+happens to have first, and whether that frog is crossing or sitting still when it is
+found is the run's own luck. The four sends on record --
+
+    held 1, spd 2.16   held 1, spd 1.92   held 1, spd 1.99   held 0, spd 0, airAmt 0.37
+
+-- and only the last one had the signal at 0 when the rig placed it, which is the one
+that went red. The ease did not create the flake so much as give it something to count:
+before it, `held` was `? 1 : 0` and a placed body was held on the first frame.
+
+**The fix is at the reading, not in the game.** The hold is waited for before the premise
+is counted, bounded at 120 frames, and the waiting is printed beside the reading as
+`warm` rather than hidden in it -- so a leg that never gives the body the hold spends the
+whole bound there and still reads `lost` over the counted window, which is the reading
+that has to go red. The premise is unchanged: what is asked is still whether the water
+carried this body across the leg, and now it is asked of the crossing and not of the
+teleport into it.
+
+Measured, with the send forced to the at-rest state the flake needed (`held 0`, `spd 0`):
+`warm 7`, `lost 0`, green. Unforced runs read `warm 0` and are unchanged to the digit,
+because a frog already crossing needs no waiting.
+
+**What this says about the suite rather than about this check.** Any reading that asks a
+body for its hold frame by frame across a placement inherits the ease, and this is the
+only one in the suite that does -- which is why it is the only one that broke. The
+`strokeCarry` step below it runs bodies for whole seconds and is past any ease by the
+time it reads. The general rule this adds: **a rig that moves a body has to let the
+body's own signals arrive before it counts them**, and where it does not, the count has
+to say so.
