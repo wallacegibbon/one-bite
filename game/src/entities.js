@@ -2744,7 +2744,28 @@
           const want = target - this.y;
           const step = Math.max(-rate, Math.min(rate, want * 2.5)) * dt;
           this.y += Math.abs(step) >= Math.abs(want) ? want : step;
-          this.vy = 0; this.airAmt = 0; this.crouch = 0;
+          this.vy = 0; this.crouch = 0;
+          /* `airAmt` is eased down here and not pinned to zero, and the body you
+             wear has always eased it: `(this.grounded || this.inWater) ? 0 : 1`
+             through `airInto`, over the comment "a pose that hiccups with it looks
+             like a seizure rather than a breath". The animal's branch pinned it,
+             which is the same asymmetry the water's two signals had and the crouch
+             had -- the body you wear eased a signal the animal switched.
+             Measured on a frog standing on the bank of Mirrorlake with eleven blocks
+             of water one column out and sent at it: it crossed on frame 89 with
+             `airAmt` at **0.965**, and the largest one-frame step of any angle in
+             that body was **1.2802 rad at the knee** -- 73 degrees of knee in 1/60 s,
+             on the frame it entered the lake. For scale, the same run once the body
+             is swimming and settled reads **0.0458**: the crossing was twenty-eight
+             times the stroke. The air pose is the one the legs hold while they are
+             off the ground (the shin's is 1.4 rad) and the draw adds it on top of
+             whatever the water is holding the leg in, so pinning the signal removes
+             it whole in one frame while the swim pose is still easing in behind it.
+             `airInto`'s own out-rate (11 a second) spends it over about a fifth of a
+             second instead, which is also what an animal does: the legs finish
+             extending as the body settles into the water rather than the instant the
+             water takes it. */
+          airInto(this, 0, dt);
           /* The water has this body now. An arc it was in the middle of is over:
              the water takes the rate the legs gave the same way it takes every
              other rate, and the stroke below is what carries the body from here.

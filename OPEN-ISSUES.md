@@ -4164,3 +4164,55 @@ why that is not a surprise: sent at the eight bearings of the island's own shore
 once comes ashore, and the walk its flippers are built for is a motion of a body WEARING
 this animal rather than of the animal. So the flippers' land gait is not dead code, it is
 simply not the animal's.
+
+## 66. The animal lost its air pose in one frame when the water took it, and the body you wear has always eased it (CLOSED -- the fourth switch, and the only one found by asking what the two bodies disagree about)
+
+The crouch was found by listing the signals the draw reads and asking which were still
+switches. This one was found by a different question, and the question is the one worth
+keeping: **where does the body you wear ease a signal and the animal pin it?** That
+asymmetry is how the water's two signals were found, and it is how the crouch was found.
+There was one left.
+
+`Creature.update`'s water branch read `this.vy = 0; this.airAmt = 0; this.crouch = 0;`.
+`Player.update` reads `const airWant = (this.grounded || this.inWater) ? 0 : 1;` and
+`airInto(this, airWant, dt)` -- the same signal, eased, over a comment already in the file
+saying a pose that hiccups with the contact flag "looks like a seizure rather than a
+breath".
+
+**What the pin costs.** `airAmt` is the weight of the air pose, and the draw adds that
+pose **on top of** whatever the water is holding the leg in -- it is not an alternative
+to it. So pinning the signal removes the whole of it in one frame while the swim pose is
+still easing in behind it. The shin's air turn is 1.4 rad and a body crossing with the
+signal at 0.95 lost it entire.
+
+Measured on a bank of Mirrorlake -- dry ground with eleven blocks of water one column out,
+a frog stood on it and sent at the water, `Math.random` held still so both sides of the
+comparison are the same body over the same ground:
+
+    pinned   the crossing frame steps 1.2874 rad at the knee, and it is the ONLY frame that does
+    eased    0.1955, 0.1556, 0.1235, 0.0976, 0.0838, 0.0732 -- the same transition, spent
+    settled  0.0563 for the stroke that follows
+
+76 degrees of knee in 1/60 s, on the frame a frog enters the lake, twenty-eight times what
+its own settled stroke steps.
+
+**And it was never only the frog's.** `入水律` in `node-smoke.js` asks the crossing itself
+rather than waiting for a frog to hop in at the right moment -- a body carrying the air
+pose into held water is put there with the signal where a hop leaves it, one frame is run,
+and the largest single-frame step of any angle is asked against the ease's own arithmetic
+(18.3% of the signal a frame over the widest air turn that body carries, plus a stated 0.10
+for the swim pose arriving underneath at the water's own rate, because solving for that
+would mean reading the stroke table from a gate about the air pose). The sea turtle's air
+pose is a 0.22 rad roll and it was pinned too: **0.2090 against an allowance of 0.1383**.
+With the pin put back the gate goes red twice -- 1.3319 against 0.3438 for the frog, 0.2090
+against 0.1383 for the turtle -- and green on this tree at 0.2457 and 0.0383.
+
+**What the four switches add up to, and why the list is now empty.** The water's two
+signals (0.85 rad at a frog's front leg, 0.9605 at the stroke's wind-down), the heading
+rate into a rudder (0.40), the crouch at the push-off (1.1135), and this one (1.2874).
+Every signal the draw reads is now eased: `held` and `stroking` through `waterSignal`,
+`airAmt` through `airInto` in both bodies, `crouch` through `hopWeight`, `bend`/`bank`/
+`tilt` through `leanInto`/`tiltInto`, and `move` measured and left alone because it is a
+rate rather than a weight and the stride law is written against it (item 63). The rule this
+adds to the ledger: **when two bodies move the same way, read them side by side -- the one
+that was written second inherited the switch.**

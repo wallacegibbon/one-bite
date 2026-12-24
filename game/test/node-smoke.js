@@ -1695,6 +1695,89 @@ console.log('水方块', water);
     if (bad.length) process.exitCode = 1;
   }
 }
+/* A body that hops off the bank into water the water is holding it up used to lose
+   its air pose in ONE frame, because the animal's water branch pinned `airAmt` to
+   zero while the body you wear has always eased it -- `(grounded || inWater) ? 0 : 1`
+   through `airInto`, over a comment saying a pose that hiccups looks like a seizure.
+   The air pose is what the legs hold while they are off the ground and the draw adds
+   it ON TOP of whatever the water is holding the leg in, so pinning the signal takes
+   the whole of it out at once while the swim pose is still easing in behind it: the
+   shin's air turn is 1.4 rad and a body crossing with the signal at 0.95 lost it
+   whole, measured at **1.2874 rad in 1/60 s** -- 73 degrees of knee, on the frame a
+   frog enters the lake, twenty-eight times what the same body's settled stroke
+   steps.
+   So the law is asked of the crossing itself rather than of a frog that happens to
+   hop in at the right moment: a body carrying the air pose into held water is put
+   there with the signal where a hop leaves it, one frame is run, and the largest
+   single-frame step of any angle in that body is asked for. `airInto`'s own out-rate
+   is what sets the allowance -- 11 a second is 18.3% of what is left a frame, and
+   the widest air turn in the valley is the shin's 1.4 -- so the bound is the ease's
+   own arithmetic and not a number copied from a run. */
+{
+  const N = window.FRUTARIA, DT = 1 / 60;
+  const rnd = Math.random;
+  Math.random = () => 0.5;                 // one dive depth, one cadence, every run
+  try {
+    const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
+    N.generate(W, 20261223);
+    const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
+    const depth = (x, z) => { let n = 0; for (let y = 0; y < W.h; y++) if (isL(x, y, z)) n++; return n; };
+    let deep = null;
+    for (let x = 3; x < W.w - 3 && !deep; x++) for (let z = 3; z < W.d - 3; z++)
+      if (depth(x, z) >= 6) { deep = { x, z, n: depth(x, z) }; break; }
+    const notes = [];
+    let bad = 0;
+    for (const id of Object.keys(N.CREATURE_BY_ID)) {
+      const sp = N.CREATURE_BY_ID[id];
+      if (!sp.swimSpeed) continue;                     // a body with no swim has no crossing
+      const pl = new N.Player(W);
+      const c = new N.Creature(sp, deep.x + 0.5, W.liquidSurfaceAt(deep.x, deep.z) - 1.5, deep.z + 0.5);
+      const g = { time: 0, creatures: [c], player: pl, particles: null };
+      const parts = N.MODELS[sp.model].parts.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+      const angles = () => {
+        const st = { t: g.time, gait: c.gait || 0, move: N.walkMove(c.speed, sp.speed),
+          air: c.airAmt || 0, off: c.off === undefined ? 1 : c.off, crouch: c.crouch || 0,
+          phase: c.phase || 0, swim: c.swim || 0, held: c.held || 0, turn: c.bend || 0 };
+        return parts.map(e => { const a = N.partAngles(e, st, 0); return [a.rx, a.ry, a.rz]; });
+      };
+      // let the water take it first, so the frame measured is the crossing and not
+      // the arrival: the body is settled, then put back in the air with the signal
+      // a hop leaves it at, and the one frame after that is the crossing
+      for (let i = 0; i < 120; i++) { c.update(DT, pl, W, g); g.time += DT; }
+      const held = c.held || 0;
+      c.airAmt = 0.95; c.vy = 2;                        // where a hop leaves it
+      const before = angles();
+      c.update(DT, pl, W, g); g.time += DT;
+      const after = angles();
+      let d = 0, who = '';
+      for (let k = 0; k < after.length; k++) for (let j = 0; j < 3; j++) {
+        const s = Math.abs(after[k][j] - before[k][j]);
+        if (s > d) { d = s; who = parts[k].part.name; }
+      }
+      // the ease's own arithmetic: 18.3% of the signal a frame, over the widest air
+      // turn any part in the valley carries. The 0.10 on the end is not tuning, it
+      // is the other thing moving in that same frame -- the swim pose arriving
+      // underneath at the water's own ease, 9.5% of its gap a frame -- and it is
+      // stated here as a stated allowance rather than solved for, because solving
+      // it would mean reading the stroke table from a gate about the air pose.
+      // It leaves the teeth where they need to be: pinned, the reading is 1.2874
+      // against this bound, three and a half times over it.
+      let widest = 0;
+      for (const q of N.MODELS[sp.model].parts) if (q.air) widest = Math.max(widest, Math.abs(q.air[0]), Math.abs(q.air[1]), Math.abs(q.air[2]));
+      const allow = 0.95 * DT * 11 * widest + 0.10;
+      if (held < 0.5) { notes.push(id + ' 未被水托住，跳过'); continue; }
+      if (d > allow) {
+        bad++;
+        console.log('!! 入水律', id, 'the air pose moved', d.toFixed(4), 'rad in one frame at', who,
+          'against an allowance of', allow.toFixed(4));
+      }
+      notes.push(id + ' 入水一帧 ' + d.toFixed(4) + '(' + who + ') <= ' + allow.toFixed(4)
+        + ' 最宽air ' + widest.toFixed(2));
+    }
+    console.log('入水律', notes.join(' | '), bad ? '!! ' + bad + ' 处超过' : 'OK');
+    if (bad) process.exitCode = 1;
+  } finally { Math.random = rnd; }
+}
 /* A body's speed is the ground it is COVERING, not the ground it is asking for.
    `spd` is `ask` -- the rate the animal wants to travel at -- and the resolver above
    refuses a step without telling anyone: a body whose column answers no ground keeps
