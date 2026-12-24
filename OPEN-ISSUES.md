@@ -4123,3 +4123,44 @@ printed by a step that only runs on a page the tree does not keep, which the cha
 of some of its figures and not of these. Nothing in this item claims the remaining ~130 are
 clean; the filter that produced these 36 is a keyword filter and it has false negatives in
 both directions.
+
+## 65. The sea turtle seen at the distance a player stands at, above the surface -- and the three things that had to be true for a film of an animal to be a film (CLOSED -- item 54's gap was the lens, and this is the same lesson at a different depth)
+
+Item 54 got the turtle on screen by moving the body up to two metres under the film. This
+tries the other half: the same animal, the lens ABOVE the surface, stood square off its
+path at 3.2 m -- the distance a player actually watches one from, and the only framing in
+which the shell item 52 re-carved is legible rather than a dark shape.
+
+**It reads as a turtle.** The carapace is a domed shell with its plate stations running
+across it and no crease grid in it; the head stands out of the front with its eye at the
+side; a flipper is under and behind it; and the whole body is banked into the arc it is
+holding (`bank -0.192` steady across the window while `yaw` runs 1.47 to 0.37 and `tilt`
+settles at -0.02 once the course straightens -- the lean law and the pitch law both
+visible in one film, which is the first time either has been seen doing its job rather
+than measured doing it).
+
+**Three things had to be true, and the first two were not, which is the item.**
+
+The page's own loop has to be stopped. `main.js`'s loop re-arms itself through
+`requestAnimationFrame`, a screenshot costs more of the wall than one frame, and a lens set
+by hand is overwritten before the shutter opens. The first version of this film did not
+stop it and produced fourteen frames of the player standing in a village street with a
+notebook error claiming the body was in frame. `shots.js` stops it (`window.requestAnimationFrame
+= () => 0`); a rig written from scratch did not know that and lost an hour to it.
+
+The body has to be simulated. Item 60's cull is what a rig runs into next: a turtle past
+160 m of the player is not updated at all, so it is a statue however the lens is set, and
+the player has to be stood next to the subject for the subject to move.
+
+The lens has to be above the film. A sea turtle hangs a body's height or more under the
+surface, so a tripod set at the body's own height is under the water and films a green
+dark -- which is what the second attempt produced, and it is the same failure item 54
+records from the other end.
+
+**And the honest gap that remains.** Every turtle in the valley was in open water at the
+moment of the ask -- the one with the least water over it still had three blocks over its
+head -- so nothing here is a film of the animal hauling over sand. docs/03 already says
+why that is not a surprise: sent at the eight bearings of the island's own shore it never
+once comes ashore, and the walk its flippers are built for is a motion of a body WEARING
+this animal rather than of the animal. So the flippers' land gait is not dead code, it is
+simply not the animal's.
