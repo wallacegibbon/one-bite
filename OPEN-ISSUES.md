@@ -3961,3 +3961,41 @@ it cannot tell a frozen animal from an unsimulated one from an animal that is si
 resting, and all three look identical in a census. The rule this adds to the ledger:
 **before a body that will not move is called a defect, ask whether the world is running
 at all where that body is.**
+
+## 61. A check that compared two readings whose rates the rig does not own, and went red on one run in six with nothing in the game changed (CLOSED -- found by gating item 60)
+
+Gating the cull, `play` came back with one red check:
+
+    CHECK FAILED: the lean runs the band the bodies are born with, and the bound sits
+      under its bottom   slow {peak 0.142, turned 0.6}   fast {peak 0.142, turned 0.21}
+
+**The cause is a rate the drive does not own.** `turned` is the heading the body put
+through the window -- 0.6 rad of it is 0.9 rad/s over 40 frames, which is the frog's own
+row -- and a turn is an arc, so the speed sets how fast the arc can be drawn. The drive
+owns the errand, the ring, the feet and the heading it starts from, and its own comment
+records fixing two of those; what it does not own is the speed, so a body that has not
+yet come up to its cruise turns at a third of the rate and leans a third as far.
+
+Across six runs of this tree the fast drive reached **0.6, 0.6, 0.57, 0.5, 0.6 and once
+0.21**. On that one its lean read 0.142 -- the same figure as the slow end at 0.6 -- and
+a head-to-head comparison of the two peaks read "the speed makes no difference", which is
+the opposite of the law the check exists to hold.
+
+**Per radian the two ends do not collide**, and the claim it holds is the one the law
+makes: a body going faster leans further for the same heading it turns.
+
+    slow (pace 0.85)   0.142 / 0.6  = 0.237
+    fast (pace 1.25)   0.345 .. 0.676 across those six runs
+
+**The teeth were tested, not assumed.** With `spd` taken out of the lean -- the law's own
+`atan(rate * spd / LEAN_G)` made `atan(rate * 2 / LEAN_G)` -- both ends read the same
+peak at the same rate (0.173 at 0.6) and the check goes red, three readings with it. Put
+back and the same three runs of the suite are green, one of them at `turned 0.47`, a rate
+the head-to-head form would have had to survive and this one does not have to.
+
+**Why this is an item and not just an edit.** It is the second check in this suite to go
+red with nothing in the game changed, and both had the same shape: **a reading that
+depends on a rate the rig did not pin was compared as if the rig had pinned it.** The
+first was the wild body's hold counted across the frames its own ease was still arriving
+(item 57). The rule this adds: a check that compares two bodies has to either pin the
+quantity it compares on, or compare a quantity that is already normalised by it.

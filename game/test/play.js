@@ -4573,9 +4573,26 @@ What was measured before any of this was fixed, over 180 frames of walking
      it -- and that the lean is built on the speed, so the fast end leans further
      than the slow one and the bound sits under the bottom of the band. */
   check('the lean runs the band the bodies are born with, and the bound sits under its bottom',
+    /* Compared per radian of heading turned, and not head to head, because the lean
+       is built on the rate the body REACHED and the drive does not own that rate.
+       The drive owns the errand, the ring, the feet and the heading it starts from
+       (see above), and what it does not own is the speed: `turned` below is the
+       heading the body put through the window, 0.6 rad of it being 0.9 rad/s over
+       the window, which is the frog's own row -- and a body that has not yet come up
+       to its cruise turns at a third of it, because a turn is an arc and the speed
+       sets how fast the arc can be drawn.
+       Measured across six runs of this tree the fast drive reached 0.6, 0.6, 0.57,
+       0.5, 0.6 and once **0.21**; on that one its lean read 0.142, the same figure
+       as the slow end at 0.6, and a head-to-head comparison of the two peaks read
+       "the speed makes no difference" -- the opposite of the law and of what this
+       check is for, with nothing in the game changed.
+       Per radian the two ends do not collide: 0.345 to 0.676 against the slow end's
+       0.237 across those same six runs, and the claim it holds is the one the law
+       makes -- a body going faster leans further for the same heading it turns. */
     !!lean.slow && !!lean.fast && lean.band && lean.band.length === 2
       && lean.slow.pace === lean.band[0] && lean.fast.pace === lean.band[1]
-      && lean.slow.peak > 0.12 && lean.slow.peak < lean.fast.peak, lean);
+      && lean.slow.peak > 0.12 && lean.slow.turned > 0
+      && lean.slow.peak / lean.slow.turned < lean.fast.peak / Math.max(lean.fast.turned, 1e-6), lean);
   check('a body on foot does not: the same frog turning on land stays level', !!lean.walk && lean.walk.peak < 0.02, lean);
   check('and the renderer reads the lean: the same body level and tilted is not the same frame',
     !!lean.swim && lean.diff > 300, lean);
