@@ -3910,3 +3910,54 @@ probe did (it reported a frog crossing at 0.74 m/s that was in fact milling in a
 measurement and no figure here quotes it as one: an animal that sits and then goes is
 what an animal does, the stillness is the `pause` its own record gives it, and nothing
 in these runs was refused any ground it asked for.
+
+## 60. The valley simulated a hundred metres less of itself than it drew, and three rigs read the difference as dead animals (CLOSED -- one line, and the measurement that says nobody was seeing it)
+
+Found by trying to film the sea turtle on sand and finding a turtle that would not move.
+
+Two of the three sea turtles the game had were reported `spd 0`, `state wander`, standing
+in a liquid cell with `inWater 0` and `held 0`, and they did not move for 3.5 s of
+hand-stepped frames, nor for 40 s of the page's own clock -- `pause` did not even count
+down. The node harness put the same three bodies in water and had them travelling
+1.43-2.55 m/s and never still for more than 0.3 s, so the animals were not the problem.
+
+`game.js` had this:
+
+    for (const c of this.creatures) {
+      const d = Math.hypot(c.x - p.x, c.z - p.z);
+      if (d < 160) c.update(dt, p, this.world, this);
+    }
+
+against `env.far = 260`. A creature past 160 m is not updated at all, so it does not
+move, does not pause, does not re-pick an errand -- and it is still inside what the frame
+draws. Confirmed by driving it: a turtle crossed from 156.6 m to 159.4 m and moved, then
+stood at **160.0** and froze for the rest of the window, while a body at 143-150 m moved
+throughout and one at 235 m never moved once.
+
+**The number is from the first commit of the project.** `git log -S "if (d < 160)
+c.update"` returns one commit, `9dfa4a8`, the prototype; the string appears nowhere else
+in the file, carries no comment, and has never been revisited.
+
+**What closing it costs, measured rather than assumed.** The whole valley's animals --
+eleven of them, five frogs and three sea turtles plus the herd each row asks for -- cost
+**0.12 ms a frame** between them, **0.012%** of the 16.7 ms a frame is given, 0.011 ms
+each. There was nothing to save, so the two numbers are one number now: a body is
+simulated if the frame can draw it.
+
+**And what the band was worth hiding, measured too -- because this is a tidiness and not
+a rescue.** The turtle it was found on stood 226 m out: **1.4 px** across in a 900 px
+frame through the game's own 76 degree lens, under **89%** fog (0.0096 a metre,
+`exp(-0.0096 x 226)` = 0.114 left), and in the frame the lens was turned onto it the
+line of sight was a wall of the village. After the change the census holds **0** bodies
+inside the far plane that are drawn and not simulated; the one body still flagged sits
+at **309 m**, outside the plane, and the game's own `R.visible` answers **0** for it when
+the lens is turned onto it.
+
+**Why this is worth an item and not just a line.** It is the third way today a rig
+measured a body that was not doing what its reader assumed, and the first two were of the
+same family -- a creature's errand picker owns `tx`/`tz` (item 59), and `pause` is a
+movement freeze rather than a lock on the errand (item 58's probe). A rig with no eye in
+it cannot tell a frozen animal from an unsimulated one from an animal that is simply
+resting, and all three look identical in a census. The rule this adds to the ledger:
+**before a body that will not move is called a defect, ask whether the world is running
+at all where that body is.**

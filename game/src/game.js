@@ -1018,8 +1018,30 @@
       }
       for (const id in this.herdCentres) { const h = this.herdCentres[id]; h.x /= h.n; h.z /= h.n; }
       for (const c of this.creatures) {
+        /* Every body the frame can draw is a body the world simulates. This radius
+           was **160** -- a number from the first commit of the project, appearing
+           nowhere else in the file, explained nowhere -- against a far plane of
+           **260** (`env.far` below), so a hundred metres of the valley at the edge
+           of what is drawn was drawn and not updated: an animal out there hangs
+           motionless in full view and starts moving again the instant the player
+           comes within 160 m of it. Three separate rigs read exactly that as a
+           dead animal rather than a culled one, which is what it took to find it.
+
+           So the two numbers are one number now, and the cost of saying so is
+           measured rather than assumed: the whole valley's animals -- eleven of
+           them, the frogs and the sea turtles -- cost **0.12 ms a frame** between
+           them, **0.012%** of the 16.7 ms a frame is given. There was nothing to
+           save.
+
+           What the band was worth hiding is also measured, and it is why this is a
+           tidiness and not a rescue: at 226 m the sea turtle this was found on is
+           **1.4 px** across in a 900 px frame at the game's own 76 degree lens and
+           sits under **89%** fog (0.0096 a metre, `exp(-0.0096 x 226)`), and in
+           the frame it was looked for in the line of sight to it was a wall. Nobody
+           was seeing a frozen turtle. They were seeing nothing, and a rig with no
+           eye in it could not tell the two apart. */
         const d = Math.hypot(c.x - p.x, c.z - p.z);
-        if (d < 160) c.update(dt, p, this.world, this);
+        if (d < this.env.far) c.update(dt, p, this.world, this);
       }
       // particles (fireflies / bubbles)
       this.ambient(dt);
