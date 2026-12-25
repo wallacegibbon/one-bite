@@ -4297,3 +4297,30 @@ diving frog stops**: the physics holds one at half its own height above the bed,
 knowing about and not close enough to be a bug -- `waterSignal` eases across it either
 way -- but the next reader who runs this scan should find this note before deciding the
 threshold is a typo.
+
+## 69. The last two figures item 64 left open were unbacked, and they are now the step's own (CLOSED -- the audit's last known-wrong claim, and the reason a missing provenance matters)
+
+Item 64 cleared five wrong figures in the body-motion paragraphs and left two standing with
+a note that they might be printed by a step the tree does not keep. They are not. Searched
+for properly this time -- `1.46` appears nowhere in `game/` except a box coordinate and a
+percentage about a face, `94` appears in `play.js` only as part of two cell coordinates --
+and no step in the suite reports a 94-frame straight run or a 1.46 rad/s peak.
+
+**What the step that owns the claim actually prints.** `turningBodyKicksWithItsOutsideLeg`
+already measures both ends of it, and prints them beside each other:
+
+    steered straight   turn 0, bend 0, bank 0, turned 0 rad -- and both legs identical, fore 0.162, rise 0.028, leg 0.182
+    turned right       turn 0.895, bend 0.895, bank 0.385, turned 1.21 rad
+    turned left        the same numbers with the two legs exchanged
+
+So the claim the sentence was making is true and is held -- a body steered straight does
+not weave, because the dead band puts the heading rate to nothing below it -- and the
+figures that were quoting it were not its figures. The chapter now quotes the step's.
+
+**Why this is worth an item rather than an edit.** The chapter already has a convention for
+readings it cannot back itself: it names the pages kept outside the tree beside them (**465**
+of them on disk, **405** carrying the whole-ring census, **385** the refusal record). These
+two had no such note. A figure with no check behind it and no rig named beside it is
+indistinguishable from a stale one, and that is precisely the class `tools/figurescan.js`
+was written to find -- so the fault here was not that the numbers were wrong but that
+nothing could tell a reader whether they were.
