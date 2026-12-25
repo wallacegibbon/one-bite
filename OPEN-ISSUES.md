@@ -4324,3 +4324,31 @@ two had no such note. A figure with no check behind it and no rig named beside i
 indistinguishable from a stale one, and that is precisely the class `tools/figurescan.js`
 was written to find -- so the fault here was not that the numbers were wrong but that
 nothing could tell a reader whether they were.
+
+## 70. The turtle's turn rate was quoted a thousandth off in three places, and it is printed (CLOSED -- the audit's long tail, worked to where it stops paying)
+
+The remaining unprinted figures were run through the same filter as before -- no history
+marker within 320 characters -- which cut 143 down to 24, and reading those turned up one
+more stale figure in the animal paragraphs and settled the rest.
+
+**The stale one.** The chapter says a turning sea turtle puts one wing through 3.8 m of tip
+path a second and the other through 1.2, on "the same `turn` signal the frog's kick reads,
+taken from the game as it drives a body round an arc (**0.593 rad/s** of heading)". The step
+that owns it prints that rate as `turnHanded`, and it is **0.586** -- in all seven `play`
+logs this session wrote, without one of them differing. The two tip-path figures beside it
+are right (3.84 and 1.22, printed as `waterPerS` on each wing), which is why nobody looked:
+the sentence is mostly backed, and the one number that is not sits in a parenthetical about
+where the rate came from.
+
+**And the filter's other twenty-three, settled rather than left.** Most carry their
+provenance in the sentence already, which is the convention the chapter has and the one the
+last item found missing: `measured with that culler, and not with the box the law uses now`;
+`on this machine today`; `a page that runs the step body back to back ... kept outside the
+tree`. Two are arithmetic on figures the step does print -- 1,328 is 852 plus 476, and the
+sentence says both of them are printed; 2.15 units is the human thigh's own box, quoted as a
+model constant rather than measured. The rest are readings whose step would have to be found
+one at a time (an occlusion share, two colour means, a rig's pixel floor, two distances),
+and the yield here is low enough that the honest move is to say so rather than to keep
+grinding: **the audit is finished where a wrong number does the most damage -- the paragraphs
+about how a body moves -- and the remainder is a long tail of provenanced readings in the
+rendering, performance and map chapters.**
