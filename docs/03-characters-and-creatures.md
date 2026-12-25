@@ -40,6 +40,8 @@ Attitude is not a numeric friendship score, it is the result of looking up **wha
 
 Lookup order: `attitude[species of the player's current form]` → `attitude.human` (when in human shape) → `attitude.default`. A creature meeting the same species as itself uses `self`.
 
+**Three of those five words have a branch in the code and two do not.** `Creature.update` reads `flee`, `hostile` and `curious`, each inside the animal's `alert` radius, and `calm` and `ignore` both fall through to wandering. So the `ignore` row's *"flees only when approached"* describes the word and not behaviour this tree has -- no branch reads it -- and the same is true one level wider: **no (animal, form) pair in this build can be sent by any of the three that do have a branch.** Counted with the game's own reading (`attitudeTo`) over every animal row the data builds and every form its fruits can put a body in, that is **0** of the **6**, against the **0** of **6** that answers hostile; both counts are printed by the step that owns the fright question, and the second is the one that closes the breath claim below. **Which means the `Alert` column of the creature table and the form's `stealth` multiplier move nothing on this build's data.** Both are read plainly and both are stated by every record, and what would make them live is a row that asks for one of the three -- not a number standing in front of a field nobody reads, which is a different defect and is held against by `test/reach.js`.
+
 ### The full attitude matrix
 
 Rows = creatures, columns = player forms. `·` = falls through to `default`.

@@ -4360,3 +4360,35 @@ and the yield here is low enough that the honest move is to say so rather than t
 grinding: **the audit is finished where a wrong number does the most damage -- the paragraphs
 about how a body moves -- and the remainder is a long tail of provenanced readings in the
 rendering, performance and map chapters.**
+
+## 71. A chapter's attitude table described behaviour no branch reads, and the Alert column of the creature table moves nothing on this build (CLOSED -- found reading the record fields the code reads and asking what they reach)
+
+docs/03 lists five attitudes and says of `ignore`: *"Does not react on its own, **flees
+only when approached**."* There is no branch for it. `Creature.update` reads exactly three
+attitudes -- `flee`, `hostile`, `curious`, each inside the animal's `alert` radius -- and
+`calm` and `ignore` both fall through to wandering. So that half of the row is a description
+of the word, printed in a table a reader takes for a description of the game.
+
+**And one level wider, which is the part worth an item.** `sp.alert * pl.formDef.stealth`
+is read plainly at the top of that decision and gates exactly those three branches. Counted
+with the game's own reading (`attitudeTo`) over every animal row the data builds and every
+form its fruits can put a body in:
+
+    frog    alert 12   attitudes over the 3 forms: ignore, calm   reactive pairs 0
+    turtle  alert 16   attitudes over the 3 forms: ignore, calm   reactive pairs 0
+                                          0 of the 6 pairs, against the 0 of 6 that answers hostile
+
+So the `Alert` column of the creature table and the `stealth` multiplier on the forms are
+**live code reading inert data** on this build: stated by every record, read plainly, and
+reaching a branch no row can take. That is not the defect `reach.js` holds -- that one is a
+number standing in front of a field nobody reads -- and the difference matters, because the
+fix for this one is not a code change. It is a row that asks for one of the three.
+
+**What changed, and what did not.** The census the fright question already runs now counts
+the reactive attitudes as well as the hostile ones (`reactivePairs` beside `hostilePairs`,
+with the three names printed beside the count so a reader can see which three are meant), a
+check holds `reactivePairs === 0` against a census that is not empty, and the chapter says
+all of it -- including that the `ignore` row's second clause is not behaviour this tree has.
+**No behaviour moved.** No animal was made to flee, because making one flee is a design
+decision about the valley and not a repair, and the user's own reading of the docs says the
+valley has no monsters on purpose.

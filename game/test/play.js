@@ -18127,7 +18127,14 @@ What was measured before any of this was fixed, over 180 frames of walking
        with the game's own reading (`attitudeTo`), over every animal row the data
        builds and every form its fruits can put a body in. --- */
     const forms = [null].concat((N.FRUITS || []).map(f => f.id));
-    const attitudes = {}; let pairs = 0, hostile = 0;
+    /* The three attitudes `Creature.update` has a branch for, and nothing else:
+       `calm` and `ignore` both fall through to wandering. Counted separately from
+       `hostile` because they answer two different questions -- how many pairs can
+       be sent by a reaction at all (which is what the alert radius and the form's
+       stealth multiplier gate), and how many can be sent by a chase (which is what
+       the one call that fills a body with fright needs). */
+    const REACTIVE = ['flee', 'hostile', 'curious'];
+    const attitudes = {}; let pairs = 0, hostile = 0, reactive = 0;
     for (const row of N.CREATURES) {
       const c = new N.Creature(row, 0, 0, 0);
       const seen = {};
@@ -18136,11 +18143,12 @@ What was measured before any of this was fixed, over 180 frames of walking
         const a = c.attitudeTo(f);
         seen[a] = (seen[a] || 0) + 1;
         if (a === 'hostile') hostile++;
+        if (REACTIVE.indexOf(a) >= 0) reactive++;
       }
       attitudes[row.id] = seen;
     }
     out.census = { animalRows: N.CREATURES.length, forms: forms.length, pairs,
-      hostilePairs: hostile, attitudes };
+      hostilePairs: hostile, reactivePairs: reactive, reactive: REACTIVE, attitudes };
 
     /* --- ground. The water end of every rig is the bed of the world's own deepest
        column, the same one the step above measures; the air end is a straight run of
@@ -18350,6 +18358,16 @@ What was measured before any of this was fixed, over 180 frames of walking
     Math.abs(fear.floorQuiet.airGoneAt - fear.breath) < 0.05 &&
     Math.abs(fear.floorPanicked.airGoneAt - fear.breath / fear.record.breathRate) < 0.05 &&
     fear.floorPanicked.diedAt !== null && fear.floorQuiet.alive, fear);
+
+  /* And the wider claim, which is the one the alert radius rests on: `sp.alert` times
+     the form's `stealth` is read plainly and gates exactly three branches -- flee,
+     hostile, curious -- and a pair that answers `calm` or `ignore` reaches none of
+     them. So on this build's data the radius and the multiplier move nothing, and
+     saying so is worth more than leaving a reader to infer it from the hostile
+     count beside it: an `Alert` column in a creature table reads as a live number. */
+  check('and no pair in this build can be sent by any of the three reactions the code has a branch for, so the alert radius and the stealth multiplier gate nothing today',
+    !!fear.census && fear.census.animalRows > 0 && fear.census.pairs > 0
+      && fear.census.reactive.length === 3 && fear.census.reactivePairs === 0, fear.census);
 
   check('and this valley never reaches that branch at all: the one call that fills the state needs an animal in the chase state, and of every animal row the data builds against every form its fruits can put a body in, not one pair answers hostile',
     fear.census && fear.census.animalRows > 0 && fear.census.forms > 1 && fear.census.pairs > 0 &&
