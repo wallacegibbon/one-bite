@@ -4216,3 +4216,41 @@ Every signal the draw reads is now eased: `held` and `stroking` through `waterSi
 rate rather than a weight and the stride law is written against it (item 63). The rule this
 adds to the ledger: **when two bodies move the same way, read them side by side -- the one
 that was written second inherited the switch.**
+
+## 67. The same animal landing on two bodies was flattened by two different numbers, both from the same commit (CLOSED -- found by the question that found the last switch, asked one level down)
+
+The question that found the air pose was: where does the body you wear ease a signal and
+the animal pin it? That found the last switch. Asking the same question one level down --
+where do the two bodies compute the same quantity with different numbers -- found this.
+
+`Player.update`: `this.squash = Math.min(0.3, Math.max(0, -vyBefore) / 55)`.
+`Creature.update`: `if (this.vy < -1) this.squash = Math.min(0.3, -this.vy / 60)`.
+
+`squash` is a scale applied to the whole body -- the share of its own height the arrival
+takes out of it -- so it cannot depend on which body arrived. The player's 55 has a
+measurement behind it, quoted in the comment beside it: a body worn from a frog arriving at
+4.02 m/s drew 0.073, and 4.02/55 is 0.0731. The animal's 60 has nothing behind it. `git
+log -S` puts both in the same commit, `29a8d8d` -- "Give the bodies joints, and let the
+physics drive the pose" -- so they were written together and neither has been revisited.
+
+Measured over 1800 frames of a frog crossing flat dry ground with `Math.random` held still
+**through the run** -- holding it only through world generation is not enough, because the
+errand picker draws from it every frame, and the first version of this measurement reported
+30, 31 and 5 landings on three identical runs before that was caught:
+
+    the animal's 60   32 landings, squash on exactly 32 frames, widest 0.0448
+    the shared 55     32 landings, squash on exactly 32 frames, widest 0.0489
+
+Nine percent, on a body half a metre tall -- about four millimetres of flatten. **That is
+not a rescue and the item does not claim one.** It is two numbers for one law, and the law
+is now `landSquash(rate)` in `body.js`, called from both bodies, which is the strongest
+form this kind of fix takes: there is no gate that can hold "there is only one number",
+because a gate cannot see a duplicate. The helper is the gate.
+
+**What the two bodies still do differently at a landing, and why it is left.** The player
+takes the grounded transition (`grounded && !wasGrounded`) at any rate; the animal asks for
+a vertical rate below -1 m/s. Below that threshold the animal is not flattened at all and
+the worn body is flattened by less than 0.02 -- under a centimetre, and the threshold also
+spares a body that settles onto the ground rather than arriving at it. Unifying the trigger
+as well would mean changing WHEN a body lands, which is a different claim from the one this
+item makes.

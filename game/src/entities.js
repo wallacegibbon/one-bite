@@ -9,7 +9,7 @@
      fields of every body record. The alias keeps the code below readable. */
   const HUMAN = N.HUMAN_FORM;
 
-  const { ARC_PROBE, GRAVITY, HOP_LOAD, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hopWeight, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
+  const { ARC_PROBE, GRAVITY, HOP_LOAD, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, landSquash, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hopWeight, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
 
 
   class Player {
@@ -1187,7 +1187,7 @@
          rate states. */
       this.squash = Math.max(0, this.squash - dt * SQUASH_DECAY);
       if (this.grounded && !wasGrounded) {
-        this.squash = Math.min(0.3, Math.max(0, -vyBefore) / 55);
+        this.squash = landSquash(vyBefore);
         /* and the ground arrests the body's turn the way it arrests its fall.
            The pitch is the angle of the path the body was taking through the air
            or the water, and that path ends at the moment the feet arrive: a
@@ -2950,7 +2950,7 @@
             this.vy = Math.max(-MAX_FALL, this.vy - GRAVITY * dt);
             this.y += this.vy * dt;
             if (this.y <= gyH) {
-              if (this.vy < -1) this.squash = Math.min(0.3, -this.vy / 60);
+              if (this.vy < -1) this.squash = landSquash(this.vy);
               this.y = gyH; this.vy = 0;
             }
           } else {

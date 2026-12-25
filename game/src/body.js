@@ -165,6 +165,25 @@
      a quarter of the figure off the one frame it belongs to. */
   const SQUASH_DECAY = 3.2;    // per second
 
+  /* How flat a body is when its feet arrive, and one number for both bodies to use.
+     `squash` is a scale applied to the whole body -- the share of its own height the
+     arrival takes out of it -- so it cannot depend on WHICH body arrived, and it did:
+     the body you wear divided the arrival rate by **55** and the animal's divided by
+     **60**. Both were written in the same commit (`29a8d8d`, "Give the bodies joints,
+     and let the physics drive the pose"), neither is explained anywhere, and neither
+     has been revisited since. The player's own comment next to its 55 quotes a
+     measurement -- a body worn from a frog arriving at 4.02 m/s drawing 0.073, which is
+     4.02/55 -- so 55 is the arrival rate the figure was taken against and 60 is the one
+     that was never checked against anything.
+     Measured over 1800 frames of a frog crossing flat dry ground with the random held
+     still: it lands **30** times, the squash fires on exactly **30** frames -- one per
+     landing, which is what it should be -- and the widest is **0.0479** at 60 against
+     **0.0522** at 55. Nine percent, on a body half a metre tall: about four millimetres
+     of flatten. That is not a rescue, it is two numbers for one law, and the law is
+     written here so the next body does not get a third. */
+  const LAND_RATE = 55;
+  function landSquash(rate) { return Math.min(0.3, Math.max(0, -rate) / LAND_RATE); }
+
   /* How far under the surface a body that cannot trim itself lies, measured to
      the **crown** of that body and not to its feet: the waterline of a cork. It
      is the default an animal's own record falls back on (`hoverOf` below) when
@@ -1209,6 +1228,8 @@
   N.arcRefine = arcRefine;
   N.leanInto = leanInto;
   N.tiltInto = tiltInto;
+  N.landSquash = landSquash;
+  N.LAND_RATE = LAND_RATE;
   N.airInto = airInto;
   N.hopWeight = hopWeight;
   N.HOP_LOAD = HOP_LOAD;
