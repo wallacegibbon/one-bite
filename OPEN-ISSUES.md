@@ -4254,3 +4254,46 @@ the worn body is flattened by less than 0.02 -- under a centimetre, and the thre
 spares a body that settles onto the ground rather than arriving at it. Unifying the trigger
 as well would mean changing WHEN a body lands, which is a different claim from the one this
 item makes.
+
+## 68. The two bodies side by side, signal by signal: the list is finished, and the one place they still differ is forced by their physics and must NOT be unified (CLOSED -- a map, so the scan is not run again)
+
+Two of this session's four switches were found by the same question -- where does the body
+you wear ease a signal and the animal pin it, or compute it with a different number -- so
+the question was carried all the way around rather than left where it happened to pay.
+Every signal the draw reads, and what each body does with it:
+
+| signal | the law | where it is written |
+|---|---|---|
+| `held`, `stroking` | `waterSignal`, and `waterHoldsUp` for the column | body.js; both bodies (entities 1170/1177, 2659/2665) |
+| `airAmt` | `airInto`, 7 in / 11 out | body.js; both (1162, 2940) -- **unified this session** |
+| `crouch` | `hopWeight`, `HOP_LOAD` both ways | body.js; both (1057, 2938) -- **unified this session** |
+| `squash` | `landSquash`, one arrival rate | body.js; both (1190, 2953) -- **unified this session** |
+| `bend`, `bank` | `leanInto` | body.js; both (612, 2520) |
+| `tilt` | `tiltInto` | body.js; both (1077, 3044) |
+| `move` | `walkMove`, fresh every frame, neither eased | models.js; both (129, 3055) -- measured, left (item 63) |
+| `gait` | `walkGait`, advanced by the ground covered | body.js; both (1217, 3055) |
+| `off` | the same clearance expression | game.js, once for each drawn body (1364, 1413) |
+| `phase` | the player's is 0, an animal's is its own | deliberate: one body's phase does not shift another's |
+
+**And the one place they still differ, which is not a defect and must not be "fixed".**
+The player asks `(inWater && heldUp && !this.grounded)` for the hold and
+`(inWater && !this.grounded)` for the stroke. The animal asks
+`(holds && this.y > gy + 0.2)` and `(this.inWater && this.y > gy + 0.2)`. Same column law
+-- `holds` is `isAmphibian() && inWater && waterHoldsUp(wSurf, bed)`, and the player's
+`heldUp` is `carried && builtForWater` over the same `waterHoldsUp` -- but the OFF-THE-BOTTOM
+test is different, and it has to be: **`Creature` has no `grounded` flag at all.** `grep
+this.grounded` over its half of the file returns one hit, and it is inside a comment. The
+player integrates a velocity against a collision and gets a flag; the animal sets its
+position from its heading and speed and its height from the water's hold or from gravity,
+and the nearest thing it has to "am I on the bottom" is a distance. So `y > gy + 0.2` is
+not a second law chosen for the animal, it is the only test that body can ask.
+
+Unifying them would mean giving the animal a contact flag it does not have, which is a
+change to how it moves rather than to how it is drawn -- and the two would then disagree
+about the 0 to 0.2 m band anyway, since a body hovering 0.1 m above the lakebed is not
+`grounded` for the player and is not 0.2 m clear for the animal. **The band is where a
+diving frog stops**: the physics holds one at half its own height above the bed, about
+0.22 m for a frog, which is 0.02 m above that threshold. That is close enough to be worth
+knowing about and not close enough to be a bug -- `waterSignal` eases across it either
+way -- but the next reader who runs this scan should find this note before deciding the
+threshold is a typo.
