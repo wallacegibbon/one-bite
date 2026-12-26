@@ -3056,6 +3056,39 @@ change to how every animal moves, not to a signal**, so it wants someone watchin
 the stride law and the worn-form speeds while it happens, which is what this item
 has been waiting for.
 
+**Where the steps actually are, frame by frame, and it narrows this item a great
+deal.** Re-run over 1799 frames of each animal on dry flat ground with the random
+fixed, printing the frame's own causes beside every step over 0.2:
+
+The **frog** steps 6 times in 1799 frames and **every one of them is invisible**.
+All six are the amplitude going the whole way in one frame (`d` 1.000) with `arc`
+true and `spd` 3.2 or 2.68, so they are arcs beginning and ending -- and a frog
+takes no share of any stride: all **9** of its stride-bearing parts carry
+`stride: 0`, so `gaitStride` answers 0 and `walkGait` returns without advancing.
+A hopper takes its ground in arcs, and the amplitude is not one of its signals.
+Its largest single-frame body change is not a `move` step at all: it lands on a
+frame with `move` 0, `pmove` 0 and `spd` 0, mid-arc.
+
+The **turtle** steps 2 times in 1799 frames and **both are the collapse and the
+arrival** -- 0 to 0.358 at frame 10 with `spd` 0.52, and 0.358 to 0 at frame 584
+with `spd` 0 -- and its largest single-frame body change, **0.1862 rad on
+`wingL.rx`**, lands on frame 10, the same frame as the arrival. Two parts of it
+carry `stride: 1`. So for the turtle the amplitude is a real signal and the whole
+of item 50's remaining movement defect is **two frames in thirty seconds**.
+
+**And the reason a fix is still not shipped, which is sharper than the one above.**
+`ask` is not a constant the body settles into: it is recomputed every frame as
+`Math.min(ask, arc * d / (2 * reach))`, where `d` is the distance left to the
+errand and `reach` the sine of the error in bearing. It falls to nothing as the
+body closes on its target, and that fall is the brake. A rate eased toward `ask`
+would therefore **lag the brake and overshoot the errand** -- the animal would sail
+past every target it is walking to, which is a worse defect than a flipper that
+snaps twice a minute. So the choice is not "ease it or leave it": it is ease the
+rise and not the fall, or give the body acceleration and re-derive the approach
+brake against it. Neither is a line, and the measurement that would settle it is
+the distance an animal covers past its errand, which nothing in the tree prints
+yet.
+
 **Three things this scan settled as NOT defects, recorded so they are not re-investigated.**
 The frog has no gait at all and should not: every part of it carries `stride: 0`, so
 `gaitStride` answers 0.0000 and `walkGait` returns without advancing -- a hopper takes
