@@ -3029,6 +3029,33 @@ of curve at the middle of a stance. Whether 0.54 rad in a frame reads as a flipp
 blurring or as a flipper working is a question about looking at it, and it has not been
 looked at.
 
+**A correction to the paragraph above, measured on this tree, and it changes the
+conclusion rather than the number.** Re-run with the instrument that is in the tree
+(`tools/movesnap-probe.js`, dry flat ground, the random fixed, 899 frames), the
+turtle's largest single-frame change is **0.1973 rad** on `wingL`, not 0.5411 -- and
+that instrument compares a pose's three turns and nothing else, which is the mistake
+item 73 was written about. Comparing the lift as well, the same run reads **0.5973 rad**
+on the same part, and that frame is one where `move` went **0.472 -> 0.000** and
+`speed` went to **0**. So the largest single-frame change in the turtle's body is
+**not** "the swing itself" and it **is** a signal: it is the walk amplitude collapsing
+to nothing on the frame the animal stops covering ground. The `move` step this item
+opens with is confirmed -- the scan reads **1.0000** for the frog and **0.4716** for
+the turtle in one frame at the start of a run, and `ask` is a fixed share of the
+cruise speed (`cruise * 0.42`, times the body's own pace) that appears whole on the
+first frame rather than arriving.
+
+So the shape of the swing is not the thing to look at first; the collapse is. And the
+reason no fix shipped still stands and is not re-argued here: `ask` is what the
+physics is asked for, `walkGait` advances the stride's phase by the lesser of the
+ground covered and `spd * dt`, and a `spd` that lags the ground slides the feet --
+which is the law the movement chapter bought a round ago. Easing only the amplitude
+the draw reads would put two numbers for one quantity in the tree, which is the
+defect this file keeps paying for. **The honest fix is acceleration -- a body asked
+to move arrives at its speed over a few frames instead of in one -- and that is a
+change to how every animal moves, not to a signal**, so it wants someone watching
+the stride law and the worn-form speeds while it happens, which is what this item
+has been waiting for.
+
 **Three things this scan settled as NOT defects, recorded so they are not re-investigated.**
 The frog has no gait at all and should not: every part of it carries `stride: 0`, so
 `gaitStride` answers 0.0000 and `walkGait` returns without advancing -- a hopper takes
