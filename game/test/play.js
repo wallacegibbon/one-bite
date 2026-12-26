@@ -20150,12 +20150,20 @@ What was measured before any of this was fixed, over 180 frames of walking
        rather than recomputed because a rig that computes the state it means to
        pin and then pins something else is exactly the mistake this step made: it
        pinned eleven of the fields the water leaves on a body and not the twelfth.
-       The frog's throat is a part no other body has, so the state caught this way
-       is the frog's and not the person's. */
-    let stSeen = null;
+       Each body's state is kept under its own name, told apart by a part that
+       body has and no other does -- the frog's throat, the person's hips -- so a
+       shot of one cannot be read against the other's state. Keying on the frog
+       alone was tried first and is wrong in a way that matters: it leaves the
+       person's shots carrying the frog's last state, which reads as a clean zero
+       and would have passed a check that was asking nothing. */
+    const stSeen = {};
     const partMatrix0 = N.partMatrix;
     N.partMatrix = function (m, base, e, st, parts) {
-      if (parts && parts.some((q) => q.part && q.part.name === 'throat')) stSeen = st;
+      if (parts) for (const q of parts) {
+        const n = q.part && q.part.name;
+        if (n === 'throat') { stSeen.frog = st; break; }
+        if (n === 'hips') { stSeen.human = st; break; }
+      }
       return partMatrix0.call(this, m, base, e, st, parts);
     };
     const grab = () => { const b = new Uint8Array(Wd * Hd * 4); gl.readPixels(0, 0, Wd, Hd, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
@@ -20284,6 +20292,19 @@ What was measured before any of this was fixed, over 180 frames of walking
           p.yaw = Math.PI / 2;
         } else {
           g.creatures = []; g.thirdPerson = true;
+          /* The same pins on the person, for the same reason and for the same
+             measured nothing-today: this body arrives here with whatever the
+             valley left on it, and the draw reads four of those fields off it --
+             `held`, `stroking`, `gait` and `bend`. Read back off the draw, the
+             person's four shots were being built from `held` 0.0408, `gait`
+             343.02 and `turn` 0.0532: a body more than four per cent of the way
+             to being carried by water, caught 343 strides into a walk it is not
+             taking. None of the three moves a pixel of this body today -- the
+             person's model carries no part the water strokes (0 of them, against
+             8 on a frog), and a stride is sized by `move`, which the pinned
+             velocity has already made 0 -- but a zero that arrives by luck is not
+             a pin, and the check below asks of both bodies. */
+          p.held = 0; p.stroking = 0; p.gait = 0; p.bend = 0;
           p.x = spot.x; p.z = spot.z; p.y = spot.y;
           p.yaw = Math.PI / 2; p.faceYaw = yaw; p.bank = 0; p.tilt = 0;
         }
@@ -20423,10 +20444,10 @@ What was measured before any of this was fixed, over 180 frames of walking
         }
         shots.push({ id, pose, side,
           /* the state this frame was built from, as the draw saw it */
-          st: stSeen ? { held: +(stSeen.held || 0).toFixed(4), swim: +(stSeen.swim || 0).toFixed(4),
-            air: +(stSeen.air || 0).toFixed(4), crouch: +(stSeen.crouch || 0).toFixed(4),
-            off: +(stSeen.off || 0).toFixed(4), turn: +(stSeen.turn || 0).toFixed(4),
-            gait: +(stSeen.gait || 0).toFixed(4), move: +(stSeen.move || 0).toFixed(4) } : null,
+          st: stSeen[id] ? { held: +(stSeen[id].held || 0).toFixed(4), swim: +(stSeen[id].swim || 0).toFixed(4),
+            air: +(stSeen[id].air || 0).toFixed(4), crouch: +(stSeen[id].crouch || 0).toFixed(4),
+            off: +(stSeen[id].off || 0).toFixed(4), turn: +(stSeen[id].turn || 0).toFixed(4),
+            gait: +(stSeen[id].gait || 0).toFixed(4), move: +(stSeen[id].move || 0).toFixed(4) } : null,
           shot: { d: f && +f.d.toFixed(2), fov: f && Math.round(f.fov) },
           parts: parts.length, sep: +sep.toFixed(1), bodyPx: nMask, cover: +(100 * nId / (nMask || 1)).toFixed(1),
           drift, pctFlat: +(100 * flat / (pairs || 1)).toFixed(1), pctSame: +(100 * sameRGB / (pairs || 1)).toFixed(1),
@@ -20632,10 +20653,19 @@ What was measured before any of this was fixed, over 180 frames of walking
      land, and the two bearings above move most when they are not: with `held`
      swept across this one pose the seam ran 77 pixels at 0, 29 at 0.35 and 121 at
      0.85. A floor pinned to a number is only worth what the state behind it is
-     worth, and this is the check that says the state did not move. */
+     worth, and this is the check that says the state did not move.
+     Asked of both bodies, because the rig pins neither body's hold: the frog's
+     came in at 0.5488 out of the lake it had been in, and the person's read 0 here
+     only because nothing had put them in water yet -- a zero that arrived by luck
+     is not a pin. `gait` and `turn` are asked of the animal alone, because those
+     are the two the rig pins on the animal and leaves to the person's own body. */
   check('and the frame above was built from a body the water is not holding: no hold, no stroke, on dry land',
+    !joint.error && (joint.shots || []).length > 0 && (joint.shots || [])
+      .every((s) => s.st && s.st.held === 0 && s.st.swim === 0),
+    joint.error || (joint.shots || []).map((s) => [s.id, s.pose, s.side, s.st]));
+  check('and the animal above was drawn with nothing inherited from wherever it was found',
     !joint.error && (joint.shots || []).filter((s) => s.id === 'frog')
-      .every((s) => s.st && s.st.held === 0 && s.st.swim === 0 && s.st.gait === 0 && s.st.turn === 0),
+      .every((s) => s.st && s.st.gait === 0 && s.st.turn === 0 && s.st.move === 0),
     joint.error || (joint.shots || []).filter((s) => s.id === 'frog').map((s) => [s.pose, s.side, s.st]));
   check('and they are still two colours there, not one colour at two strengths',
     mrows.every((r) => r.pctShare >= 80 && r.ds >= 0.05), mrows);
