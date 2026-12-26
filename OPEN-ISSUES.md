@@ -4392,3 +4392,70 @@ all of it -- including that the `ignore` row's second clause is not behaviour th
 **No behaviour moved.** No animal was made to flee, because making one flee is a design
 decision about the valley and not a repair, and the user's own reading of the docs says the
 valley has no monsters on purpose.
+
+## 72. A rig that films a frog on dry grass was letting the lake it came from pose its legs, and the floor it held was measuring that lake (CLOSED -- the third check to go red with nothing changed, and the first whose cause was an unpinned field rather than an unpinned rate)
+
+The joint step pins eleven fields of a body before it shoots it and it did not pin the two the
+water leaves on one. `game.js` hands `c.held` to the draw as `st.held`, and `partAngles` opens
+its swim-stroke branch on `swim > 0.01 || held > 0.01` -- a branch that replaces the air tuck
+with the stroke table. The rig takes the first frog it finds in the valley; that frog had been
+in the lake, so it arrived with `held` **0.5488** and every frame the step shot drew the legs
+of a body treading water instead of the tuck the step claims to measure.
+
+**How it was found, because the method matters more than the fix.** The check went red once and
+green eleven times, and the first hypothesis -- that `held` varied run to run -- was **wrong**:
+eleven runs, idle and under six competing CPU burners, all arrived at 0.5488 byte-identically,
+because the world comes off a seed. Forcing `held` to 0 and to 1 gave 77 and 84 pixels and
+bracketed nothing near the failing 23, which should have killed the hypothesis then and there.
+What settled it was sweeping `held` across the one pose and pooling the seam over the same four
+bearings: **77** at 0, **60** at 0.05, **47** at 0.1, **29** at 0.35, **44** at 0.5, **100** at
+0.7, **121** at 0.85. The failing run's seam was **5/6/0/12** by bearing and the sweep at 0.35
+is **6/5/0/18** -- the same shot, mirrored, at a lower hold. So the mechanism was real and the
+flake was a frog that arrived with less water on it, which is a thing the valley's own random
+draw can produce and eleven seeded runs happened not to.
+
+**The rule this adds to item 61's pair.** Item 61 says pin the quantity a check compares on, or
+compare one already normalised by it. This is the third instance and the first of a different
+shape: the rate was not unpinned, the *state* was. A rig that pins eleven of a body's fields and
+not the twelfth is not pinning that body, and no floor on a measurement can tell you so -- the
+floor of **40** stayed green at 62 and only went red when the hold happened to be low enough to
+pull the seam under it. So: **a rig that poses a body must pin every field the pose is built
+from, and must read the state back off the draw rather than assert that it pinned it.** The
+step now wraps the one function every part of a body is drawn through carrying its `st`, records
+what the draw was actually handed on every shot, and asks that the water be holding nothing.
+With the pin removed that check goes red and prints **0.5488** -- the number measured here --
+where the old floor stayed green.
+
+## 73. The same hold was inherited by the person, and the assumption that made it look inert was measured wrong (CLOSED -- found by the check item 72 added, and the instrument that hid it is the lesson)
+
+Item 72 pinned the animal and left the person's hold alone, on the reasoning that a body with
+no part the water strokes cannot be moved by it. The check added beside it was written to ask
+of **both** bodies, and it went red on the person: their four shots were being built from
+`held` **0.0408**, `gait` **343.02** and `turn` **0.0532** -- a body four per cent of the way to
+being carried by water it is not standing in, caught 343 strides into a walk it is not taking.
+
+**The assumption was wrong, and the instrument that supported it was the reason.** The first
+probe compared `partAngles` across the three fields and reported **0 rad** for every one, which
+is what made "inert" look measured rather than assumed. `partAngles` returns a lift and a scale
+beside its three turns, and the probe compared only the turns. Comparing the lift too: `held`
+0.0408 raises the person's hips, because the draw opens its swim branch on the hold alone and
+the branch lifts a body whether or not any part of it can stroke. `gait` and `turn` really are
+inert -- a stride is sized by `move`, which the pinned velocity has already made 0 -- but that
+was a conclusion reached by an instrument that could not have seen the difference. **An
+invariance claim needs an instrument that can see the thing it claims is invisible.**
+
+**And the second mistake, one level up.** The state is keyed per body on a part that body has
+and no other does -- the frog's throat, the person's hips. The first version keyed on the frog
+alone, which leaves the person's shots carrying the *frog's* last state: a clean zero, which
+passes a check that was asking nothing. It was caught by the teeth test, not by reading. A
+check that cannot fail is not a check, and the only reliable way to find out is to remove the
+thing it guards.
+
+**What moved.** The person's rows in docs/07 are the figures of a frame that carried a lift
+nobody asked for: the body stands **102** to **103** rows tall where the chapter said **103** to
+**104**, legs to **0.353**-**0.359** where it said **0.359**-**0.369**, trunk **0.373**-**0.379**
+to **0.735**-**0.738** where it said **0.375**-**0.388** to **0.738**-**0.748**, head
+**0.755**-**0.757** where it said **0.748**-**0.757**, over **1,918** to **2,627** pixels telling
+**85.6%** to **92.3%** apart. The claim those rows carry -- a quarter head, three eighths of
+legs -- is unchanged and still holds. **No behaviour moved**: no animal and no body was made to
+move differently, and nothing in `src/` was touched at all.
