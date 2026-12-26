@@ -4519,3 +4519,45 @@ to **0.735**-**0.738** where it said **0.375**-**0.388** to **0.738**-**0.748**,
 **85.6%** to **92.3%** apart. The claim those rows carry -- a quarter head, three eighths of
 legs -- is unchanged and still holds. **No behaviour moved**: no animal and no body was made to
 move differently, and nothing in `src/` was touched at all.
+
+## 74. The sea turtle has been seen walking for the first time, and the film that shows it cannot answer the question item 50 is waiting on (partly closed -- the gait has been looked at; the smoothness has not)
+
+`game/test/shots.js` carries seven films and **every one of them filmed the frog** -- worn
+(`hop`, `stroke`, `turn`, `climb`) or wild (`wild`, `animal`, `climbwild`). The turtle, which
+is the one animal in the valley with two open items waiting on a look at it, had no film of
+its own. Two are added: `turtlewalk` on the ground and `turtlestroke` in the water. The rig is
+"for the eye" and is not in `all.sh`, and was never meant to be; what it now covers is the
+animal the suite cannot answer for.
+
+**The land gait has been seen, and that closes half of what 50 and 54 left open.** Both record
+that no turtle in the valley comes ashore -- docs/03 measured it at the island's eight
+bearings -- so the gait those two `stride: 1` wings carry had only ever been inferred, or seen
+through a body WEARING the animal. It is now looked at. It walks: **3.24 m over 132 frames at
+1.47 m/s** against the row's **1.45**, which is the law holding on ground it has never been
+filmed on. What the frame shows is a domed carapace with its plate stations running across it
+and **no crease grid in it** -- item 52's re-carve, confirmed from an angle nobody had looked
+from -- the head standing out of the front, and the two wings sweeping while the shell stays
+level. The animal reads as a turtle on grass.
+
+**And the water film confirms 65 from a lens it did not use.** 5.1 m/s against the row's swim
+speed of 6.4, domed shell, head out of the front with its eye at the side, flippers rowing,
+the whole body banked into the arc it is holding. Item 65 reached "it reads as a turtle" from
+3.2 m above the surface; this is the same animal, closer, from the side, and it agrees.
+
+**The limitation, stated before anything is claimed from these films.** `turtlewalk` samples
+every **11/60 s**, about 0.18 s. The turtle's stride is **0.668 m** at `move` 1.0 (item 50's
+own figure) and it walks at 1.47 m/s, so one stride takes about **0.45 s** and the strip gets
+about **two and a half samples per stride**. Item 50's question -- whether the largest
+single-frame change reads as a flipper blurring or as a flipper working -- is about **one
+frame's** change, and a film that lands between two frames cannot answer it however long it
+runs. So 50 stays open, and the reason it stays open is now known rather than assumed: it
+needs consecutive frames, which is a different film from the one this adds.
+
+**One thing seen and deliberately not changed.** The carapace is authored dark --
+`#2f3a26` through `#4a5739` across its plates, against a plastron of `#b3ad8c` and `#c8c39a`
+-- and on the valley's grass that reads as high contrast, closer to a silhouette than to a lit
+animal. It is not treated as a defect: it is the palette a sea turtle's shell is given, the
+bodies it was authored for are in open water where that dark is what water does to it, and no
+turtle in the valley comes ashore, so the land film is only ever seen through a body wearing
+the animal. Recording it is the whole of the action, because changing it would be a decision
+about what the animal is for.

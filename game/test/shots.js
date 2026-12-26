@@ -95,6 +95,25 @@ const STRIPS = [
   // fold and run-out of the knees, at the rate the body's own row swims at
   { name: 'stroke', where: 'water', subject: 'self', form: 'frogpear', keys: 'fwd',
     settle: 120, shots: 10, every: 6, views: 'own side' },
+  /* The sea turtle, and the two films it has never had. Every strip above films
+     the frog -- worn or wild -- and the turtle is the one animal in the valley
+     whose movement two open items are waiting on a look at: OPEN-ISSUES 50 asks
+     whether its largest single-frame pose change reads as a flipper blurring or
+     as a flipper working and says plainly that it "has not been looked at", and
+     51 records that its visual read was never settled. The land film is the one
+     that has never existed at all: no turtle in the valley comes ashore (docs/03
+     measured it at the island's eight bearings), so the gait those two `stride: 1`
+     wings carry has only ever been seen through a body WEARING the animal --
+     which is also the only way it can be filmed, and the reason this is `self`
+     and not an animal of the valley.
+     The water film is the other half: the turtle's wings are `swimFlap`, so it
+     rows where a frog kicks, and it does so at 6.4 m/s of swim speed against the
+     frog's own -- a body twelve times faster through the water than on foot, and
+     item 55 measured its frame moving twelve times the frog's for that reason. */
+  { name: 'turtlewalk', where: 'ground', subject: 'self', form: 'turtlemelon', keys: 'fwd',
+    settle: 90, shots: 12, every: 11, views: 'own side' },
+  { name: 'turtlestroke', where: 'water', subject: 'self', form: 'turtlemelon', keys: 'fwd',
+    settle: 120, shots: 10, every: 6, views: 'own side' },
   // a body changing its mind: the outside leg doing the work, the trunk
   // leaning into it, and the head staying where the player left it
   { name: 'turn', where: 'ground', subject: 'self', form: 'frogpear', keys: 'fwd,left',
