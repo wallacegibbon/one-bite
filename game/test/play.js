@@ -20143,6 +20143,21 @@ What was measured before any of this was fixed, over 180 frames of walking
     if (!animals.frog) return { error: 'no frog in the valley' };
     const Wd = gl.drawingBufferWidth, Hd = gl.drawingBufferHeight;
     const shoot = () => { const f = g.shootCamera(p); g._camFrame = f; g.render(); return f; };
+    /* The pose state the draw is handed, read off the draw itself rather than
+       assumed from the pins above. `partMatrix` is the one function every part of
+       a body goes through carrying its `st`, so wrapping it here and putting it
+       back below reads what the frame was actually built from. It is wrapped
+       rather than recomputed because a rig that computes the state it means to
+       pin and then pins something else is exactly the mistake this step made: it
+       pinned eleven of the fields the water leaves on a body and not the twelfth.
+       The frog's throat is a part no other body has, so the state caught this way
+       is the frog's and not the person's. */
+    let stSeen = null;
+    const partMatrix0 = N.partMatrix;
+    N.partMatrix = function (m, base, e, st, parts) {
+      if (parts && parts.some((q) => q.part && q.part.name === 'throat')) stSeen = st;
+      return partMatrix0.call(this, m, base, e, st, parts);
+    };
     const grab = () => { const b = new Uint8Array(Wd * Hd * 4); gl.readPixels(0, 0, Wd, Hd, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
     /* the lens stands due west of the body and looks east; the body is turned to
        the bearing that puts the asked-for side under it */
@@ -20222,6 +20237,30 @@ What was measured before any of this was fixed, over 180 frames of walking
              filmed in through its gait and its speed and 1365 to 5363 through its
              phase alone. */
           an.phase = 0; an.t = 0; an.gait = 0; an.speed = 0; an.bend = 0;
+          /* And the two fields the water leaves on the body, which are the last
+             two of `st` that this rig did not pin. `held` is not inert here even
+             though the body is standing on dry ground: game.js hands `c.held` to
+             the draw as `st.held`, and partAngles enters the swim-stroke branch
+             on `swim > 0.01 || held > 0.01` -- a branch that replaces the air
+             tuck with the stroke table. So a body the rig picked up out of the
+             lake carries the lake's hold into a frame shot on grass, and the
+             legs it draws are the legs of a body treading water.
+             Measured, by sweeping `held` across the one hop pose and pooling the
+             body-to-thigh seam over the same four bearings: 77 pixels at 0, 60 at
+             0.05, 47 at 0.1, **29 at 0.35**, 44 at 0.5, 100 at 0.7 and 121 at
+             0.85. The valley's own frog arrived at this step with `held` 0.5488
+             -- 55% of the way to being carried by water it is not in -- because
+             the rig takes the first frog it finds and pins everything about it
+             except this. That is what the check below went red on: a run whose
+             frog arrived with a lower hold measured 23 pixels of this seam
+             (5/6/0/12 by bearing) against 62 (9/3/0/50), with nothing in the
+             game changed between them. The floor of 40 was therefore measuring
+             the lake the frog had just been in, and the two bearings that moved
+             most, left and back, are the two the tuck is seen from.
+             `stroking` is pinned beside it although `speed` 0 already zeroes
+             `swim`, because the two are one fact about the water and pinning one
+             without the other is how this field went missing in the first place. */
+          an.held = 0; an.stroking = 0;
           /* `bend` is the signed rate of heading, and the draw hands it to the
              model as `turn` (game.js: turn: c.bend). The model spends a turn only
              on a body stroking water: 1.9 rad/s of it swings a swimming frog's
@@ -20382,7 +20421,13 @@ What was measured before any of this was fixed, over 180 frames of walking
             if (run > longRunH) longRunH = run;
           }
         }
-        shots.push({ id, pose, side, shot: { d: f && +f.d.toFixed(2), fov: f && Math.round(f.fov) },
+        shots.push({ id, pose, side,
+          /* the state this frame was built from, as the draw saw it */
+          st: stSeen ? { held: +(stSeen.held || 0).toFixed(4), swim: +(stSeen.swim || 0).toFixed(4),
+            air: +(stSeen.air || 0).toFixed(4), crouch: +(stSeen.crouch || 0).toFixed(4),
+            off: +(stSeen.off || 0).toFixed(4), turn: +(stSeen.turn || 0).toFixed(4),
+            gait: +(stSeen.gait || 0).toFixed(4), move: +(stSeen.move || 0).toFixed(4) } : null,
+          shot: { d: f && +f.d.toFixed(2), fov: f && Math.round(f.fov) },
           parts: parts.length, sep: +sep.toFixed(1), bodyPx: nMask, cover: +(100 * nId / (nMask || 1)).toFixed(1),
           drift, pctFlat: +(100 * flat / (pairs || 1)).toFixed(1), pctSame: +(100 * sameRGB / (pairs || 1)).toFixed(1),
           tones: rgbN.size, topRGBShare: +(100 * topRGB / (nId || 1)).toFixed(1), longRunH,
@@ -20429,6 +20474,7 @@ What was measured before any of this was fixed, over 180 frames of walking
       }
     }
     g.creatures = was.list; g.thirdPerson = was.tp; g.hover = was.hover; g.mode = was.mode;
+    N.partMatrix = partMatrix0;         // the wrapper above belongs to this step and no other
     g._camFrame = was.frame; g.cam.d = was.camD; g.cam.fov = was.camFov; g.camReady = was.camReady;
     p.x = was.px; p.y = was.py; p.z = was.pz; p.yaw = was.yaw; p.pitch = was.pitch; p.form = was.form;
     p.headWater = was.hw; p.faceYaw = was.faceYaw; p.bank = was.bank; p.tilt = was.tilt;
@@ -20580,6 +20626,17 @@ What was measured before any of this was fixed, over 180 frames of walking
     joint.error || joint.shots.filter((s) => s.pose !== 'idle').map((s) => [s.id, s.pose, s.side, s.cover]));
   check('the joints a moving body puts in the frame are still worth reading: frog thigh',
     mrows.every((r) => r.n >= 40), mrows);
+  /* And the state those floors were measured against is the state the draw was
+     handed, read off the draw and not off the rig's intentions. The two fields of
+     the water's hold have to be nothing on a body standing in a clearing on dry
+     land, and the two bearings above move most when they are not: with `held`
+     swept across this one pose the seam ran 77 pixels at 0, 29 at 0.35 and 121 at
+     0.85. A floor pinned to a number is only worth what the state behind it is
+     worth, and this is the check that says the state did not move. */
+  check('and the frame above was built from a body the water is not holding: no hold, no stroke, on dry land',
+    !joint.error && (joint.shots || []).filter((s) => s.id === 'frog')
+      .every((s) => s.st && s.st.held === 0 && s.st.swim === 0 && s.st.gait === 0 && s.st.turn === 0),
+    joint.error || (joint.shots || []).filter((s) => s.id === 'frog').map((s) => [s.pose, s.side, s.st]));
   check('and they are still two colours there, not one colour at two strengths',
     mrows.every((r) => r.pctShare >= 80 && r.ds >= 0.05), mrows);
   check('nor is a joint in motion a joint made of one colour on both sides of the line',
