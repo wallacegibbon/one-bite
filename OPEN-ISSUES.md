@@ -4883,6 +4883,13 @@ of amplitude whatever the gate does. So the artifact item 78, 79 and this one ha
 circling is not the gate and not the rate arriving -- it is **the shape of the acceleration
 curve**, and the fix for it is in `Player.update`'s ease at `accel` 34, not in `walkMove`.
 
+**That last clause was wrong and item 81 corrects it.** The climb quoted above was measured on
+a body the probe had spawned a metre in the air, so its first frames are a fall at `accel` 12
+and the 0.515 to 0.880 step is the frame it LANDS, where `accel` becomes 34. It is a property
+of the probe, not of the curve. On a body standing on the ground -- which is what a player does
+-- the first frame is 0 to 0.567 m/s and the amplitude goes 0 to 0.3908. The numbers in this
+paragraph are real; the explanation attached to them was not.
+
 That is a different file, a different law, and a different measurement: what the velocity ease
 should do so that the amplitude it produces does not step. It is not this round's, and `src/`
 is byte-identical to where it was -- the gate is back, the comment above it is back, and no
@@ -4894,3 +4901,46 @@ boundedness comes from somewhere else entirely. That is the same mistake item 73
 reverse -- an instrument that could not see the thing it claimed was invisible -- except here
 the belief was held by reading a comment that said why a number was there, instead of by a
 probe that could not see past it.
+
+## 81. Standing on the ground, the worn turtle's amplitude opens at 0.3908 in one frame, and it is reporting a real 3.5 g (open -- and it is a question about control feel, not about the gait)
+
+Item 80 corrected its own explanation of the climb and left the measurement standing. This is
+the measurement underneath it, taken on a body that has settled onto the ground before it is
+asked to walk, which is the state a player is actually in.
+
+| form | record | speed over the first frames | amplitude | largest step between two measured frames |
+|---|---|---|---|---|
+| human | 4.7 | 0.567, 1.065, 1.503, 1.889 | 0.1206, 0.2266, 0.3198 | 0.1060 |
+| frogpear | 1.8 | 4.418 from the first frame | 1.0000 | 1.0000 (a hop, and `stride: 0` on every part) |
+| turtlemelon | 1.45 | **0.567**, 0.912, 1.122, 1.250 | **0.3908**, 0.6289, 0.7739 | 0.2381 |
+
+**The turtle's first frame is the whole of it.** Standing on the ground and asked to walk, the
+body is at 0.567 m/s before the second frame has finished, and the amplitude -- which is what
+the draw sizes the whole walk cycle with -- goes from **nothing to 0.3908 in one frame**. That
+is 22 degrees of hip in a sixtieth of a second, on the only body that ever shows this animal
+walk. It is larger than the 0.2552 item 79 reported, because that one was measured on a body
+falling.
+
+**And it is not a bug in the ease, which is the part worth holding.** `accel` is 34 on the
+ground, so one frame covers 34/60 = 0.567 of a metre per second divided by the body's own top
+speed, and the amplitude is simply that share. The body really is accelerating at 34 m/s^2 --
+about **3.5 g**, a sprinter's start -- and the amplitude is reporting it honestly. The leg is
+not snapping for no reason; the body is being thrown forward hard and the leg is keeping up
+with a body that is moving.
+
+**So the question this leaves is not a gait question.** Smoothing the amplitude without
+smoothing the velocity would put two numbers for one quantity in the tree, which is the defect
+`walkMove`'s own comment exists to prevent -- "the two have to be the same number or the foot
+slips all the same." And smoothing the velocity means making `accel` smaller, which is a
+change to how the controls feel: 34 is the number that makes the body answer the key. Those
+are two different trades and neither is mine to make by measuring alone, because what is being
+traded is whether a start feels immediate or looks smooth.
+
+What is recorded, then: the artifact is real, it is on the screen, it is one frame long, its
+cause is the control response rather than the gait law, and the two ways of answering it cost
+different things. `src/` is byte-identical to where it was and no behaviour changed.
+
+One instrument note, because it is the second time this session that a probe measured a state
+nobody was in: the first version of this measurement spawned the body a metre above the ground
+and let it fall, so it reported a climb that was a fall followed by a landing. A body asked to
+walk has to be standing first.
