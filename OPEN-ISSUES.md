@@ -4830,3 +4830,67 @@ a thought, and it is the measurement this item is waiting for: **what does a bod
 m/s if it is allowed a stride.**
 
 `src/` is byte-identical to where it was. Nothing in this round changes any behaviour.
+
+## 80. The measurement item 79 asked for, and it reverses two things: the gate does not bound the step rate, and removing it does not fix the step (measured -- `src/` untouched)
+
+Item 79 ends waiting on one measurement: what does a body do at 0.05 m/s if it is allowed a
+stride. Taken, on a turtle, against the two candidates for "the gate as a ramp" and against
+what the tree does today. It answers the question and it reverses two claims this file has
+been making.
+
+| speed m/s | switch (today) | quadratic ramp | gate removed |
+|---|---|---|---|
+| 0.001 | no stride | **420.58** steps/s | 2.10 |
+| 0.01 | no stride | **42.06** | 2.10 |
+| 0.05 | no stride | **8.41** | 2.10 |
+| 0.10 | no stride | 4.21 | 2.10 |
+| 0.19 | no stride | 2.22 | 2.11 |
+| 0.25 | 2.11 | 2.11 | 2.11 |
+| 1.45 | 2.17 | 2.17 | 2.17 |
+
+and on the wall case, a real but tiny quantity of ground covered:
+
+| covered | switch | quadratic ramp | gate removed |
+|---|---|---|---|
+| 1e-12 m | 0 | **7.01e+9** steps/s | 2.10 |
+| 1e-6 m | 0 | 7.01e+3 | 2.10 |
+| 1e-3 m | 0 | 7.01 | 2.10 |
+
+**First reversal: the switch was never what bounded the step rate.** Item 78 and item 79 both
+called the gate a law that keeps a body pressed against a wall from running ten trillion steps
+in place. It does not. What bounds the rate is the amplitude going as the speed itself: with
+the gate removed the step rate is **2.10 steps a second at every speed measured**, from a
+thousandth of a metre per second up to the body's own top speed, and 2.10 at a ground covered
+of 1e-12 m. Standing still is not lost either, and it was never this function's to give --
+item 49's law already zeroes a body's speed on the frames it covers no ground, so the amplitude
+is 0, `gaitStride` answers 0 and `walkGait` returns before it divides.
+
+**Second reversal, and the one that matters: the explosion belongs to a ramp, not to the
+absence of one.** A gate written as a second factor makes the amplitude go as the SQUARE of
+the speed below it, and since the stride length goes as the amplitude while the ground covered
+goas as the speed, the phase advance goes as 1/speed. That is the 420 steps a second and the
+7.0e9. So "make the gate a ramp" -- the shape item 79 proposed as the fix -- is the one
+version of this that is catastrophic, and the version that is safe is the one that removes it.
+
+**And removing it does not fix the step either, which is why nothing was shipped.** The gate
+was built to be removed on the strength of item 79's finding that the worn turtle's amplitude
+jumps 0 to 0.2552 in one frame as the player starts. It was removed, measured, and put back:
+the same body, same start, **0.2552 becomes 0.2521** -- the same number, displaced from frame 1
+to frame 3. The gate only ever governed the first frame of the climb. What makes the amplitude
+move that fast is the climb itself: the player's own speed runs 0.200, 0.370, 0.515, **0.880**,
+1.103, and the step from 0.515 to 0.880 is 0.365 m/s in a frame, which read plainly is 0.2517
+of amplitude whatever the gate does. So the artifact item 78, 79 and this one have been
+circling is not the gate and not the rate arriving -- it is **the shape of the acceleration
+curve**, and the fix for it is in `Player.update`'s ease at `accel` 34, not in `walkMove`.
+
+That is a different file, a different law, and a different measurement: what the velocity ease
+should do so that the amplitude it produces does not step. It is not this round's, and `src/`
+is byte-identical to where it was -- the gate is back, the comment above it is back, and no
+behaviour changed.
+
+What is recorded and worth keeping is the shape of the error. Three rounds of this file have
+assumed the gate was load-bearing, and it was not: it was a switch sitting on a quantity whose
+boundedness comes from somewhere else entirely. That is the same mistake item 73 records in
+reverse -- an instrument that could not see the thing it claimed was invisible -- except here
+the belief was held by reading a comment that said why a number was there, instead of by a
+probe that could not see past it.
