@@ -245,7 +245,28 @@
           ] },
         { name: 'thighL', parent: 'body', pivot: [-1.35, 1.75, -0.75], anim: 'walk', sign: -1, stride: 0, stands: 1,
           air: [0.55, 0, 0.12], crouch: [-0.5, 0, 0.12], swimKick: 1, heldPose: [0.35, 0, -0.30], boxes: [
-            [-1.95, 0.9, -1.4, 1.05, 1.2, 2.0, '#6d8a4a']         // the muscle, no longer the trunk's own green
+            /* Two boxes, not one, and the reason is what the frame showed rather than
+               what the anatomy says in the abstract. This was a single box 1.05 wide by
+               1.20 high by 2.00 deep, and 2.00 is 77% of the body's own 2.60 and the
+               longest dimension anywhere on the animal -- so seen from the flank it
+               showed one face, 1.2 by 2.0, and the gathered hind leg read as a flat
+               board on a hinge instead of a limb folded under the trunk it hops from.
+               A frog's thigh is a muscle mass that tapers from hip to knee, and the
+               limb does not run straight down: the hip is at y 1.75, z -0.75 and the
+               knee it hands the shin to is at y 1.0, z -1.35, so it runs DOWN AND BACK.
+               These two step along that diagonal -- the thicker one up at the hip and
+               forward, the narrower one down and back toward the knee -- which is the
+               same thing a taper does to a silhouette, arrived at with the axis-aligned
+               boxes this model is built from.
+               The leg is also lighter now, and that is not a side effect to apologise
+               for: one thigh was 1.05 x 1.20 x 2.00 = 2.52 cubic units and the two
+               together are 1.25 + 0.74 = 1.99, so the animal carries 21% less thigh than
+               it did. A limb of constant section has MORE material in it than a limb that
+               tapers, which is exactly why the old one read as a board; the missing fifth
+               is the taper. Nothing else on the body moved, and the collision box is the
+               form's own and not the model's, so no step, reach or hop changed with it. */
+            [-1.95, 1.4, -1.1, 1.05, 0.7, 1.7, '#6d8a4a'],        // the muscle at the hip
+            [-1.9, 0.9, -1.4, 0.95, 0.6, 1.3, '#6d8a4a']          // and down the limb to the knee
           ] },
         { name: 'shinL', parent: 'thighL', pivot: [-1.42, 1.0, -1.35], anim: 'knee', sign: -1, stride: 0, stands: 1, bend: -1,
           air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [0.75, 0, -0.1], boxes: [
@@ -265,7 +286,9 @@
           ] },
         { name: 'thighR', parent: 'body', pivot: [1.35, 1.75, -0.75], anim: 'walk', sign: 1, stride: 0, stands: 1,
           air: [0.55, 0, -0.12], crouch: [-0.5, 0, -0.12], swimKick: 1, heldPose: [0.35, 0, 0.30], boxes: [
-            [0.9, 0.9, -1.4, 1.05, 1.2, 2.0, '#6d8a4a']
+            // the same two-box limb as the left one, mirrored: see thighL for why
+            [0.9, 1.4, -1.1, 1.05, 0.7, 1.7, '#6d8a4a'],
+            [0.95, 0.9, -1.4, 0.95, 0.6, 1.3, '#6d8a4a']
           ] },
         { name: 'shinR', parent: 'thighR', pivot: [1.42, 1.0, -1.35], anim: 'knee', sign: 1, stride: 0, stands: 1, bend: -1,
           air: [1.4, 0, 0], crouch: [-0.95, 0, 0], swimKick: 1, heldPose: [0.75, 0, 0.1], boxes: [
