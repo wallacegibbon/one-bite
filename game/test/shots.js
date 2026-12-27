@@ -114,6 +114,20 @@ const STRIPS = [
     settle: 90, shots: 12, every: 11, views: 'own side' },
   { name: 'turtlestroke', where: 'water', subject: 'self', form: 'turtlemelon', keys: 'fwd',
     settle: 120, shots: 10, every: 6, views: 'own side' },
+  /* The same walk, frame by frame -- and the reason this strip exists is that the
+     one above cannot answer the question it was made for. `turtlewalk` samples
+     every 11/60 s, about 0.18 s, and the turtle's stride is 0.668 m at `move` 1.0
+     (item 50's own figure) taken at the 1.47 m/s it actually walks, so one stride
+     takes about 0.45 s and that film lands about two and a half samples inside it.
+     Item 50's question -- whether the largest single-frame pose change reads as a
+     flipper blurring or as a flipper working -- is about ONE frame's change, and a
+     film that lands between two frames cannot answer it however long it runs.
+     So: `every: 1`, thirty-two consecutive frames, which is 0.53 s and covers one
+     whole stride with a little over it. The views are the side only, because the
+     question is about a wing seen edge-on and a second lens would double the
+     frames for no answer. */
+  { name: 'turtleflip', where: 'ground', subject: 'self', form: 'turtlemelon', keys: 'fwd',
+    settle: 90, shots: 32, every: 1, views: 'side' },
   // a body changing its mind: the outside leg doing the work, the trunk
   // leaning into it, and the head staying where the player left it
   { name: 'turn', where: 'ground', subject: 'self', form: 'frogpear', keys: 'fwd,left',

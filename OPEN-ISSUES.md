@@ -4561,3 +4561,58 @@ bodies it was authored for are in open water where that dark is what water does 
 turtle in the valley comes ashore, so the land film is only ever seen through a body wearing
 the animal. Recording it is the whole of the action, because changing it would be a decision
 about what the animal is for.
+
+## 75. Item 50's question is answered, and its answer contradicts the item: the turtle's swing is smooth, and every spike in it is the amplitude (CLOSED as a measurement -- what is left of 50 is the fix, not the question)
+
+Item 50 asks whether the turtle's largest single-frame pose change reads as a flipper
+blurring or as a flipper working, and states that the frame it measured "is NOT a signal:
+`move` did not step and `speed` did not move on that frame. It is the swing itself." Item 74
+added the film that can look at it -- `turtleflip`, thirty-two CONSECUTIVE frames, because
+`turtlewalk` lands two and a half samples inside one stride and cannot see a single frame's
+change at all. The films show a flipper advancing in small steps. The number behind them says
+the same thing, and it says more.
+
+**The wing's own one-frame change, over 1798 frames of a walk on dry ground:** median
+**0.0535** rad, p90 **0.1171**, p99 **0.1502**, max **0.5894**. Only **18** of 1798 frames
+move it more than 0.15 rad. So the swing is not a snap: a typical frame turns the wing three
+degrees, which is a flipper working, and the ninety-nine in a hundred frames are under nine
+degrees.
+
+**And the spikes are not the swing.** The five largest changes, with the amplitude's own step
+on the same frame printed beside each:
+
+| frame | wing rx | wing dy | `move` step on that frame |
+|---|---|---|---|
+| 1591 | -0.2621 | **0.5894** | 0.4863 |
+| 1561 | 0.2158 | -0.4918 | 0.4863 |
+| 1194 | 0.1944 | -0.4458 | 0.4272 |
+| 1256 | -0.1574 | 0.3644 | 0.4863 |
+| 1520 | 0.2828 | 0.1157 | 0.4863 |
+
+Every one of them is a frame where `move` steps, and four of the five step by the same
+0.4863. Across the whole window `move` changes on **28** frames of 1798. So the item's
+central claim is backwards: the largest single-frame change in this animal's body is not the
+swing and it is not "not a signal" -- **it is the signal**, the walk amplitude arriving or
+collapsing, and the swing underneath it is the smoothest thing in the measurement.
+
+**Which also settles where 0.5411 came from.** The maximum here is **0.5894**, and it is a
+`dy` -- a lift, not a turn. The item's figure was carried as radians on `wingL`, and the
+instrument that produced it compared the three turns and not the lift, which is the same
+blindness item 73 records and item 74 ran into. A lift of 0.59 model units on a body 1.8 units
+tall is a third of the animal's height in one frame, and it belongs to the amplitude, not to
+the swing.
+
+**What is left of 50, and it is only the fix.** The measurement is finished: the swing does
+not need easing, the amplitude does, and 50 already gives the reason it has not been touched
+-- `ask` is recomputed every frame as `min(ask, arc * d / (2 * reach))`, its fall toward the
+errand is the brake, and a rate eased toward it would lag the brake and sail past every target
+the animal walks to. So the choice stands as 50 leaves it: ease the rise and not the fall, or
+give the body acceleration and re-derive the approach brake against it. Neither is a line, and
+the measurement that would settle it -- how far a body travels past its errand -- is still
+not printed by anything in the tree.
+
+One thing the films show and no number above carries: the carapace reads dark against the
+valley's grass, closer to a silhouette than to a lit animal, and item 74 records why that was
+left alone. Looking at thirty-two consecutive frames is also the first time the shell's plate
+stations have been seen moving rather than standing still, and they move with the body -- the
+crease grid item 52 removed has not come back as motion.
