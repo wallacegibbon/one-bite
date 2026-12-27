@@ -4667,3 +4667,58 @@ never did. The measurement removes an objection; it does not supply a reason to 
 Item 50's decision stands where it was, and what it now stands on is a choice between two
 shapes of fix -- ease the rise and not the fall, or give the body acceleration and re-derive
 the brake against it -- rather than a fear of overshooting an errand no animal reached.
+
+## 77. Both of the reasons item 50 gives for not fixing the amplitude are now measured away, and what is left is a narrow fix with a wide blast radius (open -- the obstacle is gone, the cost is not)
+
+Item 50 gives two reasons the walk amplitude's one-frame step has not been touched, and both
+are about safety rather than about the artifact. Item 76 measured the first away: the
+approach brake binds only inside `2 * cruise / turn` -- 4.83 m for the turtle, 4.0 m for the
+frog -- and no errand in a thirty-second window is walked that close, so there is no arrival
+for an eased rate to overshoot. This measures the second.
+
+**The second reason is that easing `speed` would slide the feet, because the stride's phase
+advance reads it.** It does not follow, and the two lines that decide it are in `walkGait`:
+
+    const walked = Math.min(Math.hypot(dx, dz), spd * dt) * (1 - (body.airAmt || 0));
+    body.gait = (body.gait || 0) + walked / len;
+
+The phase is taken from the ground the body **actually covered**, and `spd * dt` is only a
+cap on it. A body eased in speed does not cover the same ground more slowly -- it covers
+**less** ground -- so the two quantities fall together and the cap is not what is doing the
+work. Feet slide when a body covers ground its own speed does not account for, which is a
+different claim from the one item 50 makes.
+
+Measured over a walk on the flat dry corridor, seeded as item 76 requires, comparing the
+ground covered against what the body's own speed allows on every frame that moves:
+
+| | frames covering ground | covered MORE than the speed allows | covered less | exactly equal |
+|---|---|---|---|---|
+| turtle | 1408 of 1799 | **0** | 0 | **1408** |
+| frog | 323 of 1799 | **0** | 0 | **323** |
+
+Not one frame in either animal. The cap binds on **zero** frames, and on every frame that
+moves the two figures are equal to the last bit. So easing the rate cannot slide the feet:
+the phase is already derived from the ground, and a slower body simply walks fewer strides.
+
+**So the obstacle is gone and the fix is unobstructed -- and it is narrower than it looks,
+which is the thing to hold before spending a round on it.** The step item 75 measured is on
+the frames where `move` arrives or collapses, and item 75 also showed whose those are: the
+frog's `move` drives nothing at all, because all nine of its stride-bearing parts carry
+`stride: 0`, and its six steps in 1798 frames are arcs beginning and ending -- `spd` is
+`this.arcV` inside an arc, so a rate eased *between* arcs does not touch them. The turtle is
+the only body this fix reaches: two frames in thirty seconds, where its wing takes up to
+0.59 rad of change in one.
+
+**And the cost is not narrow.** Easing the rate means a body covers less ground while it
+comes up to speed, and how far an animal travels is a measured law in this tree -- the ring
+window in docs/03 is held at 52.2 to 68.5 m of thirty seconds by a committed check, and the
+worn-form speeds are quoted beside the row they answer. A launch ramp is small per start, but
+it is paid on every start, and the window that holds it is thirty seconds of a valley's own
+walking. So this is not a line and it is not a probe: it is a round of its own, in which the
+ramp is added, the ring is re-measured rather than assumed, and whatever moves is written
+down beside it.
+
+What is recorded here and not done: the two objections are dead, the fix has a known shape
+(ease the rate the body is asked for, on the rise), and the reason it has not been done is
+that doing it properly is a round, and a half-measured change to how every animal starts
+walking is worse than a deferred one.
