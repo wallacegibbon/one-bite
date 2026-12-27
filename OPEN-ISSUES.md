@@ -4777,3 +4777,56 @@ probe that measures how far a body walks restores the real `Math.random` before 
 body, so it measures a different animal on every run and two runs of it read the same turtle at
 3.8 m and 14.4 m of thirty seconds. Any comparison of distances has to come from a probe with a
 seeded stream, which is why item 76's does and this one's does not.
+
+## 79. The gate item 78 names is crossed in one frame by the body a player actually drives, and it is the only body that ever shows the turtle walk (open -- the finding is in, the law is not touched)
+
+Item 78 ends on a question rather than a change: the walk amplitude's step is made by
+`walkMove`'s gate at 0.2 m/s, and that gate is a law -- a body below a crawl has no stride,
+the same law that stops a body pressed against a wall taking ten trillion steps in place.
+Whether it should be a switch is worth answering only if the body that crosses it abruptly is
+a body anybody sees. A wild turtle crosses it in one frame because its rate is `ask`, but no
+turtle in the valley comes ashore, so its land gait is **only ever seen through a body wearing
+it**. That body is not the same law: `Player.update` eases its velocity toward the target at
+`accel` 34 on the ground, so its speed climbs over frames instead of arriving.
+
+Measured on the flat dry corridor, one start per form, the amplitude the draw is handed:
+
+| form | record | speed on the first frames | largest one-frame step of the amplitude |
+|---|---|---|---|
+| human | 4.7 | 0.200, 0.391, 0.573, 1.070, 1.508 | **0.1059** |
+| frogpear | 1.8 | 0, 0, 0, **4.418** | **1.0000** |
+| turtlemelon | 1.45 | 0.200, 0.370, 0.515, 0.880, 1.103 | **0.2552** |
+
+**Three different answers, and the turtle is the one that matters.**
+
+The human's ease is the slowest of the three and its step is the smallest: the acceleration
+spreads the climb over eight frames and the gate is crossed while the amplitude is already
+moving. That is the shape the other two are missing.
+
+The frog's is not a walk at all. Its speed goes 0, 0, 0 and then **4.418** in one frame,
+because that is a hop leaving the ground and `spd` is `this.arcV` inside an arc -- and the
+amplitude going to **1.0000** in that frame is harmless, because every part of a frog carries
+`stride: 0`, so the amplitude sizes a stride the frog does not take. Item 75 measured this and
+it is the reason the frog's own `move` steps were dismissed as invisible.
+
+**The turtle is the finding.** Its first frame is already at 0.200 -- exactly on the gate --
+and its second is 0.370, so the amplitude goes from **nothing to 0.2552 in one frame**, which
+is a larger step than the wild turtle's 0.1517 and larger than the human's 0.1059. And this is
+the body a player drives, standing on ground a turtle would never reach on its own. So the
+artifact item 78 was circling is not a curiosity about a valley's wild animals: it is on the
+screen, every time the player stops and starts walking while wearing one.
+
+**Why it is still not changed.** The shape of the fix is obvious -- make the gate a ramp
+instead of a switch, so the amplitude is continuous where it is now discontinuous -- but
+`walkMove` is the one number the draw and the stride both read, and its own comment says why
+they must agree: "the two have to be the same number or the foot slips all the same." Making
+the gate continuous means `gaitStride` answers nonzero for a body that is barely moving, which
+means `walkGait` starts advancing the stride's phase for it. At small amplitude the stride
+length scales with the amplitude and the ground covered scales with the speed, so the phase
+advance per frame comes out roughly constant rather than explosive -- but that is an argument
+about the algebra near zero, which is exactly where floating point is least kind, and a body
+jittering at 1e-9 m/s against a wall is the case it has to survive. That is a measurement, not
+a thought, and it is the measurement this item is waiting for: **what does a body do at 0.05
+m/s if it is allowed a stride.**
+
+`src/` is byte-identical to where it was. Nothing in this round changes any behaviour.
