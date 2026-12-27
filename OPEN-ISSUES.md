@@ -4616,3 +4616,54 @@ valley's grass, closer to a silhouette than to a lit animal, and item 74 records
 left alone. Looking at thirty-two consecutive frames is also the first time the shell's plate
 stations have been seen moving rather than standing still, and they move with the body -- the
 crease grid item 52 removed has not come back as motion.
+
+## 76. The measurement item 50 says is missing, taken -- and it does not support the reason the fix was deferred (open -- the measurement is in, the decision is still 50's)
+
+Item 50 defers easing the walk amplitude for a stated reason: `ask` is recomputed every
+frame as `min(ask, arc * d / (2 * reach))`, its fall toward the errand is the brake, and a
+rate eased toward `ask` would lag that brake and sail past every target the animal walks to.
+The item closes by naming what would settle it -- how far a body travels past its errand,
+"which nothing in the tree prints yet". This takes it.
+
+**The first attempt was not trustworthy and the reason is worth keeping, because it is the
+same shape as everything else this session has fixed.** The creature's own constructor draws
+its heading, its tempo, its pause and its dive depth from `Math.random`, and it draws them
+whether or not the probe meant it to. A probe that restores the real stream before building a
+body measures a different animal on every run; one that builds the bodies in a different order
+measures a different animal again. Two probes of the same valley, the same seed and the same
+ground read the frog at **3.9 m** and **23.6 m** of thirty seconds, and the only difference
+between them was the order the two animals were written in. A seeded stream now stands in for
+the whole run, and the probe is verified reproducible by running it twice and diffing.
+
+**What the reproducible run says.** Thirty seconds on the flat dry corridor, errands cut at
+the frames that hold one target, birthplace errands skipped (a body is born holding its own
+birthplace, `entities.js:1267`, so `d` starts at 0 and "closest approach" would be 0 by
+construction):
+
+| | errands | starts at | closest it got | rate at that point | record |
+|---|---|---|---|---|---|
+| turtle | 7 | 8.10 m | **5.96 m** | 0.707 m/s | 1.45 |
+| frog | 9 | 7.26 m | **4.46 m** | 2.875 m/s | 1.8 |
+
+**And where the brake actually binds.** `ask` is capped at `arc * d / (2 * reach)`, and
+`reach` is 1 when a body is not heading at its target -- the binding case -- so the cap falls
+below the body's own cruise only inside a fixed distance: `2 * cruise / turn`. The turtle
+(turn 0.6, cruise 1.45) binds inside **4.83 m**; the frog (turn 0.9, cruise 1.8) inside
+**4.0 m**. Above those distances the brake is not holding the body at all: at 6 m it would
+allow the turtle 1.80 m/s against a cruise of 1.45, and the frog 2.70 against 1.8.
+
+**So the two numbers do not meet.** The turtle's closest approach, 5.96 m, is outside the
+4.83 m where its brake begins; the frog's 4.46 m is outside its 4.0 m. In this window neither
+animal ever walks to the distance where the approach brake engages, because the errand is
+retired first. Which means the objection item 50 rests on -- that an eased rate would lag the
+brake and overshoot -- is not supported by how errands are in fact walked here: **there is no
+arrival in the window for a lag to overshoot.**
+
+**What this does not license, stated before anything is done with it.** One window, one
+stretch of ground, one seed, and thirty seconds is not a law about errands. The frog met three
+of its nine errands at a standstill, so errands do sometimes end with a body stopped, and a
+longer window or different ground could put a body inside the brake's range where this one
+never did. The measurement removes an objection; it does not supply a reason to ease anything.
+Item 50's decision stands where it was, and what it now stands on is a choice between two
+shapes of fix -- ease the rise and not the fall, or give the body acceleration and re-derive
+the brake against it -- rather than a fear of overshooting an errand no animal reached.
