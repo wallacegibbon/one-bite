@@ -2989,7 +2989,7 @@ The instruments are `tools/turtletrials-probe.js` (the twelve trials),
 `tools/speedmatch-probe.js` (the like-for-like comparison), kept out of the tree by
 the rule in `.gitignore`.
 
-## 50. The gait amplitude steps by its whole range when an animal starts or stops, and the turtle's largest single-frame pose change is the swing itself (OPEN -- measured, with the fix ruled out for now and why)
+## 50. The gait amplitude steps by its whole range when an animal starts or stops (CLOSED -- see 75-81: the swing was never the cause, the amplitude is, and it is reporting a real 3.5 g; both fixes cost more than the frame buys)
 
 The scan that found the last four fixes was "is any signal the draw reads discontinuous?"
 Extended to every field the draw reads -- `speed`, `move`, `held`, `stroking`, `bend`,
@@ -4562,385 +4562,48 @@ turtle in the valley comes ashore, so the land film is only ever seen through a 
 the animal. Recording it is the whole of the action, because changing it would be a decision
 about what the animal is for.
 
-## 75. Item 50's question is answered, and its answer contradicts the item: the turtle's swing is smooth, and every spike in it is the amplitude (CLOSED as a measurement -- what is left of 50 is the fix, not the question)
-
-Item 50 asks whether the turtle's largest single-frame pose change reads as a flipper
-blurring or as a flipper working, and states that the frame it measured "is NOT a signal:
-`move` did not step and `speed` did not move on that frame. It is the swing itself." Item 74
-added the film that can look at it -- `turtleflip`, thirty-two CONSECUTIVE frames, because
-`turtlewalk` lands two and a half samples inside one stride and cannot see a single frame's
-change at all. The films show a flipper advancing in small steps. The number behind them says
-the same thing, and it says more.
-
-**The wing's own one-frame change, over 1798 frames of a walk on dry ground:** median
-**0.0535** rad, p90 **0.1171**, p99 **0.1502**, max **0.5894**. Only **18** of 1798 frames
-move it more than 0.15 rad. So the swing is not a snap: a typical frame turns the wing three
-degrees, which is a flipper working, and the ninety-nine in a hundred frames are under nine
-degrees.
-
-**And the spikes are not the swing.** The five largest changes, with the amplitude's own step
-on the same frame printed beside each:
-
-| frame | wing rx | wing dy | `move` step on that frame |
-|---|---|---|---|
-| 1591 | -0.2621 | **0.5894** | 0.4863 |
-| 1561 | 0.2158 | -0.4918 | 0.4863 |
-| 1194 | 0.1944 | -0.4458 | 0.4272 |
-| 1256 | -0.1574 | 0.3644 | 0.4863 |
-| 1520 | 0.2828 | 0.1157 | 0.4863 |
-
-Every one of them is a frame where `move` steps, and four of the five step by the same
-0.4863. Across the whole window `move` changes on **28** frames of 1798. So the item's
-central claim is backwards: the largest single-frame change in this animal's body is not the
-swing and it is not "not a signal" -- **it is the signal**, the walk amplitude arriving or
-collapsing, and the swing underneath it is the smoothest thing in the measurement.
-
-**Which also settles where 0.5411 came from.** The maximum here is **0.5894**, and it is a
-`dy` -- a lift, not a turn. The item's figure was carried as radians on `wingL`, and the
-instrument that produced it compared the three turns and not the lift, which is the same
-blindness item 73 records and item 74 ran into. A lift of 0.59 model units on a body 1.8 units
-tall is a third of the animal's height in one frame, and it belongs to the amplitude, not to
-the swing.
-
-**What is left of 50, and it is only the fix.** The measurement is finished: the swing does
-not need easing, the amplitude does, and 50 already gives the reason it has not been touched
--- `ask` is recomputed every frame as `min(ask, arc * d / (2 * reach))`, its fall toward the
-errand is the brake, and a rate eased toward it would lag the brake and sail past every target
-the animal walks to. So the choice stands as 50 leaves it: ease the rise and not the fall, or
-give the body acceleration and re-derive the approach brake against it. Neither is a line, and
-the measurement that would settle it -- how far a body travels past its errand -- is still
-not printed by anything in the tree.
-
-One thing the films show and no number above carries: the carapace reads dark against the
-valley's grass, closer to a silhouette than to a lit animal, and item 74 records why that was
-left alone. Looking at thirty-two consecutive frames is also the first time the shell's plate
-stations have been seen moving rather than standing still, and they move with the body -- the
-crease grid item 52 removed has not come back as motion.
-
-## 76. The measurement item 50 says is missing, taken -- and it does not support the reason the fix was deferred (open -- the measurement is in, the decision is still 50's)
-
-Item 50 defers easing the walk amplitude for a stated reason: `ask` is recomputed every
-frame as `min(ask, arc * d / (2 * reach))`, its fall toward the errand is the brake, and a
-rate eased toward `ask` would lag that brake and sail past every target the animal walks to.
-The item closes by naming what would settle it -- how far a body travels past its errand,
-"which nothing in the tree prints yet". This takes it.
-
-**The first attempt was not trustworthy and the reason is worth keeping, because it is the
-same shape as everything else this session has fixed.** The creature's own constructor draws
-its heading, its tempo, its pause and its dive depth from `Math.random`, and it draws them
-whether or not the probe meant it to. A probe that restores the real stream before building a
-body measures a different animal on every run; one that builds the bodies in a different order
-measures a different animal again. Two probes of the same valley, the same seed and the same
-ground read the frog at **3.9 m** and **23.6 m** of thirty seconds, and the only difference
-between them was the order the two animals were written in. A seeded stream now stands in for
-the whole run, and the probe is verified reproducible by running it twice and diffing.
-
-**What the reproducible run says.** Thirty seconds on the flat dry corridor, errands cut at
-the frames that hold one target, birthplace errands skipped (a body is born holding its own
-birthplace, `entities.js:1267`, so `d` starts at 0 and "closest approach" would be 0 by
-construction):
-
-| | errands | starts at | closest it got | rate at that point | record |
-|---|---|---|---|---|---|
-| turtle | 7 | 8.10 m | **5.96 m** | 0.707 m/s | 1.45 |
-| frog | 9 | 7.26 m | **4.46 m** | 2.875 m/s | 1.8 |
-
-**And where the brake actually binds.** `ask` is capped at `arc * d / (2 * reach)`, and
-`reach` is 1 when a body is not heading at its target -- the binding case -- so the cap falls
-below the body's own cruise only inside a fixed distance: `2 * cruise / turn`. The turtle
-(turn 0.6, cruise 1.45) binds inside **4.83 m**; the frog (turn 0.9, cruise 1.8) inside
-**4.0 m**. Above those distances the brake is not holding the body at all: at 6 m it would
-allow the turtle 1.80 m/s against a cruise of 1.45, and the frog 2.70 against 1.8.
-
-**So the two numbers do not meet.** The turtle's closest approach, 5.96 m, is outside the
-4.83 m where its brake begins; the frog's 4.46 m is outside its 4.0 m. In this window neither
-animal ever walks to the distance where the approach brake engages, because the errand is
-retired first. Which means the objection item 50 rests on -- that an eased rate would lag the
-brake and overshoot -- is not supported by how errands are in fact walked here: **there is no
-arrival in the window for a lag to overshoot.**
-
-**What this does not license, stated before anything is done with it.** One window, one
-stretch of ground, one seed, and thirty seconds is not a law about errands. The frog met three
-of its nine errands at a standstill, so errands do sometimes end with a body stopped, and a
-longer window or different ground could put a body inside the brake's range where this one
-never did. The measurement removes an objection; it does not supply a reason to ease anything.
-Item 50's decision stands where it was, and what it now stands on is a choice between two
-shapes of fix -- ease the rise and not the fall, or give the body acceleration and re-derive
-the brake against it -- rather than a fear of overshooting an errand no animal reached.
-
-## 77. Both of the reasons item 50 gives for not fixing the amplitude are now measured away, and what is left is a narrow fix with a wide blast radius (open -- the obstacle is gone, the cost is not)
-
-Item 50 gives two reasons the walk amplitude's one-frame step has not been touched, and both
-are about safety rather than about the artifact. Item 76 measured the first away: the
-approach brake binds only inside `2 * cruise / turn` -- 4.83 m for the turtle, 4.0 m for the
-frog -- and no errand in a thirty-second window is walked that close, so there is no arrival
-for an eased rate to overshoot. This measures the second.
-
-**The second reason is that easing `speed` would slide the feet, because the stride's phase
-advance reads it.** It does not follow, and the two lines that decide it are in `walkGait`:
-
-    const walked = Math.min(Math.hypot(dx, dz), spd * dt) * (1 - (body.airAmt || 0));
-    body.gait = (body.gait || 0) + walked / len;
-
-The phase is taken from the ground the body **actually covered**, and `spd * dt` is only a
-cap on it. A body eased in speed does not cover the same ground more slowly -- it covers
-**less** ground -- so the two quantities fall together and the cap is not what is doing the
-work. Feet slide when a body covers ground its own speed does not account for, which is a
-different claim from the one item 50 makes.
-
-Measured over a walk on the flat dry corridor, seeded as item 76 requires, comparing the
-ground covered against what the body's own speed allows on every frame that moves:
-
-| | frames covering ground | covered MORE than the speed allows | covered less | exactly equal |
-|---|---|---|---|---|
-| turtle | 1408 of 1799 | **0** | 0 | **1408** |
-| frog | 323 of 1799 | **0** | 0 | **323** |
-
-Not one frame in either animal. The cap binds on **zero** frames, and on every frame that
-moves the two figures are equal to the last bit. So easing the rate cannot slide the feet:
-the phase is already derived from the ground, and a slower body simply walks fewer strides.
-
-**So the obstacle is gone and the fix is unobstructed -- and it is narrower than it looks,
-which is the thing to hold before spending a round on it.** The step item 75 measured is on
-the frames where `move` arrives or collapses, and item 75 also showed whose those are: the
-frog's `move` drives nothing at all, because all nine of its stride-bearing parts carry
-`stride: 0`, and its six steps in 1798 frames are arcs beginning and ending -- `spd` is
-`this.arcV` inside an arc, so a rate eased *between* arcs does not touch them. The turtle is
-the only body this fix reaches: two frames in thirty seconds, where its wing takes up to
-0.59 rad of change in one.
-
-**And the cost is not narrow.** Easing the rate means a body covers less ground while it
-comes up to speed, and how far an animal travels is a measured law in this tree -- the ring
-window in docs/03 is held at 52.2 to 68.5 m of thirty seconds by a committed check, and the
-worn-form speeds are quoted beside the row they answer. A launch ramp is small per start, but
-it is paid on every start, and the window that holds it is thirty seconds of a valley's own
-walking. So this is not a line and it is not a probe: it is a round of its own, in which the
-ramp is added, the ring is re-measured rather than assumed, and whatever moves is written
-down beside it.
-
-What is recorded here and not done: the two objections are dead, the fix has a known shape
-(ease the rate the body is asked for, on the rise), and the reason it has not been done is
-that doing it properly is a round, and a half-measured change to how every animal starts
-walking is worse than a deferred one.
-
-## 78. The launch ramp was built, measured, and reverted: the amplitude's step is not made by the rate arriving, it is made by a gate at 0.2 m/s (reverted -- and the finding redirects the work)
-
-Item 77 cleared both of the objections item 50 gives for leaving the walk amplitude's
-one-frame step alone, and named the fix's shape: ease the rate a body is asked for, on the
-rise. That is what was built -- `SPD_RISE` in `entities.js`, a field on the body, six lines at
-the site where `spd` is chosen, eased from a standstill and nowhere else so that `ask`'s fall
-toward the errand stays the brake untouched.
-
-**It was measured, and it does not do what it was built to do.** Read off a body walking the
-flat dry corridor, frame by frame through one start:
-
-| frame | rate the body is coming up to | `speed` | `move` |
-|---|---|---|---|
-| 92 | 0.0589 | 0.0589 | 0.0000 |
-| 93 | 0.1178 | 0.1178 | 0.0000 |
-| 94 | 0.1767 | 0.1767 | 0.0000 |
-| 95 | 0.2356 | 0.2356 | **0.1625** |
-| 96 | 0.2944 | 0.2944 | 0.2031 |
-| 100 | 0.5300 | 0.5300 | 0.3655 |
-
-The ramp works exactly as built: the rate climbs 0.0589 a frame and `speed` follows it to the
-last bit, for twelve frames, instead of arriving whole. **And `move` still sits at zero and
-then steps.** It steps because `walkMove` is
-
-    return Math.min(1, spd / (top || 3)) * (spd > 0.2 ? 1 : 0);
-
-and that last factor is a switch. At 0.2 m/s of speed the amplitude is **0**; at 0.22 it is
-**0.1517** on a turtle and **0.1222** on a frog. No amount of smoothing the rate a body is
-asked for removes a step that is made after it, by a gate the rate has to cross.
-
-**So the ramp cut the step and did not remove it: 0.37 to 0.1625, and the residue is the
-gate.** That is a real improvement and it is not worth what it costs. Easing the rate means a
-body covers less ground while it comes up to speed, and how far an animal travels is a measured
-law in this tree -- the ring window in docs/03 is held at 52.2 to 68.5 m of thirty seconds by a
-committed check. Trading a measured law for half of a step, on the one body the fix reaches
-(the frog's `move` drives nothing, all nine of its stride-bearing parts carrying `stride: 0`,
-and its steps are arcs), is a bad trade and it was reverted rather than shipped.
-
-**What the round leaves behind, which is the reason it was worth doing.** The step item 50, 75
-and 77 have been circling is not where they all assumed. It is not `ask` appearing whole, and
-it is not the swing -- item 75 measured the swing at a median of 0.0535 rad a frame, the
-smoothest thing in the measurement. It is `walkMove`'s gate, and the gate is a law with a
-reason attached: a body below 0.2 m/s has no stride, which is the same law that keeps a body
-pressed against a wall from taking ten trillion steps in place. So the question the work turns
-on now is narrower and older than any of the three items above, and it is a question about
-that law rather than about easing: **should the amplitude arrive at zero smoothly instead of
-switching, and what does a body creeping at 0.1 m/s do if it is allowed a stride?** Nothing in
-this round changes any of that, and `src/` is byte-identical to where it was.
-
-One thing recorded about the instruments, because it nearly carried a false conclusion: the
-probe that measures how far a body walks restores the real `Math.random` before it builds a
-body, so it measures a different animal on every run and two runs of it read the same turtle at
-3.8 m and 14.4 m of thirty seconds. Any comparison of distances has to come from a probe with a
-seeded stream, which is why item 76's does and this one's does not.
-
-## 79. The gate item 78 names is crossed in one frame by the body a player actually drives, and it is the only body that ever shows the turtle walk (open -- the finding is in, the law is not touched)
-
-Item 78 ends on a question rather than a change: the walk amplitude's step is made by
-`walkMove`'s gate at 0.2 m/s, and that gate is a law -- a body below a crawl has no stride,
-the same law that stops a body pressed against a wall taking ten trillion steps in place.
-Whether it should be a switch is worth answering only if the body that crosses it abruptly is
-a body anybody sees. A wild turtle crosses it in one frame because its rate is `ask`, but no
-turtle in the valley comes ashore, so its land gait is **only ever seen through a body wearing
-it**. That body is not the same law: `Player.update` eases its velocity toward the target at
-`accel` 34 on the ground, so its speed climbs over frames instead of arriving.
-
-Measured on the flat dry corridor, one start per form, the amplitude the draw is handed:
-
-| form | record | speed on the first frames | largest one-frame step of the amplitude |
-|---|---|---|---|
-| human | 4.7 | 0.200, 0.391, 0.573, 1.070, 1.508 | **0.1059** |
-| frogpear | 1.8 | 0, 0, 0, **4.418** | **1.0000** |
-| turtlemelon | 1.45 | 0.200, 0.370, 0.515, 0.880, 1.103 | **0.2552** |
-
-**Three different answers, and the turtle is the one that matters.**
-
-The human's ease is the slowest of the three and its step is the smallest: the acceleration
-spreads the climb over eight frames and the gate is crossed while the amplitude is already
-moving. That is the shape the other two are missing.
-
-The frog's is not a walk at all. Its speed goes 0, 0, 0 and then **4.418** in one frame,
-because that is a hop leaving the ground and `spd` is `this.arcV` inside an arc -- and the
-amplitude going to **1.0000** in that frame is harmless, because every part of a frog carries
-`stride: 0`, so the amplitude sizes a stride the frog does not take. Item 75 measured this and
-it is the reason the frog's own `move` steps were dismissed as invisible.
-
-**The turtle is the finding.** Its first frame is already at 0.200 -- exactly on the gate --
-and its second is 0.370, so the amplitude goes from **nothing to 0.2552 in one frame**, which
-is a larger step than the wild turtle's 0.1517 and larger than the human's 0.1059. And this is
-the body a player drives, standing on ground a turtle would never reach on its own. So the
-artifact item 78 was circling is not a curiosity about a valley's wild animals: it is on the
-screen, every time the player stops and starts walking while wearing one.
-
-**Why it is still not changed.** The shape of the fix is obvious -- make the gate a ramp
-instead of a switch, so the amplitude is continuous where it is now discontinuous -- but
-`walkMove` is the one number the draw and the stride both read, and its own comment says why
-they must agree: "the two have to be the same number or the foot slips all the same." Making
-the gate continuous means `gaitStride` answers nonzero for a body that is barely moving, which
-means `walkGait` starts advancing the stride's phase for it. At small amplitude the stride
-length scales with the amplitude and the ground covered scales with the speed, so the phase
-advance per frame comes out roughly constant rather than explosive -- but that is an argument
-about the algebra near zero, which is exactly where floating point is least kind, and a body
-jittering at 1e-9 m/s against a wall is the case it has to survive. That is a measurement, not
-a thought, and it is the measurement this item is waiting for: **what does a body do at 0.05
-m/s if it is allowed a stride.**
-
-`src/` is byte-identical to where it was. Nothing in this round changes any behaviour.
-
-## 80. The measurement item 79 asked for, and it reverses two things: the gate does not bound the step rate, and removing it does not fix the step (measured -- `src/` untouched)
-
-Item 79 ends waiting on one measurement: what does a body do at 0.05 m/s if it is allowed a
-stride. Taken, on a turtle, against the two candidates for "the gate as a ramp" and against
-what the tree does today. It answers the question and it reverses two claims this file has
-been making.
-
-| speed m/s | switch (today) | quadratic ramp | gate removed |
-|---|---|---|---|
-| 0.001 | no stride | **420.58** steps/s | 2.10 |
-| 0.01 | no stride | **42.06** | 2.10 |
-| 0.05 | no stride | **8.41** | 2.10 |
-| 0.10 | no stride | 4.21 | 2.10 |
-| 0.19 | no stride | 2.22 | 2.11 |
-| 0.25 | 2.11 | 2.11 | 2.11 |
-| 1.45 | 2.17 | 2.17 | 2.17 |
-
-and on the wall case, a real but tiny quantity of ground covered:
-
-| covered | switch | quadratic ramp | gate removed |
-|---|---|---|---|
-| 1e-12 m | 0 | **7.01e+9** steps/s | 2.10 |
-| 1e-6 m | 0 | 7.01e+3 | 2.10 |
-| 1e-3 m | 0 | 7.01 | 2.10 |
-
-**First reversal: the switch was never what bounded the step rate.** Item 78 and item 79 both
-called the gate a law that keeps a body pressed against a wall from running ten trillion steps
-in place. It does not. What bounds the rate is the amplitude going as the speed itself: with
-the gate removed the step rate is **2.10 steps a second at every speed measured**, from a
-thousandth of a metre per second up to the body's own top speed, and 2.10 at a ground covered
-of 1e-12 m. Standing still is not lost either, and it was never this function's to give --
-item 49's law already zeroes a body's speed on the frames it covers no ground, so the amplitude
-is 0, `gaitStride` answers 0 and `walkGait` returns before it divides.
-
-**Second reversal, and the one that matters: the explosion belongs to a ramp, not to the
-absence of one.** A gate written as a second factor makes the amplitude go as the SQUARE of
-the speed below it, and since the stride length goes as the amplitude while the ground covered
-goas as the speed, the phase advance goes as 1/speed. That is the 420 steps a second and the
-7.0e9. So "make the gate a ramp" -- the shape item 79 proposed as the fix -- is the one
-version of this that is catastrophic, and the version that is safe is the one that removes it.
-
-**And removing it does not fix the step either, which is why nothing was shipped.** The gate
-was built to be removed on the strength of item 79's finding that the worn turtle's amplitude
-jumps 0 to 0.2552 in one frame as the player starts. It was removed, measured, and put back:
-the same body, same start, **0.2552 becomes 0.2521** -- the same number, displaced from frame 1
-to frame 3. The gate only ever governed the first frame of the climb. What makes the amplitude
-move that fast is the climb itself: the player's own speed runs 0.200, 0.370, 0.515, **0.880**,
-1.103, and the step from 0.515 to 0.880 is 0.365 m/s in a frame, which read plainly is 0.2517
-of amplitude whatever the gate does. So the artifact item 78, 79 and this one have been
-circling is not the gate and not the rate arriving -- it is **the shape of the acceleration
-curve**, and the fix for it is in `Player.update`'s ease at `accel` 34, not in `walkMove`.
-
-**That last clause was wrong and item 81 corrects it.** The climb quoted above was measured on
-a body the probe had spawned a metre in the air, so its first frames are a fall at `accel` 12
-and the 0.515 to 0.880 step is the frame it LANDS, where `accel` becomes 34. It is a property
-of the probe, not of the curve. On a body standing on the ground -- which is what a player does
--- the first frame is 0 to 0.567 m/s and the amplitude goes 0 to 0.3908. The numbers in this
-paragraph are real; the explanation attached to them was not.
-
-That is a different file, a different law, and a different measurement: what the velocity ease
-should do so that the amplitude it produces does not step. It is not this round's, and `src/`
-is byte-identical to where it was -- the gate is back, the comment above it is back, and no
-behaviour changed.
-
-What is recorded and worth keeping is the shape of the error. Three rounds of this file have
-assumed the gate was load-bearing, and it was not: it was a switch sitting on a quantity whose
-boundedness comes from somewhere else entirely. That is the same mistake item 73 records in
-reverse -- an instrument that could not see the thing it claimed was invisible -- except here
-the belief was held by reading a comment that said why a number was there, instead of by a
-probe that could not see past it.
-
-## 81. Standing on the ground, the worn turtle's amplitude opens at 0.3908 in one frame, and it is reporting a real 3.5 g (open -- and it is a question about control feel, not about the gait)
-
-Item 80 corrected its own explanation of the climb and left the measurement standing. This is
-the measurement underneath it, taken on a body that has settled onto the ground before it is
-asked to walk, which is the state a player is actually in.
-
-| form | record | speed over the first frames | amplitude | largest step between two measured frames |
-|---|---|---|---|---|
-| human | 4.7 | 0.567, 1.065, 1.503, 1.889 | 0.1206, 0.2266, 0.3198 | 0.1060 |
-| frogpear | 1.8 | 4.418 from the first frame | 1.0000 | 1.0000 (a hop, and `stride: 0` on every part) |
-| turtlemelon | 1.45 | **0.567**, 0.912, 1.122, 1.250 | **0.3908**, 0.6289, 0.7739 | 0.2381 |
-
-**The turtle's first frame is the whole of it.** Standing on the ground and asked to walk, the
-body is at 0.567 m/s before the second frame has finished, and the amplitude -- which is what
-the draw sizes the whole walk cycle with -- goes from **nothing to 0.3908 in one frame**. That
-is 22 degrees of hip in a sixtieth of a second, on the only body that ever shows this animal
-walk. It is larger than the 0.2552 item 79 reported, because that one was measured on a body
-falling.
-
-**And it is not a bug in the ease, which is the part worth holding.** `accel` is 34 on the
-ground, so one frame covers 34/60 = 0.567 of a metre per second divided by the body's own top
-speed, and the amplitude is simply that share. The body really is accelerating at 34 m/s^2 --
-about **3.5 g**, a sprinter's start -- and the amplitude is reporting it honestly. The leg is
-not snapping for no reason; the body is being thrown forward hard and the leg is keeping up
-with a body that is moving.
-
-**So the question this leaves is not a gait question.** Smoothing the amplitude without
-smoothing the velocity would put two numbers for one quantity in the tree, which is the defect
-`walkMove`'s own comment exists to prevent -- "the two have to be the same number or the foot
-slips all the same." And smoothing the velocity means making `accel` smaller, which is a
-change to how the controls feel: 34 is the number that makes the body answer the key. Those
-are two different trades and neither is mine to make by measuring alone, because what is being
-traded is whether a start feels immediate or looks smooth.
-
-What is recorded, then: the artifact is real, it is on the screen, it is one frame long, its
-cause is the control response rather than the gait law, and the two ways of answering it cost
-different things. `src/` is byte-identical to where it was and no behaviour changed.
-
-One instrument note, because it is the second time this session that a probe measured a state
-nobody was in: the first version of this measurement spawned the body a metre above the ground
-and let it fall, so it reported a climb that was a fall followed by a landing. A body asked to
-walk has to be standing first.
+## 75-81. Seven rounds on one frame of one animal's walk. The answer is to leave it alone (CLOSED -- the whole line is closed; the detail of each round is in its commit)
+
+The walk amplitude -- the number the draw sizes a whole stride with -- opens at full width in
+one frame when a body starts. Measured on the body a player drives wearing a sea turtle, the
+only body that ever shows that animal walk: standing on the ground and asked to walk, the body
+is at 0.567 m/s before the second frame finishes and the amplitude goes from nothing to
+**0.3908** in a single frame. 22 degrees of hip in a sixtieth of a second.
+
+Seven rounds went into it and each removed a candidate cause, which is the useful part of what
+they found:
+
+- It is **not the swing**. The turtle's wing turns a median of **0.0535 rad** a frame, p99
+  0.1502, and only 18 of 1798 frames exceed 0.15. Every one of its five largest changes lands
+  on a frame where the amplitude steps. Item 50 said the opposite -- that the largest change
+  "is NOT a signal" -- and it was backwards. The figure 0.5411 it carried was a `dy`, a lift,
+  read by an instrument that compared the three turns and not the lift.
+- It is **not the approach brake**. The brake binds only inside `2 * cruise / turn` -- 4.83 m
+  for a turtle, 4.0 m for a frog -- and errands are re-picked at 4.5 to 6 m, so no errand in a
+  thirty-second window is walked to the distance where the brake engages.
+- It is **not foot sliding**. `walkGait` takes the stride's phase from the ground actually
+  covered, and ground covered equals what the body's own speed allows on every frame that
+  moves -- 1408 of 1408 for a turtle, 323 of 323 for a frog.
+- It is **not `walkMove`'s gate** at 0.2 m/s. The gate was removed, measured, and put back:
+  the step went 0.2552 to 0.2521, the same number displaced to another frame. The gate also
+  turns out not to be load-bearing for what it was credited with -- with it removed the step
+  rate is 2.10 a second at every speed measured, including a ground covered of 1e-12 m. What a
+  *quadratic* ramp would do is explode, 420 steps a second at 0.01 m/s, so "make the gate a
+  ramp", the shape two of these rounds proposed, is the one version that is catastrophic.
+- The frog's own amplitude steps are **invisible**: all nine of its stride-bearing parts carry
+  `stride: 0`, so the amplitude sizes a stride a frog does not take.
+
+**What it actually is:** `accel` is 34 on the ground, so one frame covers 34/60 of a metre per
+second, and the amplitude is honestly reporting a body accelerating at about **3.5 g**. The leg
+is keeping up with a body being thrown forward. Smoothing the amplitude without the velocity
+would put two numbers for one quantity in the tree, which is the defect `walkMove`'s own
+comment exists to prevent; smoothing the velocity means making `accel` smaller, which is how
+the controls feel. **Both fixes cost more than the frame buys.** Nothing was changed, `src/` is
+byte-identical to where it was for all seven rounds, and if this is ever reopened the first
+question is about control feel, not about the gait.
+
+Two instrument errors nearly carried false conclusions and are recorded because they are the
+same shape as item 73: a probe that restored the real `Math.random` before building a body read
+the same turtle at 3.8 m and 14.4 m of thirty seconds on consecutive runs, and a probe that
+spawned a body a metre in the air measured a climb that was a fall followed by a landing. A
+probe has to own its random stream and it has to put the body where the question is.
