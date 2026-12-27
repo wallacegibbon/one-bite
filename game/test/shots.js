@@ -128,6 +128,18 @@ const STRIPS = [
      frames for no answer. */
   { name: 'turtleflip', where: 'ground', subject: 'self', form: 'turtlemelon', keys: 'fwd',
     settle: 90, shots: 32, every: 1, views: 'side' },
+  /* The frog's hop, frame by frame -- the same reason `turtleflip` exists, and a
+     longer window for the same reason it is longer. A frog's cycle is 0.52 s in
+     the air plus the 0.9 s its feet stay down, so one whole cycle is 1.42 s and
+     `every: 1` needs eighty-eight frames to cover it; `hop` covers the same cycle
+     in twelve samples of 11/60 s, which is 0.18 s apart and cannot show what the
+     legs do in a frame. What this is for is the shape of the fold: a frog's hind
+     leg gathered under the trunk it hops from is a zigzag -- thigh against the
+     body, shin back, foot tucked -- and the question is whether this model's fold
+     reads as that, or as one flat plate swinging on a hinge. That is a question
+     about consecutive frames and nothing else can answer it. */
+  { name: 'frogflip', where: 'ground', subject: 'self', form: 'frogpear', keys: 'fwd',
+    settle: 90, shots: 88, every: 1, views: 'side' },
   // a body changing its mind: the outside leg doing the work, the trunk
   // leaning into it, and the head staying where the player left it
   { name: 'turn', where: 'ground', subject: 'self', form: 'frogpear', keys: 'fwd,left',
