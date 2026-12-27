@@ -4722,3 +4722,58 @@ What is recorded here and not done: the two objections are dead, the fix has a k
 (ease the rate the body is asked for, on the rise), and the reason it has not been done is
 that doing it properly is a round, and a half-measured change to how every animal starts
 walking is worse than a deferred one.
+
+## 78. The launch ramp was built, measured, and reverted: the amplitude's step is not made by the rate arriving, it is made by a gate at 0.2 m/s (reverted -- and the finding redirects the work)
+
+Item 77 cleared both of the objections item 50 gives for leaving the walk amplitude's
+one-frame step alone, and named the fix's shape: ease the rate a body is asked for, on the
+rise. That is what was built -- `SPD_RISE` in `entities.js`, a field on the body, six lines at
+the site where `spd` is chosen, eased from a standstill and nowhere else so that `ask`'s fall
+toward the errand stays the brake untouched.
+
+**It was measured, and it does not do what it was built to do.** Read off a body walking the
+flat dry corridor, frame by frame through one start:
+
+| frame | rate the body is coming up to | `speed` | `move` |
+|---|---|---|---|
+| 92 | 0.0589 | 0.0589 | 0.0000 |
+| 93 | 0.1178 | 0.1178 | 0.0000 |
+| 94 | 0.1767 | 0.1767 | 0.0000 |
+| 95 | 0.2356 | 0.2356 | **0.1625** |
+| 96 | 0.2944 | 0.2944 | 0.2031 |
+| 100 | 0.5300 | 0.5300 | 0.3655 |
+
+The ramp works exactly as built: the rate climbs 0.0589 a frame and `speed` follows it to the
+last bit, for twelve frames, instead of arriving whole. **And `move` still sits at zero and
+then steps.** It steps because `walkMove` is
+
+    return Math.min(1, spd / (top || 3)) * (spd > 0.2 ? 1 : 0);
+
+and that last factor is a switch. At 0.2 m/s of speed the amplitude is **0**; at 0.22 it is
+**0.1517** on a turtle and **0.1222** on a frog. No amount of smoothing the rate a body is
+asked for removes a step that is made after it, by a gate the rate has to cross.
+
+**So the ramp cut the step and did not remove it: 0.37 to 0.1625, and the residue is the
+gate.** That is a real improvement and it is not worth what it costs. Easing the rate means a
+body covers less ground while it comes up to speed, and how far an animal travels is a measured
+law in this tree -- the ring window in docs/03 is held at 52.2 to 68.5 m of thirty seconds by a
+committed check. Trading a measured law for half of a step, on the one body the fix reaches
+(the frog's `move` drives nothing, all nine of its stride-bearing parts carrying `stride: 0`,
+and its steps are arcs), is a bad trade and it was reverted rather than shipped.
+
+**What the round leaves behind, which is the reason it was worth doing.** The step item 50, 75
+and 77 have been circling is not where they all assumed. It is not `ask` appearing whole, and
+it is not the swing -- item 75 measured the swing at a median of 0.0535 rad a frame, the
+smoothest thing in the measurement. It is `walkMove`'s gate, and the gate is a law with a
+reason attached: a body below 0.2 m/s has no stride, which is the same law that keeps a body
+pressed against a wall from taking ten trillion steps in place. So the question the work turns
+on now is narrower and older than any of the three items above, and it is a question about
+that law rather than about easing: **should the amplitude arrive at zero smoothly instead of
+switching, and what does a body creeping at 0.1 m/s do if it is allowed a stride?** Nothing in
+this round changes any of that, and `src/` is byte-identical to where it was.
+
+One thing recorded about the instruments, because it nearly carried a false conclusion: the
+probe that measures how far a body walks restores the real `Math.random` before it builds a
+body, so it measures a different animal on every run and two runs of it read the same turtle at
+3.8 m and 14.4 m of thirty seconds. Any comparison of distances has to come from a probe with a
+seeded stream, which is why item 76's does and this one's does not.
