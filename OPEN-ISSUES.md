@@ -7,13 +7,27 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-State at time of writing: **424 commits**, `all.sh` 10 of 10 twice on the committed tree, both remotes level, **and the queue below is empty -- no item is marked open.** That is worth saying first, because a file called Open issues with nothing open in it reads as a file that has been abandoned rather than one that has been finished, and the two are different. The last stretch of work closed seven rounds' worth of questions about a single frame of a single animal's walk (75-81) by establishing what the frame is NOT caused by, and then split the test rig out of a 20,873-line file. What is left standing is named at the end of this paragraph rather than carried as an item. The last three rounds were not about how an animal moves but about the instruments that say how it moves, and they taught the same lesson twice: **a rig that poses a body must pin every field the pose is built from, and must read that state back off the draw rather than assert that it pinned it** (items 72, 73). A frog's leg seam went red once and green eleven times because the rig took the first frog it found in the valley and that frog had been in the lake; the person's body division in docs/07 had been measured on a frame carrying a lift nobody asked for. Neither was a defect in an animal. Before that the animals were the work, and that round ended with a list emptied rather than a list added to: **every signal the draw reads is now eased in both bodies**, which took four switches (the water's two before this, the crouch at the push-off, the air pose on the frame the water took a body) and two numbers where the two bodies computed one quantity differently (`HOP_LOAD`, the landing squash). Item 68 is the map of every signal in both bodies and names the one place they still differ -- `!grounded` against `y > gy + 0.2` -- which is forced by `Creature` having no contact flag and must not be unified. Items 56, 59, 63 and 66 are the four switches and the two questions measured and deliberately NOT acted on: the pitch of a body in flight, and the walk amplitude's gate.
+Queue status -- **8 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **39** the wood census the walk gate is explained by is stale and no run prints it; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **7 partly closed**: **2, 25, 28, 36, 51, 54, 74**. **1 record**: **53**. **44 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+
+
+**This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
+
+**Why that matters more here than a stale number would.** This file is the copy that survives summarization and session boundaries -- that is the first paragraph of it -- so a head that says "nothing open" does not merely misreport the queue, it tells the next session not to look. The eight items it hides are eight items whose stated purpose is that the measurement is already taken and does not have to be taken again. The claim was carried forward across a session boundary and repeated by a session that had not read the items, which is the harm done and the reason the fix is a check and not a sentence.
+
+**The check, and the first version of it that had no teeth.** `game/test/docs-sync.js` holds two rules, and the first is what makes the second decidable: every numbered item heading carries a status from a fixed vocabulary -- `open`, `partly closed`, `closed`, `record` -- and the `Queue status` line at the top of this file is the one place the queue is stated as a set, its open list required to **equal** the set the headings mark. The first version asked only that every open item be *named somewhere in the preamble*, and it went green with the list deleted: the preamble runs to some two hundred lines and mentions those numbers incidentally in the paragraph below, so "named somewhere" was a rule no edit could fail. That is the same shape as the guard item 73 describes -- one that only fires when the state is already bad -- and it was found by planting the fault rather than by reading the check. Precedence in the status match is the second trap and is written into the check's own comment: a heading can carry the word `open` inside a sentence that closes it (55 reads "CLOSED -- it was open only as an answer to 50") and the word `record` inside one that closes it (13 reads "the measure is on the record"), so matching in reading order calls 55 open. Proved rather than asserted: emptying the line's open list goes red and names the eight, and giving a heading no status at all is red on its own and names the line.
+
+
+The last stretch of work closed seven rounds' worth of questions about a single frame of a single animal's walk (75-81) by establishing what the frame is NOT caused by, and then split the test rig out of a 20,873-line file. The last three rounds were not about how an animal moves but about the instruments that say how it moves, and they taught the same lesson twice: **a rig that poses a body must pin every field the pose is built from, and must read that state back off the draw rather than assert that it pinned it** (items 72, 73). A frog's leg seam went red once and green eleven times because the rig took the first frog it found in the valley and that frog had been in the lake; the person's body division in docs/07 had been measured on a frame carrying a lift nobody asked for. Neither was a defect in an animal. Before that the animals were the work, and that round ended with a list emptied rather than a list added to: **every signal the draw reads is now eased in both bodies**, which took four switches (the water's two before this, the crouch at the push-off, the air pose on the frame the water took a body) and two numbers where the two bodies computed one quantity differently (`HOP_LOAD`, the landing squash). Item 68 is the map of every signal in both bodies and names the one place they still differ -- `!grounded` against `y > gy + 0.2` -- which is forced by `Creature` having no contact flag and must not be unified. Items 56, 59, 63 and 66 are the four switches and the two questions measured and deliberately NOT acted on: the pitch of a body in flight, and the walk amplitude's gate.
+
 
 The docs audit ran as a scan rather than by reading, and it found **twelve figures stated as what the tree does now and contradicted by the check two lines below them** -- eleven of them in the two paragraphs about how a body moves, which is where a wrong number does the most damage (items 62, 64, 69, 70). The scan's own 134 remaining unprinted figures are mostly provenanced in their sentence or arithmetic on figures a step prints, and item 70 says where the audit stops and why.
 
 Three checks in the suite went red with nothing in the game changed, and all three had the same shape -- a reading depending on a state the rig did not pin -- so three rules are now in this file: **pin the quantity a check compares on, or compare one already normalised by it** (item 61), **ask whether the world is running where that body is before calling a still body a defect** (item 60, which is also a game fix: the valley simulated a hundred metres less of itself than it drew), and **pin every field a pose is built from, and read the state back off the draw** (items 72, 73). Item 65 is what a film of an animal needs and what the first three attempts got wrong; item 73 carries the two ways an instrument hid what it had already called invisible -- a probe that compared a pose's three turns and not its lift, and a per-body record keyed on one body alone, which left the other body's shots carrying the first one's state and passed a check that was asking nothing. Both were caught by removing the thing being guarded, not by reading.
 
-What is left standing, named rather than buried: the walk amplitude opens at full width in one frame when a body starts, and 75-81 is why that is a question about control feel rather than about the gait; the turtle's land gait belongs to a body WEARING the animal -- no turtle in the valley comes ashore, which docs/03 already measured at the island's eight bearings -- so it has never been seen hauling; item 50's two questions are still open and are the closest thing left to a movement defect -- the shape of a stride's swing, at **0.54 rad** in a frame on the turtle's wing and never once looked at, and the walk amplitude stepping its whole range when a body starts or stops; and the figure scan's long tail in the rendering, performance and map chapters is unread figure by figure.
+What is left standing, named rather than buried: the walk amplitude opens at full width in one frame when a body starts, and 75-81 is why that is a question about control feel rather than about the gait; the turtle's land gait belongs to a body WEARING the animal -- no turtle in the valley comes ashore, which docs/03 already measured at the island's eight bearings -- so it has never been seen hauling; and the figure scan's long tail in the rendering, performance and map chapters is unread figure by figure.
+
+**One claim this paragraph used to carry was false too, and it is worth recording because it is the same shape as the queue claim above it.** It said item 50's two questions were still open and were "the closest thing left to a movement defect -- the shape of a stride's swing, at **0.54 rad** in a frame on the turtle's wing and never once looked at". Item 50's own heading reads CLOSED, closed by 75-81, and the figure was retracted by the item's own correction rather than by a later round: the instrument that found 0.5411 compared a pose's three turns and nothing else, which is the mistake item 73 was written about, and comparing the lift as well the same frame reads **0.5973 rad** on a frame where `move` went 0.472 to 0.000 and `speed` went to 0. So the largest single-frame change in the turtle's body is not the swing and is not "never once looked at" -- it is the walk amplitude collapsing to nothing on the frame the animal stops covering ground, which item 63 measured, found small and left alone, and whose honest fix is acceleration rather than a signal. **A head that summarises an item can outrun the item's own correction**, and the correction was in the file the whole time.
+
 
 - **A table row was written across seven physical lines, and it took the nine rows after it down with it.** docs/07's table of what runs opened its `game/test/play.js` row on one line and never closed it: the line began with a pipe and ended mid-sentence, six more lines carried the cell -- including the seam "What is not one number / across runs is the angle a body closes of its ring" -- and the seventh closed it. A markdown table row is a single line, so nothing that renders reads those seven as one row: the table ends at the row that opens it, the cell renders as a paragraph of prose, and the **nine** rows after it (`save.js`, `input.js`, `simwait.js`, `lang.js`, `upgrade.js`, `shot.js`, `docs-sync.js`, `reach.js`, `docs-drift.js`) render as paragraphs with their pipes showing, because a table needs the delimiter row it no longer has. The file's own convention is one line per row -- every other row in that table is a single line, and 07 is the only chapter with rows over a thousand characters at all -- so this was the exception, not the style. The seven are joined into one line of **80,151** characters, and the join is verified rather than assumed: the 346 lines before and after are byte-identical to what they were, and the joined line equals the seven concatenated. `docs-drift` plants into this chapter by string and not by line number, which is why the renumbering below it is safe; that was checked before the join, not after it. What is left standing and named: the cell is eighty thousand characters of essay inside a table cell, and it belongs below the table -- which is a decision about where that essay goes, not a repair, and is not taken.
 
@@ -205,7 +219,7 @@ and about the ring a lens under the water is shown: is there nothing past it?
   against the prose; it does not read prose against a frame buffer. Re-pinning that
   section is a round of its own, and the scan that produced this count is a grep of the
   chapter's bold figures against `/tmp/frutaria-*.log` -- a proxy, not a tool yet.
-## 2. What the soak hunt left standing: the life a body has, the rate a breath burns, and whether water is a cause of either (2l, 2m, 2n)
+## 2. What the soak hunt left standing: the life a body has, the rate a breath burns, and whether water is a cause of either (partly closed -- 2l, 2m and 2n each close what the one before them left standing, and 2l records two questions about the interface underneath them)
 
 The soak flake itself is closed -- the three laws that went red are root-caused,
 fixed and pinned, and the record of that hunt is in the commit log rather than
@@ -471,7 +485,7 @@ by it, the animal's own clock is set to a mark so its dive begins at a known sta
 cycle), and the body a player wears is stood out of the way, because an animal
 notices a person and runs from one.
 
-## 14. The frame check reports the world behind the body and bounds nothing about it (found by the camera work)
+## 14. The frame check reports the world behind the body and bounds nothing about it (found by the camera work; open -- left open on purpose, and the body's own words say so at the head of the item)
 
 **Open. Content and palette, not a broken mechanism.**
 
@@ -498,7 +512,7 @@ art direction nobody has chosen yet. What would belong here next is not a repain
 but the same rig naming a ground the gait films are worth reading against, and
 putting that ground where the strips film.
 
-## 15. A body worn from a frog hops through a roof the frog itself walks under (found while closing 12)
+## 15. A body worn from a frog hops through a roof the frog itself walks under (found while closing 12; closed -- the wind-up is held to the same answer as the launch, and the item says **Closed.** in its own first line)
 
 **Closed. The sky over an arc is read once, and the rig that asks the question
 runs the worn body at the same roof.**
@@ -559,7 +573,7 @@ Left open because the arc coming down to 0.73 m makes the case rare now, and
 because the honest thing to do with an unmeasured asymmetry is to write it down
 rather than fix it on the way past.
 
-## 18. The herd on the record and the population of the valley are two facts, and only one of them is read (found auditing the data)
+## 18. The herd on the record and the population of the valley are two facts, and only one of them is read (found auditing the data; closed by decision -- two facts, two numbers, and the item says so in its own first line)
 
 **Closed by decision: two facts, two numbers, and the sentence about them is where
 each number lives.**
@@ -733,7 +747,7 @@ the same run rather than assumed. Item 20 is the half of the old complaint that 
 still open, and it is a different question: whether an animal should keep looking at
 a wall that has no end within reach at all.
 
-## 23. The hand is 5.5 m long whatever body is wearing it (found while closing 22)
+## 23. The hand is 5.5 m long whatever body is wearing it (found while closing 22; open -- the item's own last line reads `Status: open`, and a per-body reach is a decision about every body in the valley)
 
 `rayTarget()` bounds its answer with one constant: `REACH = 5.5`, measured from the
 body, in every direction, for every body -- and in third person the ray itself starts
@@ -1566,7 +1580,7 @@ each one would otherwise be rediscovered:
   was deleted with the wall, `N.BLOCKS[16]` is `undefined`, and two helpers index the
   table unguarded. Latent, not live; it should still not be left to luck.
 
-## 26. The practice of not using names has no cause now (a decision, kept visible)
+## 26. The practice of not using names has no cause now (a decision, kept visible; open -- the item's own first line reads `Open question, deliberately unanswered`)
 
 Open question, deliberately unanswered. The in-world cause of forgetting -- the
 Grey Veil taking names -- is gone with the boundary (01 §3), and this round
@@ -1580,7 +1594,7 @@ mechanism to fill the hole -- an invented mechanism is exactly the over-design t
 standing contract rules out. If a cause is ever wanted, it has to come out of
 something the game already has; nothing in it does yet.
 
-## 28. The crossing itself is not bent: no window, no tilt, no bed in the mirror (found while closing 27; three of its four shipped)
+## 28. The crossing itself is not bent: no window, no tilt, no bed in the mirror (found while closing 27; partly closed -- the item's own last line reads `Status: three of its four are shipped`, and the fourth is not)
 
 **What is missing, stated as four things the frame does not do.** They belong together
 because they are all consequences of one absence -- the surface is a place where light
@@ -1715,7 +1729,7 @@ at **30** and in 03 s3 and 07.
   and whether the valley should be putting one there at all belongs to the population question
   (**25**), not to the water.
 
-## 30. The box a sea turtle is kept in is the span of its flippers, not the body inside them (found carving the animal to the user's photograph)
+## 30. The box a sea turtle is kept in is the span of its flippers, not the body inside them (found carving the animal to the user's photograph; closed -- the price is measured, the box stays the whole animal, and the item says the other two ways out `still have no reason to be taken`)
 
 A body worn from the turtle's fruit is a **1.5 m** square footprint **0.45 m** tall (`game/data/fruits.js`,
 the form's `size`), and `game/test/node-smoke.js` holds the model to that square's inscribed circle plus
@@ -1820,7 +1834,7 @@ measured, and it is one frame wide.
   removed rather than repaired: asked along the ray, the choice of where to stop is
   unobservable, and a number nothing reads is a number that drifts.
 
-## 34. What a lens is asked to hold and what a drawn body covers are two numbers, and the reason once given for the gap between them is no longer the reason (found redrawing the person's body)
+## 34. What a lens is asked to hold and what a drawn body covers are two numbers, and the reason once given for the gap between them is no longer the reason (found redrawing the person's body; open -- the item asks `What is left open, and it is small`, and moving `shotFor` onto the tangent share is named there as a decision rather than an oversight)
 
 The camera law sizes a third-person shot from a body's height: `FRAME_SHARE` =
 **0.2193** is the angle a 1.8 m body stands at 5.55 m, written as a share of the
@@ -1971,7 +1985,7 @@ remotes equal HEAD, and write the final report in Chinese prose (no tables,
 no internal checklist ids). Code comments and commit messages are English
 only (CJK inside string/regex literals is fine).
 
-## 36. A figure belongs in a chapter only if a committed check prints it, and nothing that runs has ever asked (found re-reading the technical chapter; the instrument is in, the re-pinning is not finished)
+## 36. A figure belongs in a chapter only if a committed check prints it, and nothing that runs has ever asked (found re-reading the technical chapter; partly closed -- the instrument is in and the three figures it was waiting on are re-pinned, and the item's own last section reads `What is left.`)
 
 **Open, and it has now found real drift. The instrument is committed and asks the
 harder question -- who prints a figure, and under what key -- and that question found
@@ -3360,7 +3374,7 @@ dry sand in the light and writes a frame, which is the only way to tell whether 
 this worked -- and it is what showed the dome rising before the check was ever run.
 Both halves are gitignored by the rule in `.gitignore`.
 
-## 53. The turtle was checked against a real animal, and the first reading of that check was wrong (recorded so the correction is not re-made)
+## 53. The turtle was checked against a real animal, and the first reading of that check was wrong (record -- not a defect and nothing to take; the item's own last section reads `The carry-forward, which is the point of the item`)
 
 The user pointed at `~/.agents/skills/browser-skill` and said reference material --
 images included -- was fair game. It was used, and it earned its place immediately.

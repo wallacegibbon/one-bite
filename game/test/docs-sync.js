@@ -5,6 +5,12 @@
  *  flat in docs/ as the eight numbered chapters; the index lives in the root
  *  README.md and README.zh.md. The game's own strings stay bilingual in
  *  game/data/ (07 s3.5) -- this checks the setting documents.
+ *  It also holds the one claim in the tree that is about the tree's own bookkeeping
+ *  rather than about the game: OPEN-ISSUES.md at the repo root states its own queue
+ *  on one line, and that line is held against the item headings below it. It lives
+ *  here and not in node-smoke.js because this is the documentation-truth gate and
+ *  it already runs every round; a false sentence in the file that survives session
+ *  boundaries is the same class of defect as a stale figure in a chapter.
  *  Usage: node game/test/docs-sync.js
  * ========================================================================== */
 const fs = require('fs');
@@ -1295,6 +1301,113 @@ for (const L of LANGS) {
     if (!rowsWrong && compared === 6) good(`06 deed text: the chapter prints the names the data carries -- ${compared} names and handovers compared in the English set`);
   }
 }
+
+/* ---- OPEN-ISSUES.md: the file's claim about its own queue ----
+   This file is the copy that survives summarization and session boundaries, and
+   its first paragraph is the part a session reads before deciding whether to look
+   at the items below. That made a false sentence there more expensive than a false
+   sentence anywhere else: the head used to read "the queue below is empty -- no
+   item is marked open", and the file's own headings said otherwise -- four carried
+   the word `open` as their status, three said `Open` or `Status: open` in their
+   first line with nothing in the heading, and eleven of the sixty headings carried
+   no status word at all, which is why the claim was undecidable from the file
+   rather than merely wrong. A claim was carried forward across a session boundary
+   and repeated by a session that had not read the items.
+
+   Two rules, and the first is what makes the second decidable:
+     1. every numbered item heading carries a status from a fixed vocabulary;
+     2. the file's `Queue status` line states the queue as a set, and its open list
+        has to EQUAL the set the headings mark.
+   Rule 2 is equality and not "named somewhere", which is the distinction this check
+   was written after. The first version asked only that every open item be named in
+   the preamble, and it went GREEN with the list deleted -- the preamble runs to some
+   two hundred lines and mentions those numbers incidentally, so "named somewhere"
+   was a rule no edit could fail. A guard that only fires when the state is already
+   bad, which is item 73's shape again. The line is dedicated so that equality means
+   something, and the prose below it describes the queue without restating it, so
+   there is one statement of it and not two. */
+{
+  const qbefore = problems.length;
+  const queue = path.join(base, '..', 'OPEN-ISSUES.md');
+  if (!fs.existsSync(queue)) {
+    bad('OPEN-ISSUES queue', 'the file is missing', 'a working queue at the repo root');
+  } else {
+    const qlines = fs.readFileSync(queue, 'utf8').split('\n');
+    const qheads = [];
+    qlines.forEach((l, i) => {
+      const m = /^## (\d+(?:-\d+)?)[a-z]?\. /.exec(l);
+      if (m) qheads.push({ n: m[1], i, text: l });
+    });
+    /* Precedence is the whole difficulty and it is NOT reading order, which is the
+       trap this check was written after. A heading can carry the word "open" inside
+       a sentence that closes it -- 55 reads "CLOSED -- it was open only as an
+       answer to 50" -- and the word "record" inside one that closes it -- 13 reads
+       "the measure is on the record". Matching in reading order calls 55 open. The
+       first match wins in this order and in no other. */
+    const QSTATUS = [['partly closed', /partly (?:closed|shipped)/], ['closed', /\bclosed\b/],
+      ['open', /\bopen\b/], ['record', /\brecord\b/]];
+    const qstatus = h => {
+      const m = h.text.match(/\(([^()]*)\)\s*$/);
+      const low = (m ? m[1] : '').toLowerCase();
+      for (const [name, re] of QSTATUS) if (re.test(low)) return name;
+      return null;
+    };
+    const qnoStatus = qheads.filter(h => !qstatus(h));
+    if (qnoStatus.length) {
+      bad('OPEN-ISSUES status', qnoStatus.map(h => `${h.n} at line ${h.i + 1}`).join(', '),
+        'every numbered item heading carries one of: open, partly closed, closed, record');
+    }
+    const qmark = k => qheads.filter(h => qstatus(h) === k).map(h => h.n);
+    const qopen = qmark('open');
+    /* The file's own statement of its queue, on its own line, so that equality is
+       decidable. Four counts are read off it and all four are held against the
+       headings, because a count the line states and nothing checks is the same
+       defect one step further out; the open list alone is held as a SET, because
+       that is the half a reader is pointed at and the half whose absence hid eight
+       items for a whole round. */
+    const qline = qlines.find(l => /^Queue status -- /.test(l));
+    if (!qline) {
+      bad('OPEN-ISSUES queue', 'no `Queue status -- ` line in the file', 'the queue stated as a set on one line the head is held to');
+    } else {
+      const qn = re => { const m = re.exec(qline); return m ? +m[1] : null; };
+      const saidCount = {
+        open: qn(/\*\*(\d+) open\*\*/),
+        'partly closed': qn(/\*\*(\d+) partly closed\*\*/),
+        record: qn(/\*\*(\d+) record\*\*/),
+        closed: qn(/\*\*(\d+) closed\.\*\*/)
+      };
+      const mo = /\*\*\d+ open\*\*:([\s\S]*?)\*\*\d+ partly closed\*\*/.exec(qline);
+      const saidList = mo ? [...mo[1].matchAll(/\*\*(\d+(?:-\d+)?)\*\*/g)].map(m => m[1]) : null;
+      const qmiss = [];
+      for (const k of Object.keys(saidCount)) {
+        const want = qmark(k);
+        if (saidCount[k] === null) qmiss.push(`${k}: the line states no count for it`);
+        else if (saidCount[k] !== want.length) qmiss.push(`${k}: the line says ${saidCount[k]}, the headings mark ${want.length}`);
+      }
+      if (saidList === null) qmiss.push('open: the line states no list of them');
+      else {
+        const missing = qopen.filter(n => !saidList.includes(n));
+        const extra = saidList.filter(n => !qopen.includes(n));
+        if (missing.length) qmiss.push(`open: marked open but not on the line -- ${missing.join(', ')}`);
+        if (extra.length) qmiss.push(`open: on the line but not marked open -- ${extra.join(', ')}`);
+      }
+      if (qmiss.length) {
+        bad('OPEN-ISSUES queue', qmiss.join('; '),
+          `the headings mark ${qopen.length} open (${qopen.join(', ')})`);
+      }
+    }
+    /* A red run must not also print a green line for the same check, so the tally
+       is reported only if this block pushed nothing. */
+    if (!qnoStatus.length && qheads.length && qline && problems.length === qbefore) {
+      const qc = k => qmark(k).length;
+      good(`OPEN-ISSUES queue: ${qheads.length} numbered items -- ${qopen.length} open (${qopen.join(', ')}), `
+        + `${qc('partly closed')} partly closed, ${qc('record')} a record, ${qc('closed')} closed `
+        + `-- every heading carries a status, and the file's own Queue status line says the same set`);
+    }
+  }
+}
+
+
 
 /* ================= report ================= */
 console.log('docs ↔ data 一致性检查 (docs/)');
