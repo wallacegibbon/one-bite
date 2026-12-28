@@ -4412,12 +4412,19 @@ What was measured before any of this was fixed, over 180 frames of walking
 
      The band is the code's and not this file's: `PACE_MIN`/`PACE_MAX` in
      `entities.js` are what the constructor draws inside, and the check below
-     asks the drive at each of them by name. Measured that way, eight runs apiece
-     with the body's other draws (the dip clock, the phase, the hop clock) left
-     to chance the way a run leaves them, the lean reads 0.142 every time at the
-     slow end and 0.207 every time at the fast end, and 0.166-0.167 at the
-     middle -- stable to the third decimal, so the ends are figures and not a
-     sample. */
+     asks the drive at each of them by name. Measured that way the SLOW end is a
+     figure -- 0.142 at 0.6 rad of heading in all six runs of this tree -- and
+     the fast end IS NOT, which is what this comment used to claim it was. It
+     read 0.198, 0.207, 0.207, 0.205, 0.207 and **0.079** across those six,
+     because its peak is the lean per radian times the heading the body turned
+     through and the drive does not own that heading: those six turned 0.48, 0.60,
+     0.60, 0.56, 0.60 and **0.15**. Calling 0.207 the reading every time was
+     three runs out of six right and the other three wrong, and the six runs it
+     was measured on are not the six above -- a sample of a moving quantity is
+     still a sample. What is held instead is the law underneath it, which the
+     check below compares per radian and which holds in all six: a body going
+     faster leans further for the same heading it turns -- 0.345 to 0.527 against
+     the slow end's 0.237. */
   check('a body the water is holding leans into it', !!lean.swim && lean.swim.peak > 0.12, lean);
   /* The band the bound above rests on, printed by the step that owns the claim
      rather than left to whichever tempo a run happened to be born with. Two

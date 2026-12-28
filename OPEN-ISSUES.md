@@ -2742,6 +2742,32 @@ that are not in the repo. What closed is one sentence, and it closed because the
 and the rig behind a flagged figure was actually run -- which is the argument for the registry and
 not against it.
 
+**And the lean's fast end was the same defect one chapter over, found the same way -- plus a
+thing about the instrument itself.** docs/07 quoted the fast end of the lean band as a range,
+**0.187** to **0.207 rad**, and said so because the fast one moves. Six runs of
+`turningBodyLeans` settled it: the slow end is **0.142 at 0.6 rad of heading in all six**, which
+is a figure, while the fast end read **0.198, 0.207, 0.207, 0.205, 0.207 and 0.079** against a
+heading it turned of **0.48, 0.60, 0.60, 0.56, 0.60 and 0.15**. One run of six turned the body
+0.15 rad instead of the quarter it was asked for. **0.187 is produced by no run and stands in no
+record any run printed** -- it was in the chapter and in this file and nowhere else. The step's own
+comment called 0.207 the fast end's reading "every time", which three runs of six made true.
+
+**The lesson is the one this file has now paid twice, and the second time is the worse one.** The
+first was that a number the drive does not own is not a figure. The second is that **turning a
+number into a range does not make it a property**: an entry here had already written "the lean band
+was a range wearing a number's clothes" and then quoted the range anyway, because a range reads as
+though someone had measured the spread rather than picked two runs out of it. docs/07 now quotes no
+peak for the fast end at all and quotes instead the law the check holds -- per radian, 0.237 against
+0.345 to 0.527, an inequality that held in all six and does not depend on how far any one run got.
+
+**One thing about the instrument, recorded because it will confuse the next reader.** The scan's
+"printed" set is whatever logs are sitting in `/tmp`, so its CURRENT count is not a property of the
+chapters: it read **8** after the docs/03 repair above and reads **9** now, with docs/03 contributing
+two (`0.383`, which this item already judged arithmetic on two named constants and not a defect, and
+`249`) and neither of those touched by any edit in between. What moved is the log set, not the
+prose. A registry built on this scan inherits that, which is one more reason the registry should
+name the figure AND the step that owns it rather than asking whether digits appear somewhere.
+
 ## 46. A hopping frog puts its foot through the ground at launch and again at landing -- 4 to 5 mm, on every hop, and the gate that holds the ground law does not look at the hop (CLOSED -- the air pose's turn now counts for the lift, and the hop is gated)
 
 Found by asking a question the walking gate does not ask. `行走穿地` in `test/node-smoke.js` walks
@@ -4297,6 +4323,26 @@ presented both ends as properties; the slow end is 0.142 in every run, the fast 
 0.187 to 0.207, and the reason it moves is now written down where the check is (item 61):
 the lean is built on the heading rate the body reached and the drive does not own that
 rate. The slow end is quoted to the digit, the fast one as the range it has.
+
+**That last sentence is the one this entry got wrong, and the mistake is worth keeping
+because it is the second half of the same error.** Turning a number into a range does not
+make it a property: a range whose ends are two runs is still two runs, and the chapter now
+quotes a range for the fast end that no run of this tree produces at its low end. Six runs
+were taken of `turningBodyLeans` to settle it. The slow end is **0.142 at 0.6 rad of
+heading in all six** -- that one is a figure. The fast end read **0.198, 0.207, 0.207,
+0.205, 0.207 and 0.079**, with the heading it turned reading **0.48, 0.60, 0.60, 0.56,
+0.60 and 0.15** -- so the peak is the lean per radian times a heading the drive does not
+own, and the spread is 0.079 to 0.207, not 0.187 to 0.207. **0.187 stands in no record any
+run printed**; it was in the chapter and in this file and nowhere else.
+
+**What is held instead, and it is the better claim.** Not a number for the fast end but
+the law underneath it, compared per radian where the two ends cannot collide: **0.237**
+against **0.345 to 0.527** across those six, and the inequality holds in all six. A body
+going faster leans further for the same heading it turns. That is what the check asks, and
+it does not depend on how far any one run got. docs/07 and the step's own comment are both
+re-pinned to it, and the step's comment no longer says 0.207 is the fast end's reading
+every time -- it was three runs of six right.
+
 
 **What the audit did NOT clear, stated so the next reader does not take it for cleared.**
 Line 81 still carries `1.46 rad/s` and `94 frames` for the quarter-turn drive and the
