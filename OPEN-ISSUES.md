@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **8 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **39** the wood census the walk gate is explained by is stale and no run prints it; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **6 partly closed**: **2, 25, 28, 36, 51, 54**. **1 record**: **53**. **45 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **6 partly closed**: **2, 25, 28, 36, 51, 54**. **1 record**: **53**. **46 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -2317,7 +2317,7 @@ not a change to a number, and it is not worth it for a capability that only diff
 
 **What the shore itself does with it, measured -- and it does not settle the decision.** A rig put a frog in Mirrorlake's wading columns with its errand held on the bank beside it and its ring taken (the two things a rig has to own, or it measures another law), at the game's own frame step of 1/60, for six seconds apiece. Of the **139** columns where the lake is one block of water over a solid bed, **106** have a neighbour whose ground stands one block above the frog's own feet -- and of the **53** of those tried, **6** got up. The reach says the legs should: `arcApex(7.4, 1/60) - 0.10` is **1.0294** against a riser of 1, and asking `hopLaunchNow` at one of the spots that failed, with the cap the ground search gives, returns an arc whose top is **1.1 m**. So the legs are not the limit and the frame step is not the limit at 1/60. What empties it is the search for ground in front. The body's own arc in that window had a top of **0.064 m** over **0.29 m** of ground, and asking the law at the same spot with the cap the search hands it gives **0.071 m** of top at a cap of 0.3 against **1.1 m** at 0.68 -- so the cap is the bed a third of a metre ahead, not the bank. The frog hops onto that, faces the bank again, and then sits with `hopT` at zero and `wind` at zero and `spd` 0 for the rest of the window. Whether that is a defect or the designed answer to a face it cannot take is not settled by this: the design says a body with no arc worth taking does not load its legs, and a rig that holds the errand is not the errand an animal picks for itself. What it does settle is that the one-metre shore is not where this item's decision bites -- the frog is already not climbing it at 1/60, by a road that has nothing to do with the frame step.
 
-## 39. The wood census the walk gate is explained by is stale, and no run prints it (found re-reading the movement chapter; open -- the measurement is here so the next round does not have to take it again)
+## 39. The wood census the walk gate is explained by is stale, and no run prints it (found re-reading the movement chapter; closed -- the gate is asked instead of described, the census is printed by a committed check, and both the chapter and the comment on the gate are re-pinned to it)
 
 The chapter explains the walk gate with a census of the valley's wood, and the same census is
 quoted in the comment on the gate itself (`game/src/entities.js`, over the `standY` loop):
@@ -2357,6 +2357,36 @@ measurement -- and a wrong claim about what a body walks into is worse in the mo
 a count that is two percent out. The round that closes this has to read the gate's own answer for
 those configurations and then print the census, the way item 38 printed the reach at both frame
 steps rather than leaving it to be rediscovered.
+
+**What the closing round did, and it is not the re-pin this item asked for.** Re-taking the census
+was the smaller half; the half that mattered is that the census was the wrong kind of instrument.
+Sorting cells into buckets by what lay under them and then inferring what the gate would do is how
+the stale numbers survived: the buckets are a guess about the gate, and the gate was never asked.
+So the gate is asked now. `stepColumn` in `game/src/body.js` IS the walk step gate's per-column
+ask, moved out of `entities.js` so that one rule has one home, and `林木穿身` in
+`game/test/node-smoke.js` puts every trunk cell of the world the data generates at the game's own
+seed in front of it, as a body standing on the surface under that column would be.
+
+The move was proved before anything was built on it: the extracted function and an inline copy of
+the code it replaced were asked the same question over **153,600** column-and-height asks and
+disagreed on **0**. Then `game/test/play.js`, every wood, step, bank and wall rig in it, **126**
+steps with nothing red.
+
+**What the gate answers.** Of the **2,637** trunk cells of this valley, a body **1.80** m tall walks
+into **1** and a body **0.43** m tall walks into **14** -- and this is the finding, not a defect:
+not one of those **15** is at or below the top of the room that body's own height covers, so every
+cell a body walks into is wood OVER ITS HEAD, which is open ground to it. The law the check holds is
+that one, and it is stronger than the sentence it replaces: a trunk at or below the top of the room
+a body covers that the gate let through is a hole in the gate, and nothing in the tree would have
+said so. Proved rather than asserted -- removing the room ask from `stepColumn` takes the person
+from **1** to **14** and puts **12** of them below their own head, and the check goes red naming
+the cells.
+
+**And the answer is a body's own height, which the old sentence could not say.** It stated one
+number for "a body"; there are two, and they differ by fourteen times. docs/03 and the comment on
+the gate itself are both re-pinned to what the run prints, and the **24** cells this item's own
+scheme left undescribed are no longer a question, because the scheme is gone.
+
 
 ## 40. A body in water does not hop -- asked for by the user, and it costs the shore the arc is the only way up (found closing the swim; open -- the decision is the user's, and the measurements are here so it does not have to be taken again)
 

@@ -976,6 +976,65 @@ console.log('水方块', water);
   if (bad.length) process.exitCode = 1;
 }
 
+/* The walk step gate is explained in docs/03 and in the comment on the gate itself
+   by a census of the valley's wood, and no run printed it. OPEN-ISSUES 39 is that
+   item: the census was stale -- no reading of "wood cell" gives its three numbers
+   together on this tree -- and, worse, the buckets it sorted on were a hand-made
+   scheme with what the gate would do inferred from them rather than asked. Twenty-
+   four cells were left undescribed by its own three buckets.
+
+   So this asks the gate. `stepColumn` in body.js IS the gate's per-column ask --
+   moved out of entities.js for exactly this reason, and proved moved unchanged
+   against an inline copy of the code it replaced over 153,600 asks before any of
+   this was written -- and every trunk cell of the world the data generates at the
+   game's own seed is put in front of it, as a body standing on the surface under
+   that column would be.
+
+   What it holds is the law the sentence was reaching for, and it is stronger than
+   the sentence: **a body is walked into wood only where the wood is over its
+   head.** `top` is the highest cell the gate asks about for a body of that height
+   on that surface, so a trunk above it is open ground to that body and not a
+   failure of the gate; a trunk at or below it that the gate let through is a hole
+   in the gate, and this is the first thing in the tree that would say so.
+
+   And the census is asked of two bodies rather than of "a body", because the
+   answer is a body's own height and the old sentence stated one number that no
+   body produces: a person 1.80 m tall walks into 1 trunk cell in the valley, a
+   frog 0.43 m tall into 14, and every one of those is above its head. */
+{
+  const TRUNK = F.BLOCK_ID.trunk;
+  const frog = F.CREATURE_BY_ID.frog;
+  const bodies = [
+    { name: '人形', tall: F.HUMAN_FORM.size[1] },
+    { name: '蛙', tall: F.MODEL_H.frog * frog.scale }
+  ];
+  let trunks = 0;
+  const cells = [];
+  for (let x = 0; x < F.WORLD.w; x++) for (let z = 0; z < F.WORLD.d; z++) for (let y = 0; y < F.WORLD.h; y++)
+    if (w.get(x, y, z) === TRUNK) { cells.push([x, y, z]); trunks++; }
+  const wbad = [];
+  const walked = [];
+  if (!trunks) wbad.push('the valley grows no trunk at all: a census of wood that finds none is not a census');
+  for (const b of bodies) {
+    let in_ = 0;
+    for (const [x, y, z] of cells) {
+      /* the surface a body standing in this column would stand on, which is what
+         the gate is asked from when a body steps toward the trunk */
+      const gy = F.standY(w, x, z, y);
+      if (F.stepColumn(w, x, z, gy, b.tall)) {
+        in_++;
+        const top = Math.floor(gy + b.tall);
+        if (y <= top) wbad.push(`${b.name} walked into trunk (${x},${y},${z}) with its own top at ${top}`);
+      }
+    }
+    walked.push(`${b.name} ${b.tall.toFixed(2)} m 走进 ${in_} 格`);
+  }
+  console.log('林木穿身', trunks, '格树干', walked.join('、'),
+    '，其中在身体自己高度之内的', wbad.length,
+    wbad.length ? '!! ' + wbad.slice(0, 4).join('; ') : 'OK 门没有放过一格低于头顶的木头');
+  if (wbad.length) process.exitCode = 1;
+}
+
 /* The islands of the open sea. The ground past the authored square is a sea, and
    the user asked for it to hold land: more of it the nearer to this island, and
    thinner the further out --

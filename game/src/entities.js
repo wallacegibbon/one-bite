@@ -9,7 +9,7 @@
      fields of every body record. The alias keeps the code below readable. */
   const HUMAN = N.HUMAN_FORM;
 
-  const { ARC_PROBE, GRAVITY, HOP_LOAD, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, landSquash, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hopWeight, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
+  const { ARC_PROBE, GRAVITY, HOP_LOAD, LIFT_REACH, MAX_FALL, MIN_HOP_GROUND, SQUASH_DECAY, TOUCH, UNSETTLE_RATE, airInto, landSquash, arcApex, arcCarry, arcGround, arcRefine, arcRoofRoom, arcSpan, bedFloor, bodyCells, bodyClash, bodyInSolid, bodyRoom, cruiseLaunch, dryGroundNamed, floatLevel, groundUnder, groundY, hopLaunchNow, hopReach, hopWeight, hoverLevel, hoverOf, launchOf, leanInto, noseReach, outAt, rockAt, roofY, standY, stepColumn, surfCeiling, tiltInto, walkGait, waterColumn, waterHoldsUp, waterSignal } = N;
 
 
   class Player {
@@ -1956,16 +1956,19 @@
                in every rig on open ground -- and that nothing is thrown across the
                shelf: 0 frames in any rig move a body more than 0.9 m in one. */
             for (const [bx, bz] of bodyCells(this, x, z)) {
-              const gy = standY(world, bx, bz, this.y);
-              if (gy - this.y >= LIFT_REACH) return false;
               /* One cell over the surface is the whole of the difference between a
-                wall and air for a walker, which is why this gate looked innocent:
-                of the 2,684 wood cells of this valley 1,830 sit on wood and 843
-                stand on the ground, so the cell over the surface a body stands on is
-                wood in every one of them and they were all refused. The other 11 are
-                wood with open air straight under them, over the surface a walker
-                stands on: there the feet cell is air, the gate opens, and the body
-                walks in with its shoulders through the block. Measured with one trunk
+                wall and air for a walker, which is why this gate looked innocent.
+                The ask itself lives in `stepColumn` in body.js, so that the census
+                of the valley's wood in test/node-smoke.js asks THIS gate and not a
+                copy of it; what that census prints is that of the 2,637 trunk cells
+                of this valley a body 1.80 m tall walks into 1 and one 0.43 m tall
+                into 14, and that not one of those is at or below the top of the
+                room the body's own height covers -- wood a body walks into is wood
+                over its head, which is open ground to it and not a hole in this
+                gate. The census this comment used to carry sorted the same cells
+                into three buckets by what lay under them and then inferred the
+                gate's answer from the buckets instead of asking it, and no run
+                printed any of its numbers. Measured with one trunk
                 block at the height a walker's own body occupies, two cells over
                 the shelf it stands on, it came up against wood at 0.17 m and walked
                 through it: 30 of its 480 frames with part of itself inside, up to
@@ -2007,11 +2010,7 @@
                 always did. A trunk (6) and bone (22) are not in that table, so wood
                 is wood to a walker and to the body worn from the same animal at
                 last. */
-              const feet = Math.floor(gy + 0.2);
-              if (world.solidAt(bx, feet, bz)) return false;
-              const top = Math.floor(gy + this.tall);
-              for (let k = feet + 1; k <= top; k++)
-                if (world.solidAt(bx, k, bz) && !N.FOLIAGE[world.get(bx, k, bz)]) return false;
+              if (!stepColumn(world, bx, bz, this.y, this.tall)) return false;
             }
             return true;
           };

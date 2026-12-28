@@ -1143,6 +1143,43 @@
     const gy = standY(w, bx, bz, c.y);
     return gy - c.y < LIFT_REACH && !w.solidAt(bx, Math.floor(gy + 0.2), bz);
   }
+  /* May a body of this height stand in THIS COLUMN, asked from the height it is at?
+     This is the walk step gate's own ask, one column of it, and it lives here so
+     that the gate and anything that asks the same question are one rule and not
+     two copies of it -- `test/node-smoke.js` counts the valley's wood with it, and
+     a census that re-wrote the gate would be a census of a gate nobody runs.
+
+     Three questions, in the order the gate asks them, and the order is the reason
+     the gate looked innocent for as long as it did:
+
+       the surface under the column, which may not be a wall the body cannot be
+       lifted onto (`standY` answers the ground UNDER a tree rather than the tree,
+       so a trunk column is asked about the ground a body would stand on beneath
+       it);
+       the cell at the body's feet, which may not be solid -- one cell over the
+       surface is the whole of the difference between a wall and air for a walker;
+       and the room over that surface, feet cell up to the top of the room this
+       body's own height covers, where anything solid that is not foliage refuses
+       the step. Leaves are excused by the material table and not by a second list
+       kept here: a body on foot walks through a crown with its shoulders in it.
+
+     The room is asked of the body's height and not of a fixed span, which is what
+     keeps the answer about the body rather than about the block: the same trunk
+     one cell over a walker's head is walked under, and one cell over a frog's is
+     over its head too. `bodyRoom` above is a different question -- whether a body
+     that has already been shoved somewhere may stay there -- and it deliberately
+     does not ask the room, because a shove is not a step. */
+  function stepColumn(w, bx, bz, y, tall) {
+    const gy = standY(w, bx, bz, y);
+    if (gy - y >= LIFT_REACH) return false;
+    const feet = Math.floor(gy + 0.2);
+    if (w.solidAt(bx, feet, bz)) return false;
+    const top = Math.floor(gy + tall);
+    for (let k = feet + 1; k <= top; k++)
+      if (w.solidAt(bx, k, bz) && !N.FOLIAGE[w.get(bx, k, bz)]) return false;
+    return true;
+  }
+
   /* The cell a body would be standing in at a place, asked of the body's own
      height rather than of the ground under it. `bodyRoom` above answers the
      question of a body on its feet -- may it stand here, is the surface within a
@@ -1254,6 +1291,10 @@
   N.bodyCells = bodyCells;
   N.bodyClash = bodyClash;
   N.bodyRoom = bodyRoom;
+  /* and the walk step gate's own ask of one column, exported because the census of
+     the valley's wood in test/node-smoke.js asks it of every trunk cell there is:
+     a gate whose only reader is the movement code is a gate nobody can measure. */
+  N.stepColumn = stepColumn;
   N.cruiseLaunch = cruiseLaunch;
   N.dryGroundNamed = dryGroundNamed;
   N.hopLaunchNow = hopLaunchNow;
