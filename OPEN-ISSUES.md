@@ -2768,6 +2768,35 @@ two (`0.383`, which this item already judged arithmetic on two named constants a
 prose. A registry built on this scan inherits that, which is one more reason the registry should
 name the figure AND the step that owns it rather than asking whether digits appear somewhere.
 
+**And the first of the remaining figures was re-pinned, which is the fourth kind and the only one
+the scan can actually catch.** docs/03 said the wet-bank window "has that frog in water for
+**249** of its frames with the hold at **0** throughout". The step that owns that window --
+`aBodyWalkedIntoABankStandsOnItsFeet` -- prints the count: the record carries `wet`, `held` and
+`groundTop` together, and the other figures in the same sentence all match it (`6.924` in the
+launches, `climbFrames 0`, seven seconds = **420** frames, `groundTop 1`). `wet` reads **345**.
+
+**The step is deterministic, so 345 is a figure and not a sample.** It pins `Math.random` to a
+fixed seed of its own, holds the errand and takes the ring off the body for the length of the
+window -- the three things items 38 and 73 are about -- and two consecutive runs of the whole suite
+printed the same record. So the repair is a re-pin, read twice rather than quoted from memory, and
+the chapter now says which step prints it.
+
+**Why it had been passing, and this is the part worth keeping.** `249` was NOT on the defect list
+earlier in the same session; it appeared only after the set of logs in `/tmp` changed, and nothing
+in the chapters had moved. The digits were matching something else in some log -- which is exactly
+the caveat this item already writes about its own instrument ("a verdict of 'printed' from this tool
+is a hint and not a verdict"), and here is the cost of that caveat stated plainly: **a figure can be
+held by coincidence, and the coincidence ends when the logs change.** A figure only as safe as
+whatever happens to be in `/tmp` is not held. The registry this item asks for has to name the STEP,
+because a step's record is the same whether or not some other step happened to print a 249.
+
+**The cause of the move is not claimed, and that is deliberate.** `249` was written at `ad9af5a`,
+which is 190 commits before the frog's hind leg was re-carved, and the leg is a plausible candidate
+-- but `MODEL_W` is built from `parts[0]` alone, the trunk, and the re-carve touched the thigh,
+shin and foot, so the footprint the step gate asks of may not have moved at all. It was not
+established, and a cause written down without the measurement that supports it is the same defect
+one step further out.
+
 ## 46. A hopping frog puts its foot through the ground at launch and again at landing -- 4 to 5 mm, on every hop, and the gate that holds the ground law does not look at the hop (CLOSED -- the air pose's turn now counts for the lift, and the hop is gated)
 
 Found by asking a question the walking gate does not ask. `行走穿地` in `test/node-smoke.js` walks
