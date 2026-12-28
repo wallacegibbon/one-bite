@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **6 partly closed**: **2, 25, 28, 36, 51, 54**. **1 record**: **53**. **46 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **5 partly closed**: **2, 25, 28, 36, 51**. **1 record**: **53**. **47 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -3542,7 +3542,7 @@ will describe geometry the viewer never sees. That is the same class of mistake 
 measuring a mean against a final speed (item 49) and measuring one unpinned run (item 49
 again): the instrument was pointed at something that was not the thing being claimed.
 
-## 54. The turtle has now been SEEN swimming, which closes one half of a long gap; the rudder's deflection still has not (partly closed)
+## 54. The turtle has now been SEEN swimming, which closes one half of a long gap; the rudder's deflection has now been SEEN to move too (closed -- by a measurement with a control beside it and by looking at the frame, and NOT by a check, which is stated below rather than left for the next reader to discover)
 
 Every round of this project has ended with the same confession: the conclusions are read
 off matrices and angles and none of them have been looked at. Two things moved this
@@ -3577,6 +3577,46 @@ move. That is a real gap and it is not closed by a check.
 than in the tree, per the rule in `.gitignore`: `tools/rudderlook-probe.js` (steer a body
 for real so `bend` is a rate, and film it) and the depth finding above. If the rudder is
 ever to be seen, the depth is the first thing to fix and the placement is the second.
+
+**The rudder has now been seen to move, and the gap is closed as a measurement -- with the
+qualifier that matters stated rather than buried.** The A/B that failed four ways above was
+attempted as a film of a swimming body. This one is not a film: one body, one place, one heading,
+two renders differing in `bend` and nothing else, and a **control** beside it -- the same body and
+the same lens with `bank` changed instead -- because a probe that reports zero without a control is
+not a measurement and could not tell a rudder that does not move from a rig that cannot see.
+
+The body was worn from the turtle's fruit, placed in the deepest column the lake's own
+`liquidSurfaceAt` answers with four cells or more over it, put **two metres under the surface film**
+(the depth this item found, and the reason the earlier attempts saw open water), swum until
+`inWater` and `held` were earned rather than asserted -- 13.39 m at 5.36 m/s -- and filmed from
+3.2 m off its side along a sight line walked first.
+
+  - `bend` 0 to **+1.9**: **430** pixels of 921,600 change
+  - `bend` 0 to **-1.9**: **389**
+  - the two extremes against each other: **799** -- more than either alone, so the sign is doing work and this is not a shading artifact
+  - the control, `bank` 0 to **0.42**: **5,225**, and the two banks against each other **5,910**
+
+So the rig sees, the rudder moves, and the movement is signed. **All 430 pixels lie inside one
+box of 133 by 21** running along the body's rear half, with the largest mass at the rear
+appendage -- which is the part `theSeaTurtleStrokesBothWingsTogether` already holds moves the same
+signed way in a turn, so the geometry check and the frame agree about which part it is.
+
+**And the qualifier: in the unamplified frame it is subtle.** Looked at side by side at 4x, the
+two renders differ visibly only where the difference is amplified; unaided, the animal is a dark
+carapace against teal water and the change sits in that low-contrast band. That is not a defect of
+the rudder and it is not new: item 74 recorded that the carapace is authored dark and reads as "closer
+to a silhouette than to a lit animal", and item 14 is the open one about a body inside a frame whose
+every pixel is the same colour family as the body. **A rudder that moves 4% of the animal's own drawn
+area is still a rudder nobody sees at a glance underwater**, and saying so is the honest form of
+this result rather than the impressive one.
+
+**What is NOT claimed.** No check was added, and the reason is the same one this project has given
+before about pixel counts: the number moves with the machine and with where the body ends up, and
+the placement is the half that took four attempts to get right. The bound the lean's draw check
+holds (`> 300`) would be satisfied by 430 with little margin, and a check that passes by 43% on a
+quantity two machines disagree about is a check waiting to flake. What this closes is the item's own
+word -- "a frame where a reader could see the blades move" -- and it closes it by being looked at,
+with the count beside it and the control proving the look was possible.
 
 ## 55. The stroke measured in pixels for the first time: the turtle's frame moves twelve times the frog's, and it is design (CLOSED -- it was open only as an answer to 50, and 50 is closed by 75-81)
 
