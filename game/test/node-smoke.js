@@ -240,7 +240,88 @@ const extents = (modelId, sc) => {
     bad.length ? '!! ' + bad.join('; ') : 'OK 没有一个关节张开');
   if (bad.length) process.exitCode = 1;
 }
-/* The gate above asks whether a model fits the box its body collides with, and it
+/* The two gates above ask whether a model is PUT TOGETHER right -- mirrored, and
+   closed at every joint -- and neither asks whether it MOVES right. A body can be
+   symmetric, hold every joint and still snap: a branch in `partAngles` that opens
+   at a threshold turns the pose table into a step function, every joint still
+   closes on both sides of it, and the animal jerks. This is the question the
+   movement work kept having to ask by eye, held instead.
+
+   One whole stride of the gait phase, sampled finely, and for every part the
+   largest distance any of its own corners travels in a SINGLE step of that phase
+   against the largest distance it travels over the WHOLE stride. The ratio is the
+   reading, and it is resolution-dependent by construction -- a step of phase is
+   1/240 of a cycle here, while one frame of a stride is 1/24 of one for the
+   person and about 1/27 for the turtle -- so the bound is stated at this
+   resolution and the resolution is stated with it. Measured worst across the
+   three bodies at 240 steps: **0.0589**, the turtle's shell, which rides 0.184 m
+   across a stride and so has the least travel to divide into; the turtle's wings
+   travel 1.480 m and read 0.0245, and the person's shins 3.538 m and 0.0141. The
+   bound is one tenth.
+
+   A part that does not move at all is not a pass, it is a fact worth printing:
+   the frog's eight leg parts hold still through a whole ground stride, because a
+   hopper has no walk for its legs to carry -- `stride: 0` on its row, and item 40
+   of OPEN-ISSUES measured the consequence when a body in water is refused its hop.
+   Counting them keeps that from being mistaken for a gate that never ran. */
+{
+  const STEPS = 240, BOUND = 0.1;
+  const sbad = [];
+  let smoved = 0, sstill = 0, sworst = 0, sworstAt = '-';
+  for (const id of Object.keys(F.MODELS)) {
+    const parts = F.MODELS[id].parts.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+    const poses = [];
+    for (let k = 0; k <= STEPS; k++) {
+      const g = k / STEPS;
+      const s = { t: g, gait: g, move: 1, phase: 0, off: 0, swim: 0, held: 0, turn: 0, air: 0, crouch: 0 };
+      const per = {};
+      for (const e of parts) {
+        const m = F.partMatrix(F.M4.create(), F.M4.create(), e, s, parts);
+        const cs = [];
+        for (const b of e.part.boxes)
+          for (const fx of [b[0], b[0] + b[3]])
+            for (const fy of [b[1], b[1] + b[4]])
+              for (const fz of [b[2], b[2] + b[5]])
+                cs.push([m[0] * fx + m[4] * fy + m[8] * fz + m[12],
+                  m[1] * fx + m[5] * fy + m[9] * fz + m[13],
+                  m[2] * fx + m[6] * fy + m[10] * fz + m[14]]);
+        per[e.part.name] = cs;
+      }
+      poses.push(per);
+    }
+    for (const e of parts) {
+      const nm = e.part.name, first = poses[0][nm];
+      let travel = 0;
+      for (const per of poses) {
+        const B = per[nm];
+        for (let k = 0; k < B.length; k++) {
+          const d = Math.hypot(B[k][0] - first[k][0], B[k][1] - first[k][1], B[k][2] - first[k][2]);
+          if (d > travel) travel = d;
+        }
+      }
+      if (travel < 1e-6) { sstill++; continue; }
+      smoved++;
+      let worst = 0;
+      for (let i = 1; i < poses.length; i++) {
+        const A = poses[i - 1][nm], B = poses[i][nm];
+        for (let k = 0; k < A.length; k++) {
+          const d = Math.hypot(B[k][0] - A[k][0], B[k][1] - A[k][1], B[k][2] - A[k][2]);
+          if (d > worst) worst = d;
+        }
+      }
+      const ratio = worst / travel;
+      if (ratio > sworst) { sworst = ratio; sworstAt = `${id} ${nm}`; }
+      if (ratio > BOUND && sbad.length < 4)
+        sbad.push(`${id} ${nm} moves ${(ratio * 100).toFixed(1)}% of its own stride in one step`);
+    }
+  }
+  console.log('步态平滑', `${Object.keys(F.MODELS).length} 个身体，一个完整步态采样 ${STEPS} 步，` +
+    `${smoved} 个部分在动、${sstill} 个不动，最大单步占自身行程 ${(sworst * 100).toFixed(1)}%` +
+    (sworstAt === '-' ? '' : `（${sworstAt}）`),
+    sbad.length ? '!! ' + sbad.join('; ') : `OK 上限 ${(BOUND * 100).toFixed(0)}%，没有一处跳变`);
+  if (sbad.length) process.exitCode = 1;
+}
+/* The collision-box gate asks whether a model fits the box its body collides with, and it
    asks it of the boxes **as authored** -- it never poses anything, so it cannot
    see a body driven somewhere by its own gait. This asks the question one step
    further, and the step was missing: does a body stay on the ground it walks on

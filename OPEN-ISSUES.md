@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **8 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **39** the wood census the walk gate is explained by is stale and no run prints it; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **7 partly closed**: **2, 25, 28, 36, 51, 54, 74**. **1 record**: **53**. **44 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **8 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **39** the wood census the walk gate is explained by is stale and no run prints it; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **6 partly closed**: **2, 25, 28, 36, 51, 54**. **1 record**: **53**. **45 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -4555,7 +4555,7 @@ to **0.735**-**0.738** where it said **0.375**-**0.388** to **0.738**-**0.748**,
 legs -- is unchanged and still holds. **No behaviour moved**: no animal and no body was made to
 move differently, and nothing in `src/` was touched at all.
 
-## 74. The sea turtle has been seen walking for the first time, and the film that shows it cannot answer the question item 50 is waiting on (partly closed -- the gait has been looked at; the smoothness has not)
+## 74. The sea turtle has been seen walking for the first time, and the film that shows it cannot answer the question item 50 is waiting on (closed -- the gait has been looked at, and so has the smoothness: 120 consecutive frames of the body walking, and a stride sampled frame by frame off the pose table)
 
 `game/test/shots.js` carries seven films and **every one of them filmed the frog** -- worn
 (`hop`, `stroke`, `turn`, `climb`) or wild (`wild`, `animal`, `climbwild`). The turtle, which
@@ -4596,6 +4596,32 @@ bodies it was authored for are in open water where that dark is what water does 
 turtle in the valley comes ashore, so the land film is only ever seen through a body wearing
 the animal. Recording it is the whole of the action, because changing it would be a decision
 about what the animal is for.
+
+**The smoothness, which is what this item's heading used to leave open, and it is smooth.** Measured
+off the matrices the draw uploads rather than off pixels: the body worn from the turtle's fruit walked
+120 consecutive frames on flat dry ground without once stopping, and the largest distance any part's own
+corners travelled in a single frame was **0.0197 m**, on both wings, against a median of **0.0137** and a
+p99 of **0.0196** -- the worst frame is **1.01** times the p99 and **1.46** times the part's own mean,
+which is a sinusoid and not a snap. `move` did not step at all across the window (**0.0000**), so this is
+a stride under way and not a stride arriving. The same window on the other two bodies: the person's
+steady frames run to a p99 of **0.0264 m** and its one frame above that band is the frame it stops on --
+**0.0496 m**, **1.88** times the p99, on the frame `move` went 1 to 0 and its velocity 4.7 to 0, which is
+item 50's collapse reproduced on a second body by an instrument that was not looking for it. The frog's
+amplitude steps by its whole range **5** times in 119 frames, because a hopper's horizontal velocity is
+nothing while it is crouched, and the largest travel on any of those frames is **0.0202 m** against a p99
+of **0.0245** -- the steps are there and nothing discontinuous comes of them.
+
+**And it is held now rather than measured once.** `game/test/node-smoke.js` carries `步态平滑`: one whole
+stride of the gait phase sampled at **240** steps, browser-free, asking of every part how far its own
+corners travel in a single step against how far they travel across the whole stride. The bound is a tenth
+and the worst across the three bodies is **5.9%**, the turtle's shell, which rides 0.184 m across a stride
+and has the least to divide into; its wings travel 1.480 m and read 0.0245. The eight parts that hold
+still are counted rather than skipped silently -- they are the frog's legs, and a hopper has no walk for
+them to carry. **The gate exists because the joint gate cannot see the fault**, which was proved rather
+than assumed: planting a 0.8 rad step on the turtle's left wing as the phase crosses 0.5 reads **74.4%**
+and goes red naming the part, while `关节闭合` stays green at **0.0000** across the same plant. A body can
+be mirrored, hold every joint on both sides of a threshold, and still jerk.
+
 
 ## 75-81. Seven rounds on one frame of one animal's walk. The answer is to leave it alone (CLOSED -- the whole line is closed; the detail of each round is in its commit)
 
