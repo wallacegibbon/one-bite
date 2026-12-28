@@ -140,6 +140,25 @@ const STRIPS = [
      about consecutive frames and nothing else can answer it. */
   { name: 'frogflip', where: 'ground', subject: 'self', form: 'frogpear', keys: 'fwd',
     settle: 90, shots: 88, every: 1, views: 'side' },
+  /* The same question asked of the one body a player looks at for an hour, and
+     the last of the three the rig could not answer: the frog and the turtle each
+     have a film of one stride frame by frame, and the human -- the only body in
+     the valley with no fruit worn, and the one whose gait every other film is
+     read against -- had a still of it standing and nothing of it walking.
+     Thirty-two consecutive frames, for the same reason the turtle's is that
+     number: a person's stride is 1.8983 m at `move` 1 and 1.1488 m at 0.6, which
+     at the 4.7 m/s their own record names and at 2.82 m/s both take 0.404 s and
+     0.407 s -- twenty-four frames either way, and the same twenty-four at every
+     speed between. So one stride is twenty-four frames and thirty-two covers it
+     with a little over, exactly the margin `turtleflip` carries.
+     What it is for is the two things a still cannot show and the numbers in
+     docs/07 s1 only assert: the heave riding the stride rather than a clock of
+     its own, which turns over at a stance under half a stride -- and a person at
+     their own cruising speed has a stance of 0.300, so this body is one of the
+     few where it does -- and the limbs cancelling it, so the boot stays planted
+     while the body above it rides. */
+  { name: 'humanflip', where: 'ground', subject: 'self', form: null, keys: 'fwd',
+    settle: 90, shots: 32, every: 1, views: 'side' },
   // a body changing its mind: the outside leg doing the work, the trunk
   // leaning into it, and the head staying where the player left it
   { name: 'turn', where: 'ground', subject: 'self', form: 'frogpear', keys: 'fwd,left',
@@ -528,17 +547,52 @@ const planTripod = (page, animal, frames, rise, clear) => page.evaluate(a => {
   const back = rise ? -0.6 : travel / 2;
   const midX = b.x + Math.sin(b.yaw) * back;
   const midZ = b.z - Math.cos(b.yaw) * back;
-  // the height of a body standing at the bottom of its own gait: that is where
-  // the ground this arc is measured against is, and it comes from the physics
-  // rather than from a number copied here
-  // the height of a body standing at the bottom of its own gait, lifted to the
-  // middle of the two ground levels where there is a step between them: that is
-  // where the ground this arc is measured against is, and it comes from the
-  // physics rather than from a number copied here
-  window.__tripod = { x: midX + Math.cos(b.yaw) * d, y: lensY, z: midZ + Math.sin(b.yaw) * d,
+  /* Which side of the path to stand on, and whether anything is in the way.
+     Squaring off the path leaves two sides to choose from and the rig always took
+     the first it computed, because nothing asked whether the sight line from it
+     reached the body: `seen.in` in the frame record says the body projects inside
+     the frame, which a trunk in front of the lens satisfies just as well. A film
+     of bark therefore printed `in: true` on every one of its frames and
+     `offFrame: 0` in its own summary, and the strip's self-check reported a good
+     film -- which is what happened to `humanflip`, stood off a corridor in the
+     Deep Grove with a trunk between the lens and the body for all thirty-two of
+     its frames.
+     So both sides are tried and the sight line is walked from each: the first
+     that reaches the body is stood on, and the frame record says if neither did.
+     The column the body itself stands in is not counted as an obstruction -- the
+     ground under a body is what it is standing on, and a ray down to its middle
+     arrives there. */
+  const bx = Math.floor(b.x), bz = Math.floor(b.z);
+  const sight = (lx, lz) => {
+    const steps = 48;
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      const x = lx + (b.x - lx) * t, y = lensY + (b.y + tall * 0.5 - lensY) * t,
+        z = lz + (b.z - lz) * t;
+      const cx = Math.floor(x), cy = Math.floor(y), cz = Math.floor(z);
+      if (cx === bx && cz === bz) continue;
+      const blk = g.world.get(cx, cy, cz);
+      if (blk && g.world.solidAt(cx, cy, cz)) return { blk, at: +t.toFixed(2), y: cy };
+    }
+    return null;
+  };
+  const sides = [[1, 'near'], [-1, 'far']];
+  let stood = null;
+  for (const [sgn, name] of sides) {
+    const lx = midX + Math.cos(b.yaw) * d * sgn, lz = midZ + Math.sin(b.yaw) * d * sgn;
+    const hit = sight(lx, lz);
+    if (!hit) { stood = { x: lx, y: lensY, z: lz, side: name }; break; }
+    if (!stood) stood = { x: lx, y: lensY, z: lz, side: name, blocked: hit };
+  }
+  window.__tripod = { x: stood.x, y: stood.y, z: stood.z,
     yaw, pitch: 0, fov, d };
   return { d: +d.toFixed(2), fov, aspect: +g.R.aspect.toFixed(2), travel: +travel.toFixed(2),
-    arc: m.arc, rise, y: +lensY.toFixed(2), shareRule: +N.CAM.shotFor(tall, fov).d.toFixed(2) };
+    arc: m.arc, rise, y: +lensY.toFixed(2), side: stood.side,
+    shareRule: +N.CAM.shotFor(tall, fov).d.toFixed(2),
+    /* and whether the lens ended up with a sight line at all: `blocked` is what
+       the side it did NOT take was hiding behind, and its absence is the good
+       news -- the strip is stood where the body can be seen from */
+    sight: stood.blocked ? 'blocked on both sides, first ' + JSON.stringify(stood.blocked) : 'clear' };
 }, { animal, frames, rise, clear });
 
 const stripFrame = (page, q) => page.evaluate(q => {
@@ -590,6 +644,23 @@ const stripFrame = (page, q) => page.evaluate(q => {
   const tanY = Math.tan(lens.fov * Math.PI / 360), tanX = tanY * R.aspect;
   const W = R.canvas.width, H = R.canvas.height;
   const on = along > 0.06 && Math.abs(cross) < along * tanX && Math.abs(rise) < along * tanY;
+  /* `in` above says the body projects inside the frame. It does not say the body
+     is visible: a trunk between the lens and the body projects inside the frame
+     just as well, and a film of bark printed `in: true` on every one of its
+     frames with `offFrame: 0` in its own summary. So the sight line is walked
+     from the lens to the body and whatever stops it is named -- the column the
+     body stands in is not counted, because the ground under a body is what it is
+     standing on and the ray arrives there by design. */
+  const bx = Math.floor(b.x), bz = Math.floor(b.z);
+  let blocked = null;
+  for (let i = 1; i < 48; i++) {
+    const t = i / 48;
+    const cx = Math.floor(c[0] + (b.x - c[0]) * t), cy = Math.floor(c[1] + (b.y + tall * 0.5 - c[1]) * t),
+      cz = Math.floor(c[2] + (b.z - c[2]) * t);
+    if (cx === bx && cz === bz) continue;
+    const blk = g.world.get(cx, cy, cz);
+    if (blk && g.world.solidAt(cx, cy, cz)) { blocked = { blk, at: +t.toFixed(2), y: cy }; break; }
+  }
   /* Only what both kinds of body really carry. The body you wear has a velocity
      and a grounded flag; one of the valley's has a vertical velocity and a hop
      timer and no horizontal velocity at all -- so the speed and the arc of a
@@ -600,6 +671,7 @@ const stripFrame = (page, q) => page.evaluate(q => {
     state: b.state || null,
     seen: { px: Math.round(W / 2 + cross / (along * tanX) * W / 2),
       py: Math.round(H / 2 - rise / (along * tanY) * H / 2), in: on },
+    blocked,
     draws: g.R.stats.draws };
 }, q);
 
@@ -671,21 +743,43 @@ const stepWorld = (page, s, frames) => page.evaluate(a => {
         if (view !== 'own') plan.tripod = await planTripod(page, s.subject === 'animal',
           s.shots * s.every, placed.rise, placed.clear);
         console.log((s.name + '-' + view).padEnd(13), JSON.stringify(plan));
-        let low = Infinity, high = -Infinity, travel = 0, air = 0, stepped = 0, off = 0, push = 0;
+        let low = Infinity, high = -Infinity, travel = 0, air = 0, stepped = 0, off = 0, push = 0, blind = 0;
+        const ys = [];
         for (let i = 0; i < s.shots; i++) {
           const st = await stripFrame(page, { view, animal: s.subject === 'animal' });
           await page.screenshot({ path: path.join(OUT, TAG + '-' + s.name + '-' + view + '-' +
             String(i).padStart(2, '0') + '.png') });
           console.log(' ', String(i).padStart(2), JSON.stringify(st));
           if (!st.seen || !st.seen.in) off++;
+          if (st.blocked) blind++;
+          /* the body's own height at this sample, kept for the airborne share the
+             summary computes below -- see the comment there for why it is not the
+             share `stepWorld` returns */
+          ys.push(st.at[1]);
           const m = await stepWorld(page, s, s.every);
           if (m.low < low) low = m.low; if (m.high > high) high = m.high;
           if (m.push > push) push = m.push;
-          travel += m.travel; air += m.airPct; stepped += s.every;
+          travel += m.travel; stepped += s.every;
         }
+        /* The airborne share, asked of the samples this film actually holds.
+           `stepWorld` returns an `airPct` of its own and it cannot be summed:
+           what counts as off the ground is a frame's own floor, and a strip at
+           `every: 1` hands it one frame at a time, so its floor is that frame and
+           the test never fires -- `frogflip` printed **0** for a window whose own
+           settle, stepped ninety frames at once, measured **46.7**. So the share
+           is taken here, of the samples in the window, against the lowest of
+           them: the same 0.03 the step uses, and the same reading for a strip that
+           samples every frame and one that samples every eleventh. */
+        const floor = Math.min(...ys);
+        air = ys.filter(y => y > floor + 0.03).length;
         console.log('  =', JSON.stringify({ strip: s.name, view, travelled: +travel.toFixed(2),
-          arc: +(high - low).toFixed(2), push: +push.toFixed(3), airPct: +(air / s.shots).toFixed(1),
-          frames: stepped, per: +(travel / stepped * 60).toFixed(2), offFrame: off }));
+          arc: +(high - low).toFixed(2), push: +push.toFixed(3),
+          frames: stepped, per: +(travel / stepped * 60).toFixed(2), offFrame: off,
+          airPct: +(air / ys.length * 100).toFixed(1),
+          /* a film the body cannot be seen in is not a film: `offFrame` counts
+             frames the body is outside the frame, and this counts frames the body
+             is inside the frame and behind something */
+             behindSomething: blind }));
       }
     }
   }

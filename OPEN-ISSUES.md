@@ -3646,9 +3646,24 @@ and nothing reads.
   valley's own frogs in the same cleared corridor the `hop` strip stands the worn
   body in, at the same window length (12 frames x 11/60 s = 2.2 s), which is what
   closed the "no measured arc for a wild frog" gap a second record used to leave. A strip's `=`
-  line reports `travelled / arc / push / airPct / per / offFrame`; `push` is the
+  line reports `travelled / arc / push / per / offFrame / airPct / behindSomething`; `push` is the
   rate the body left the ground with, and `push: 0` is the tell that the animal
-  spent the window walking and the film proves nothing about its arc. `subject` on
+  spent the window walking and the film proves nothing about its arc. `behindSomething`
+  counts the frames the body is inside the frame and behind something instead, and
+  it exists because the rig could not tell those apart: `seen.in` asks only whether
+  the body projects inside the frame, which a trunk in front of the lens satisfies
+  as well, so `humanflip` -- the human's own stride, frame by frame, the last of
+  the three bodies to get one -- printed `in: true` on all thirty-two of its frames
+  and `offFrame: 0` in its own summary while it filmed bark. The tripod now walks
+  its sight line to the body from each of the two sides squaring off the path
+  allows, stands on the first that reaches it, and says which it took; the column
+  the body stands in is not counted, because the ground under a body is what it is
+  standing on. `airPct` changed with it and is now asked of the samples the film
+  holds rather than summed from `stepWorld`, which cannot answer it at `every: 1`:
+  what counts as off the ground is a frame's own floor, a strip sampling one frame
+  at a time hands it that frame alone, the test never fires, and `frogflip` printed
+  **0** for a window whose own settle measured **46.7**. It reports **40.9** now.
+  `subject` on
   a strip config says whose body the lens and the stepping follow -- never infer
   it from `where`, because an animal stood in the same corridor as the body you
   wear is still an animal. `climb` and `climbwild` stand either body of the frog at
