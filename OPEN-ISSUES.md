@@ -2693,6 +2693,52 @@ registry of the figures the chapters pin as current and fails when one stops app
 record. That is `docs-sync`'s `CLAIMS` list grown from 43 world figures to the animal and animation
 ones, and it is the difference between the rule being a habit and the rule being a gate.
 
+**The scan re-run, and one sentence in the movement chapter turned out to be wrong rather than
+merely unheld.** The instrument was run again on this tree: **2,364** figures in bold across the
+chapters, **9** of them presented as current and printed by no run -- the seven above plus `43.8%`
+(03) and `29.2 m` (07) -- and **107** the chapters themselves mark as the old reading.
+
+The nine are not one problem, and sorting them is the part worth keeping. **Four are reproducible by
+a committed tool that `all.sh` deliberately skips** -- `43.8%` and `1.39 m` (03, from `strip climb`
+and `strip climbwild`) and `89.1`, `45.9` (07, the two water-light mean-luma readings) all come out
+of `game/test/shots.js`, which that file says of itself is "not part of all.sh and never will be".
+**Four are counts over run records that are not in the repo at all** -- `925`, `893`, `29.2 m`,
+`28.3 m` and the cluster around them -- and docs/07 attributes them honestly as pages "kept outside
+the tree"; `925`, `893`, `31.8` and `25.9` appear in **no** source file in `game/` or `tools/`.
+**One is a historical diff** (`644` cells of cloud, from a probe `.gitignore` excludes, of a change
+that has already shipped).
+
+**And re-reading the rig behind the first of those four found the chapter wrong, not just
+unheld.** docs/03 said of the two climb films that the worn body's arc is "a steady number ...
+**1.39 m** over the floor it is filmed on, **43.8%** of its frames off the ground, run after run --
+and not for the animal: **1.16-1.20 m** and **18.3-31.7%** over the runs of the same film". Four
+readings were taken, two runs of each strip:
+
+  - the worn body's arc: **1.39**, **1.39**, **1.39**, **1.27** -- the figure holds, three readings
+    of four, and the fourth is a path the body took rather than a different law;
+  - the launch: **6.922** and **6.924**, the same to the digit in all four;
+  - the worn body's airborne share: **80**, **90** -- against **43.8%** claimed, and **43.8** stands
+    in no file in the tree but that sentence;
+  - the animal's arc: **1.1**, **1.1** -- against a range of **1.16-1.20** claimed, so the claim is
+    not merely imprecise, the animal's arc is BELOW the range it was given;
+  - the animal's airborne share: **40**, **50** -- against **18.3-31.7%** claimed, above it.
+
+**Three of the four figures in that sentence are contradicted by the rig the sentence names**, and
+the chapter called them steady. What the share actually is, explains why: it is the share of the
+film's OWN window that was off the ground, read against the lowest point that window holds, so a
+window catching one more or one fewer arc moves it by ten points or more. It is not a property of
+the animal and no number of it is.
+
+**The repair, and the split it follows.** docs/03 now quotes the two arcs and the launch, which
+hold, and quotes **no airborne share for either**, saying why in the chapter and putting the
+readings here -- a figure a chapter states has to be one a run could contradict, and a figure that
+moves between runs of one film is not that figure. The old numbers stay in the chapter marked as
+the reading they were, which is the convention the other 107 use. **This item is not closed by
+that**: the registry is still not built, and the four archive counts are still counts over records
+that are not in the repo. What closed is one sentence, and it closed because the scan was re-run
+and the rig behind a flagged figure was actually run -- which is the argument for the registry and
+not against it.
+
 ## 46. A hopping frog puts its foot through the ground at launch and again at landing -- 4 to 5 mm, on every hop, and the gate that holds the ground law does not look at the hop (CLOSED -- the air pose's turn now counts for the lift, and the hop is gated)
 
 Found by asking a question the walking gate does not ask. `行走穿地` in `test/node-smoke.js` walks
