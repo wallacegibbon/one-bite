@@ -104,6 +104,142 @@ const extents = (modelId, sc) => {
   console.log('模型/碰撞盒', bodies.length, '个身体', bad ? '!! ' + bad + ' 个穿模' : 'OK');
   if (bad) process.exitCode = 1;
 }
+/* A body is looked at from the left and from the right, and the two halves of
+   every model here are authored as a pair: a part named `...L` with a twin named
+   `...R`. Nothing asked whether the pair was still a pair. A leg authored a
+   hundredth of a unit off its twin is not visible in a film -- you look at a frog
+   and you see a frog -- but the body leans, and it is exactly what a model edit
+   introduces by accident: the frog's gathered hind leg was split into two stepped
+   boxes in one commit and both halves had to be mirrored by hand, with nothing
+   in the build to say whether the second one had been.
+   So this asks two things of every model the game can draw. Every `...L` part has
+   an `...R` twin, its pivot mirrored and its boxes a mirror image of the twin's.
+   And a part with no twin -- a trunk, a shell, a head, eyes and flanks included
+   -- is symmetric about x = 0 on its own, because that is what such a part is.
+   The comparison is on rounded keys rather than on the numbers themselves: the
+   mirrored end of a span is computed as -(x0 + dx), and in floating point that is
+   not always the literal the other side was authored with. */
+{
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  /* a box as a key, optionally written the other way round about x = 0 */
+  const key = (b, mirror) => {
+    const x0 = b[0], x1 = r6(b[0] + b[3]);
+    const a = mirror ? -x1 : r6(x0), c = mirror ? -r6(x0) : x1;
+    return [r6(Math.min(a, c)), r6(Math.max(a, c)), r6(b[1]), r6(b[2]), r6(b[3]), r6(b[4]), r6(b[5])].join(',');
+  };
+  const set = (boxes, mirror) => boxes.map(b => key(b, mirror)).sort();
+  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+
+  const bad = [];
+  let pairs = 0, alone = 0;
+  for (const id of Object.keys(F.MODELS)) {
+    const byName = {};
+    for (const p of F.MODELS[id].parts) byName[p.name] = p;
+    for (const p of F.MODELS[id].parts) {
+      if (!/[LR]$/.test(p.name)) {
+        alone++;
+        if (!same(set(p.boxes, true), set(p.boxes, false)))
+          bad.push(`${id}.${p.name} is not symmetric about x = 0 and has no twin`);
+        continue;
+      }
+      /* each pair is judged once, from the L side; the R side reaching its twin
+         is the same question and would only print it twice */
+      if (!p.name.endsWith('L')) continue;
+      const twin = byName[p.name.slice(0, -1) + 'R'];
+      if (!twin) { bad.push(`${id}.${p.name} has no ...R twin`); continue; }
+      pairs++;
+      const pp = p.pivot || [0, 0, 0], tp = twin.pivot || [0, 0, 0];
+      if (Math.abs(pp[0] + tp[0]) > 1e-6 || Math.abs(pp[1] - tp[1]) > 1e-6 || Math.abs(pp[2] - tp[2]) > 1e-6)
+        bad.push(`${id}: ${p.name}/${twin.name} pivots ${pp} and ${tp} do not mirror`);
+      if (!same(set(p.boxes, true), set(twin.boxes, false)))
+        bad.push(`${id}: ${p.name} and ${twin.name} are not mirror images`);
+    }
+  }
+  console.log('模型左右对称', `${Object.keys(F.MODELS).length} 个身体 ${pairs} 对 ${alone} 个单部分`,
+    bad.length ? '!! ' + bad.join('; ') : 'OK 全部沿 x=0 镜像');
+  if (bad.length) process.exitCode = 1;
+}
+/* The gate two above asks about the boxes as authored. A model is not drawn as
+   authored: every part turns about its own pivot, and a joint built so that two
+   faces merely rest against each other -- which is how eight of the human's ten
+   joints are built, the torso resting on the hips, the shin on the thigh -- has
+   to stay in contact through the whole of what its limb does, or the body grows
+   a crack at the hip on every step and reads as a pile of boxes.
+   Measured, it holds: walked through a whole stride at four speeds and through
+   the air and crouch poses on top, every joint of every model stays closed to
+   0.0000. That is the number this locks. It is a bound rather than a proof --
+   the halves are compared as the bounding boxes of their corners, which is what
+   a rotated box has, so two boxes overlapping in those bounds is necessary for
+   contact and not quite sufficient -- and it is worth having anyway, because the
+   eight butt joints hold today only because of the axis each one turns about.
+   Turn a shoulder about a different axis and one of them opens, and until now
+   nothing in the build would have said. */
+{
+  const apply = (m, q) => [m[0] * q[0] + m[4] * q[1] + m[8] * q[2] + m[12],
+    m[1] * q[0] + m[5] * q[1] + m[9] * q[2] + m[13],
+    m[2] * q[0] + m[6] * q[1] + m[10] * q[2] + m[14]];
+  /* the box the draw ends up with for one of these parts: the corners where the
+     matrix puts them, and the extent they cover */
+  const bounds = (b, m) => {
+    const r = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
+    for (const x of [b[0], b[0] + b[3]]) for (const y of [b[1], b[1] + b[4]]) for (const z of [b[2], b[2] + b[5]]) {
+      const c = apply(m, [x, y, z]);
+      for (let i = 0; i < 3; i++) { if (c[i] < r[i]) r[i] = c[i]; if (c[i] > r[i + 3]) r[i + 3] = c[i]; }
+    }
+    return r;
+  };
+  /* how far apart two of those are: 0 where they overlap, else the gap on the
+     axis that separates them furthest */
+  const apart = (a, b) => {
+    let worst = 0;
+    for (let i = 0; i < 3; i++) worst = Math.max(worst, Math.max(b[i] - a[i + 3], a[i] - b[i + 3]));
+    return worst;
+  };
+
+  const bad = [];
+  let poses = 0, joints = 0, worstSep = 0, worstAt = '-';
+  for (const id of Object.keys(F.MODELS)) {
+    const parts = F.MODELS[id].parts.map(q => ({ part: q, pivot: q.pivot || [0, 0, 0] }));
+    const byName = {}; for (const e of parts) byName[e.part.name] = e;
+    /* a whole stride at the four speeds the gait reaches -- the pose table is
+       indexed by `gait`, so a stride is 0 to 1 and a body at rest is in it --
+       and the two poses that are not a stride at all */
+    const st = [];
+    for (const move of [0, 0.3, 0.6, 1])
+      for (let k = 0; k < 24; k++)
+        st.push({ t: k / 24, gait: k / 24, move, phase: 0, off: 0, swim: 0, held: 0, turn: 0,
+          air: 0, crouch: 0 });
+    for (const w of [0.5, 1])
+      st.push({ t: 0, gait: 0, move: 0.6, phase: 0, off: 0, swim: 0, held: 0, turn: 0, air: w, crouch: w });
+    poses += st.length;
+    for (const s of st) {
+      const ms = {};
+      for (const e of parts) ms[e.part.name] = F.partMatrix(F.M4.create(), F.M4.create(), e, s, parts);
+      /* where each part's boxes ended up in this pose, once: a body compares
+         every one of its child's boxes against every one of the parent's, and
+         recomputing the parent's corners per child is the whole cost of the gate */
+      const pb = {};
+      for (const e of parts) pb[e.part.name] = e.part.boxes.map(b => bounds(b, ms[e.part.name]));
+      for (const e of parts) {
+        if (!e.part.parent) continue;
+        joints++;
+        const q = byName[e.part.parent];
+        let best = Infinity;
+        for (const a of e.part.boxes) {
+          const ca = bounds(a, ms[e.part.name]);
+          for (const b of pb[q.part.name]) best = Math.min(best, apart(ca, b));
+        }
+        if (best > worstSep) { worstSep = best; worstAt = `${id} ${e.part.name}->${e.part.parent}`; }
+        if (best > 1e-6 && bad.length < 4)
+          bad.push(`${id} ${e.part.name}->${e.part.parent} opens by ${best.toFixed(4)}`);
+      }
+    }
+  }
+  console.log('关节闭合', `${poses} 个姿势 ${joints} 处关节，最开 ${worstSep.toFixed(4)}` +
+    (worstAt === '-' ? '' : `（${worstAt}）`),
+    bad.length ? '!! ' + bad.join('; ') : 'OK 没有一个关节张开');
+  if (bad.length) process.exitCode = 1;
+}
 /* The gate above asks whether a model fits the box its body collides with, and it
    asks it of the boxes **as authored** -- it never poses anything, so it cannot
    see a body driven somewhere by its own gait. This asks the question one step
