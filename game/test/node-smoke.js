@@ -459,7 +459,7 @@ const extents = (modelId, sc) => {
   Math.random = () => 0.5;                        // one hop period, one errand, every run
   try {
     const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
-    N.generate(W, 20261223);
+    N.generate(W, N.WORLD.seed);
     const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
     const topSolid = (x, z) => { for (let y = W.h - 1; y >= 0; y--) { const b = W.get(x, y, z); if (b && !isL(x, y, z)) return y; } return -1; };
     const flat = (x, z, n) => { for (let k = 1; k <= n; k++) if (topSolid(x, z + k) !== topSolid(x, z)) return false; return true; };
@@ -1842,7 +1842,23 @@ console.log('水方块', water);
    the other measuring a valley nothing runs. `data/world.js` states it and every
    reader reads it from there. This holds the line, and it strips comments first: a
    sentence about a measurement is prose, and not a second constant wearing the
-   same digits. */
+   same digits.
+
+   Four rigs in this file were still generating a world at a seed of their own --
+   the same number written four times and named nowhere -- so they measured a valley
+   the game never opens. That is the defect one file in and this guard could not see
+   it, because the guard only looks for the GAME's digits and 20261223 is not them.
+   They read the record now. Whether they still measure what each was built to
+   measure was asked rather than assumed, and the answer is that three of the four
+   do not depend on the seed at all: the crouch signal, the water's two eased
+   signals and the one that asks what a body entering water costs it print the same
+   figures on either world, to the digit, across runs. The fourth -- the one that
+   asks a body's speed of the ground it covers -- does move, and NOT because of
+   this: it leaves the random draws to chance the way a run leaves them, so its
+   count of frames in which a body reported a speed differs between runs of ONE
+   world (897, 868 and 898 across three runs of this one) as much as between two
+   seeds. No check pins that count; what it holds is that none of those frames was
+   a body standing still, and that holds on every reading. */
 {
   const fs = require('fs');
   const code = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
@@ -1924,7 +1940,7 @@ console.log('水方块', water);
 {
   const N = window.FRUTARIA, DT = 1 / 60;
   const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
-  N.generate(W, 20261223);
+  N.generate(W, N.WORLD.seed);
   const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
   const depth = (x, z) => { let n = 0; for (let y = 0; y < W.h; y++) if (isL(x, y, z)) n++; return n; };
   const topSolid = (x, z) => { for (let y = W.h - 1; y >= 0; y--) if (W.get(x, y, z) && !isL(x, y, z)) return y; return -1; };
@@ -1995,7 +2011,7 @@ console.log('水方块', water);
   Math.random = () => 0.5;                 // one dive depth, one cadence, every run
   try {
     const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
-    N.generate(W, 20261223);
+    N.generate(W, N.WORLD.seed);
     const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
     const depth = (x, z) => { let n = 0; for (let y = 0; y < W.h; y++) if (isL(x, y, z)) n++; return n; };
     let deep = null;
@@ -2078,7 +2094,7 @@ console.log('水方块', water);
 {
   const N = window.FRUTARIA, DT = 1 / 60;
   const W = new N.World(N.WORLD.w, N.WORLD.h, N.WORLD.d);
-  N.generate(W, 20261223);
+  N.generate(W, N.WORLD.seed);
   const isL = (x, y, z) => { const b = W.get(x, y, z); return !!(b && N.BLOCKS[b] && N.BLOCKS[b].liquid); };
   const depth = (x, z) => { let n = 0; for (let y = 0; y < W.h; y++) if (isL(x, y, z)) n++; return n; };
   const topSolid = (x, z) => { for (let y = W.h - 1; y >= 0; y--) if (W.get(x, y, z) && !isL(x, y, z)) return y; return -1; };
