@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **4 partly closed**: **2, 25, 28, 36**. **1 record**: **53**. **48 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **48 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -2636,7 +2636,7 @@ rows were vacuous -- `held > 0.01` puts both sides of the comparison inside the 
 could only ever read zero -- which is why the law is stated about `held = 0` and only about
 `held = 0`.
 
-## 45. The chapters were audited for misleading, wrong and stale content, and the figures are sound -- but the rule that keeps them sound is discipline and not a check, and four figures lean on a source that is not committed or not run (open; the method is here so the next round does not rebuild it)
+## 45. The chapters were audited for misleading, wrong and stale content, and the rule that keeps them sound was discipline and not a check (partly closed -- the rule is a check now: seven unheld figures are listed in the documentation check, each with its reason, each asked to still be in its chapter and still unheld, both directions proved by planting the fault; what remains is the four counts over run records outside the repo and whether to strike them)
 
 The user asked for the whole set to be gone through, on the suspicion that it holds a lot of
 misleading, wrong and out-of-date content. That suspicion was right about this project and wrong
@@ -2695,6 +2695,63 @@ the method is short enough to rebuild and both of their false-positive traps are
 registry of the figures the chapters pin as current and fails when one stops appearing in a suite
 record. That is `docs-sync`'s `CLAIMS` list grown from 43 world figures to the animal and animation
 ones, and it is the difference between the rule being a habit and the rule being a gate.
+
+**The registry is built, and it is not the thing this item asked for -- which is the useful part of
+the result.** What was asked for was a check that fails when a figure "stops appearing in a suite
+record". That was built first and it was wrong, for the reason this item had already written down
+about its own instrument: the set of things a run prints is whatever logs are in `/tmp`, and `249`
+proved in one session that a figure passes on digits matching something unrelated and then fails when
+the logs change. A check resting on that would be a check resting on luck, and inside `all.sh` it
+would be one run stale anyway, because the documentation check runs before the step that prints most
+of the figures.
+
+So what is committed is the LIST, and two questions that need no log. `game/test/docs-sync.js` carries
+seven entries -- `0.383`, `89.1`, `28.3`, `925`, `893`, `29.2`, `644` -- each with the reason it is
+unheld and a pattern locating it in its chapter, and each asked:
+
+  1. is it still in the chapter where the entry says? A figure that left the registry is a figure
+     nobody holds, and that is the failure mode a registry of exceptions is most likely to develop;
+  2. are its digits still in NO committed source under `game/`? So an entry whose figure has since
+     been given a check by someone else goes red as STALE instead of sitting there excusing a figure
+     that is now held.
+
+Both were proved by planting the fault. Rewording `**925**` out from under its entry goes red and
+names it; putting `0.383` into `play.js` goes red and says the entry is stale and why it was held.
+The first plant of the second test did nothing at all and the run stayed green, because the anchor
+string I replaced was not in the file -- which is the reason both plants are asserted rather than
+assumed.
+
+**One bug the registry found in itself, on its first run, and it is the kind only a self-check
+finds.** The scan looked for the figures' digits in every committed source under `game/` -- including
+`docs-sync.js`, which is where the list of those figures lives. So the registry found all seven of
+its own entries and called every one of them stale. It went red on `0.383` and named the registry as
+the place the digits were. The file is now excluded and the cost of excluding it is written into the
+code rather than hidden: a figure given a check INSIDE that file would not be seen, and that file's
+business is not to measure anything.
+
+**The check broke the drift self-test on its first run, and the mechanism was not pinned down -- which
+is worth saying plainly rather than dressing up.** With the registry in, `docs-drift` went from 60 of 60
+to **46**, and the fourteen were not missed detections but SETUP FAILURES: "the copy this shard was
+given is not consistent". A shard is handed a working copy and docs-drift asks that the copy be
+consistent before anything is planted in it, because a copy that is not sound would make every run in
+the shard fail for a reason that has nothing to do with the drift in it. So the registry was making
+that question fail.
+
+A pristine copy of `docs/` was tested directly and the registry passes it, so the straightforward
+explanation -- that the check reads the copy -- is not it; the check reads the book in the tree by
+design, so that a drift injection into a copy cannot make it fire. **The mechanism was not
+established and is not claimed.** What is established is the fix and its effect: the registry does not
+run when `FRUTARIA_DRIFT_SHARD` is set, on the ground that a shard's copy is not the book this
+question is about, and with that skip drift is back to **60 of 60** with zero setup failures. The
+reason recorded in the code is that ground, and the empirical fact beside it, rather than a story
+about why.
+
+**What is still open, and it is smaller than when this item was written.** The four counts over the
+run records kept outside the tree (`28.3`, `925`, `893`, `29.2`) cannot be given a check, because the
+records are not in the repo; they are now held, named, and reasoned rather than merely flagged. The
+decision this item does not take is whether to strike them -- striking is cleaner and destroys the
+only record of what those pages said. And `644` is a diff of a change that has shipped, whose only
+source was a probe the ignore rule excludes.
 
 **The scan re-run, and one sentence in the movement chapter turned out to be wrong rather than
 merely unheld.** The instrument was run again on this tree: **2,364** figures in bold across the

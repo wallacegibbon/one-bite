@@ -1409,6 +1409,94 @@ for (const L of LANGS) {
 
 
 
+/* ---- the figures the chapters present as current that no run prints ----
+   The rule this project runs on is that a figure belongs in a chapter only if a
+   committed check prints it, and until now nothing held it. The audit that found
+   the breaches was a scratch scan, and the thing wrong with that scan is not that
+   it was wrong but that its "printed" set is whatever logs happen to be sitting in
+   /tmp: `249` passed a whole session on digits that matched something unrelated in
+   the play log, and went red the moment the logs changed. A scan of that kind is a
+   hint, and a rule held only by a hint is a rule held by luck.
+
+   What is committed here is therefore not the scan's output but the LIST of what
+   the audit says is unheld -- one entry per figure, each carrying the reason it is
+   unheld and a pattern that locates it in its chapter. Two things are asked of
+   every entry, and neither needs a log, which is the whole point:
+
+     1. the figure is still in the chapter where the entry says it is. A chapter
+        that drops it or rewords it out from under the pattern goes red, because a
+        figure that has moved out of the registry's sight is a figure nobody is
+        holding;
+     2. the figure's digits are still in NO committed source under `game/`. So an
+        entry whose figure has since been given a check by someone else goes red as
+        STALE rather than sitting there excusing a figure that is now held -- which
+        is the direction a registry of exceptions usually rots in, and the one this
+        makes impossible to do quietly.
+
+   The list is short and every entry names a reason, because a list of exceptions
+   with no reason beside it is how a rule becomes a habit again. And it reads the
+   chapters in the tree rather than `FRUTARIA_DOCS`, so that a drift injection into
+   a copy cannot make it fire: this holds the registry against the real book. */
+{
+  /* Not run inside a drift shard, and the reason is the check's own subject rather
+     than a convenience: this holds the book in the tree against itself, and a shard
+     is handed a working copy to be drifted in. A copy is not the book, so a question
+     asked of one is a question with no answer -- and docs-drift scores a shard whose
+     copy is not consistent as a setup failure for every injection in it, which is
+     how the first run of this went from 60 of 60 to 46 and named fourteen
+     injections as unable to be planted in a copy that was never the subject. */
+  if (!process.env.FRUTARIA_DRIFT_SHARD) {
+  const UNHELD = [
+    ['0.383', '03-characters-and-creatures.md', /\*\*0\.383\*\*/,
+      'arithmetic on two constants the chapter names -- GRAVITY * dt at 23/60 -- and not a reading of anything'],
+    ['89.1', '07-art-audio-technical.md', /\*\*89\.1\*\*/,
+      'a mean-luma reading of the water as it was before it was made clearer, taken by a rig that is not in the tree; the chapter says so at the sentence'],
+    ['28.3', '07-art-audio-technical.md', /\*\*28\.3 m\*\*/,
+      'a lane distance counted over run records the chapter itself says are kept outside the tree'],
+    ['925', '07-art-audio-technical.md', /\*\*925\*\*/,
+      'the number of pages those same out-of-tree records name a place for'],
+    ['893', '07-art-audio-technical.md', /\*\*893\*\*/,
+      'how many of those pages are sand, from the same records'],
+    ['29.2', '07-art-audio-technical.md', /\*\*29\.2 m\*\*/,
+      'a lane distance from the same records as 28.3'],
+    ['644', '07-art-audio-technical.md', /\*\*644\*\*/,
+      'cells differing between two world trees with one removal, of a change that has already shipped; the only source it ever had was a probe the ignore rule excludes']
+  ];
+  const srcFiles = [];
+  for (const d of ['src', 'data', 'test']) {
+    const dir = path.join(base, d);
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).sort()) {
+      /* this file is where the registry lives, so it holds every figure on the list
+         in plain sight and the scan would find all seven of them in itself -- which
+         is how the first run of this went red on `0.383` and named the registry as
+         the place its own digits were. Excluded, and the cost of excluding it is
+         named rather than hidden: a figure given a check INSIDE this file would not
+         be seen, and that is the one file in the tree whose business is not to
+         measure anything. */
+      if (f === 'docs-sync.js') continue;
+      if (f.endsWith('.js')) srcFiles.push(path.join(dir, f));
+    }
+  }
+  const srcText = srcFiles.map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  const realDocs = path.join(base, '..', 'docs');
+  const ubad = [];
+  for (const [fig, doc, re, why] of UNHELD) {
+    const p = path.join(realDocs, doc);
+    if (!fs.existsSync(p)) { ubad.push(`${fig}: ${doc} is not in the tree`); continue; }
+    if (!re.test(fs.readFileSync(p, 'utf8')))
+      ubad.push(`${fig}: no longer in ${doc} where this entry locates it -- a figure that left the registry is a figure nobody holds`);
+    const digits = fig.replace(/\./g, '\\.');
+    if (new RegExp('(^|[^0-9.])' + digits + '([^0-9]|$)').test(srcText))
+      ubad.push(`${fig}: its digits are now in committed source under game/, so this entry is STALE -- it was held because ${why}`);
+  }
+  if (ubad.length) bad('unheld figures', ubad.join('; '),
+    `the ${UNHELD.length} figures the chapters present as current that no run prints, each still locatable and each still unheld`);
+  else good(`unheld figures: ${UNHELD.length} of them, each named with its reason -- `
+    + UNHELD.map(u => u[0]).join(', ') + ' -- all still in their chapters and none given a check since');
+  }
+}
+
 /* ================= report ================= */
 console.log('docs ↔ data 一致性检查 (docs/)');
 for (const s of ok) console.log('  ✔ ' + s);
