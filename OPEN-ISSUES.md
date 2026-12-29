@@ -2790,6 +2790,43 @@ held by coincidence, and the coincidence ends when the logs change.** A figure o
 whatever happens to be in `/tmp` is not held. The registry this item asks for has to name the STEP,
 because a step's record is the same whether or not some other step happened to print a 249.
 
+**And the water-light sentence turned out to be six figures, not two -- the scan was understating
+it by half.** docs/07 gives three looks at noon under a six-metre shelf: looking down **+69.3** at
+mean **49.6**, looking up at the sunlit skin **+155.2** at mean **89.1**, and on a bed 9 m down
+**+60.1** at mean **45.9**. The scan flagged the last two means and nothing else. **Not one of the
+six is in any source file in `game/` or `tools/`** -- checked each one. Three of them (`69.3`,
+`49.6`, `60.1`) were passing the scan because those digits happen to sit in the play log for
+unrelated reasons, which is the same coincidence this item recorded an hour earlier over `249`.
+
+**What IS in the tree measures the same two quantities and prints different ones.**
+`lensSeesTheWater` in `game/test/play.js` computes `blueMinusRed` and `meanLum` per pixel at
+`DAY_LEN * 12/24` -- the same hour -- and its three readings are not the chapter's three looks:
+
+  - the shelf is **ONE** block of water over a bed with the lake running away for eight, not a
+    six-metre shelf;
+  - the deep column is **THREE** blocks, not nine;
+  - and its second reading is a control with the lens **ABOVE** the surface, not a look down at all.
+
+What it prints today: **125.9** at mean **106** for the lens half a metre under the surface turned
+toward the sun, **10.8** at **100.6** for the level control above it, **131.1** at **83.4** for
+first person on the bed of deep water.
+
+**So the chapter's six are readings of a rig that is not here, and of an older water.** Both halves
+matter and neither can be undone by re-pinning: this chapter's own ledger already records that the
+lake was made clearer and that "the chapter's numbers moved with it", so these six predate a change
+to the thing they measure; and the rig that took them is not in the tree, so there is no way to ask
+it again. **Re-pinning them to `lensSeesTheWater` would be wrong**, because the setups do not
+correspond -- a one-block shelf is not a six-metre shelf and a control above the water is not a look
+down at a floor -- and choosing either explanation alone would put a number in the chapter for a
+claim nobody can check.
+
+**What was done instead, and it is the weaker of the two available repairs.** The chapter now says,
+at the sentence, that none of the six is held by anything in the tree, names the step that measures
+the same quantities, gives the three depths and the one mismatch of direction, and prints what that
+step reads today -- so a reader is no longer told six figures that look current. The figures stay,
+marked. Striking them would be cleaner and would destroy the only record of what the water read
+before it was made clearer, which is information the chapter's own history depends on.
+
 **The cause of the move is not claimed, and that is deliberate.** `249` was written at `ad9af5a`,
 which is 190 commits before the frog's hind leg was re-carved, and the leg is a plausible candidate
 -- but `MODEL_W` is built from `parts[0]` alone, the trunk, and the re-carve touched the thigh,
