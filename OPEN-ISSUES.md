@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **5 partly closed**: **2, 25, 28, 36, 51**. **1 record**: **53**. **47 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **45** the figure-audit method, kept so the next round does not rebuild it. **4 partly closed**: **2, 25, 28, 36**. **1 record**: **53**. **48 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -3290,7 +3290,7 @@ The instruments are `tools/signalscan-probe.js` (the sweep), `tools/movesnap-pro
 (the attribution), `tools/formspeed-probe.js` (the worn forms) and
 `tools/hoptilt-probe.js` (the hop), kept out of the tree by the rule in `.gitignore`.
 
-## 51. The eye works and was used: what the animals actually look like on the frame, and what it could not settle (partly closed -- the capability is confirmed; the turtle's read is not)
+## 51. The eye works and was used: what the animals actually look like on the frame, and what it could not settle (closed -- the turtle has been looked at and the reason its read fails is now a number: 24 levels of value against 46 of contrast, which is item 14's art direction and not this one's)
 
 Every round of this project has ended with the same honest gap: all the conclusions are
 read off matrices and angles, and none of them have been looked at. That is now half
@@ -3325,6 +3325,47 @@ still is still being drawn differently frame to frame. That is the idle part on 
 clock (`nod` at `sin(t*1.9)`, and the idle ride), which is what the chapter says it
 should be, so it is a confirmation rather than a defect. It is recorded because it is
 the kind of thing that would otherwise be re-investigated.
+
+**The turtle has now been looked at properly, and the answer is more precise than either this
+entry's impression or item 74's claim -- and it is a correction to something written here.**
+
+`strip-turtleflip-side-16` was cropped to the animal, brightened, and looked at. What reads: the
+carapace, as a low wide dome with plate seams running across it, and a pale strip under it. What does
+not: **the head does not read as a head, and the flippers read as flat slabs lying on the grass** --
+the largest of them a rectangle standing at an angle, indistinguishable at this bearing from a board
+on the ground. So neither "I could not confidently identify it as a sea turtle" (this entry) nor "the
+animal reads as a turtle on grass" (item 74) is the right sentence. **The shell reads and the limbs
+do not**, and that is a different claim from either.
+
+**And the reason is value, not carving -- measured.** Nine points sampled off that frame: the grass
+the animal stands on reads luminance **93.0**, and the nine points on the animal span **36.8** to
+**60.6**. So the animal is about HALF as dark as the ground under it, and everything carved on it --
+the dome, the plate seams, the pale leading edge at `#8e9a72`, the plastron -- lives inside a band
+about **24 levels** wide out of 255. The outline reads because it is a boundary against bright grass;
+nothing internal can read, because there is no value range for it to read in. That is what item 74
+recorded in words ("closer to a silhouette than to a lit animal") and what this entry had as an
+impression, and it is now a number.
+
+**Which routes it, and routing it is the whole of what this round can honestly do.** Item 74 says the
+palette is "the palette a sea turtle's shell is given, the bodies it was authored for are in open
+water where that dark is what water does to it", and that changing it "would be a decision about what
+the animal is for". Item 14 is the open one about a body inside a frame whose every pixel is the same
+colour family as the body, and says a bound on it "would be an art direction nobody has chosen yet".
+**Both are right and neither is mine to decide**, so the measurement is recorded and the decision is
+left where it belongs. What is NEW here is that the gap is now priced: it is not "the model needs
+more detail" -- item 52 already gave the shell fifteen plan stations and a dome and it works -- it is
+that **24 levels of value cannot carry a shape that 46 levels of contrast are standing against**.
+
+**One measurement attempt that did not work, recorded so it is not retried blind.** The obvious
+instrument -- difference two adjacent frames of a strip, since the lens is fixed and the world is
+static, so whatever moved IS the animal -- is contaminated twice over. The frame carries a HUD with
+text, a slot bar, buttons and a minimap whose creature dots move, and the first version of it put
+white text in the denominator and reported a dark animal as 19% darker than the frame while it is
+half as dark as the grass. Identifying the ground by its own most common colour fixes the
+denominator (the turtle then reads 26% darker than the frame, internal sd 27.0), but the mask still
+reaches a luminance of 242 that nothing on the animal accounts for, so **its extremes are not used
+for anything above**. And it cannot measure a hopper at all: frames 6 and 7 of `frogflip` are two of
+its near-still pairs and **122** pixels moved between them, which is not an animal.
 
 **What is still not settled, and cannot be by a still.** Item 50's question -- whether
 0.5411 rad of wing in one frame reads as a flipper blurring or as a flipper working --
@@ -4803,7 +4844,9 @@ through a body WEARING the animal. It is now looked at. It walks: **3.24 m over 
 filmed on. What the frame shows is a domed carapace with its plate stations running across it
 and **no crease grid in it** -- item 52's re-carve, confirmed from an angle nobody had looked
 from -- the head standing out of the front, and the two wings sweeping while the shell stays
-level. The animal reads as a turtle on grass.
+level. **"The animal reads as a turtle on grass" was this entry's own sentence, and looking at the
+frame it names does not support it -- see item 51, which measured why. The SHELL reads; the limbs do
+not, and the reason is value rather than carving.**
 
 **And the water film confirms 65 from a lens it did not use.** 5.1 m/s against the row's swim
 speed of 6.4, domed shell, head out of the front with its eye at the side, flippers rowing,
