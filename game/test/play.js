@@ -19641,9 +19641,42 @@ What was measured before any of this was fixed, over 180 frames of walking
         bodyPx: px, tall: rhi - rlo + 1, frameShare: +((rhi - rlo + 1) / Hd).toFixed(3),
         readsPct: +(100 * reads / Math.max(1, px)).toFixed(1),
         contrast: +((sumBody - sumBehind) / Math.max(1, px)).toFixed(1),
-        innerEdges: edges };
+        innerEdges: edges,
+        /* The same count over the size of the body, because `innerEdges` on its
+           own does not compare bodies: the turtle owns 38,968 pixels here against
+           the frog's 6,161 and the person's 3,136, so it collects five times the
+           frog's edges simply by being five times the picture, and read raw it
+           looks like the body with the MOST internal detail in the valley.
+           Divided by its own pixels the order reverses and agrees with what
+           item 51 measured by eye off a screenshot. The two instruments are not
+           measuring the same thing and are not claimed to be: `innerEdges` per
+           thousand counts how many adjacent pairs of the body's own pixels cross
+           six levels, while item 51's figure is the total range the body spans,
+           and a 13-level range can still cross six levels several times if the
+           steps in it are sharp. What they agree on is the direction. */
+        innerPerK: +(1000 * edges / Math.max(1, px)).toFixed(1) };
     };
-    const human = read(null), frog = read('frogpear');
+    /* The turtle is read here and NOT bounded, which is the same treatment
+       `readsPct` and `contrast` already get two fields down: this step bounds
+       what a body has to hold (its pixels, its height, its joints, that it reads
+       against the world at all) and reports what the valley's content makes of
+       it. Item 14 is the open one about a body inside a frame whose every pixel
+       is the same colour family as the body, and a bound on it "would be an art
+       direction nobody has chosen yet" -- so the third body's numbers are printed
+       beside the other two for that decision to be made against, and nothing here
+       goes red on any of them.
+
+       It is worth saying what this reading is for, because the alternative was
+       tried and failed. Item 51 measured the turtle by picking points off a
+       screenshot with the eye, and the mask below has been in this file the whole
+       time: render the body, render the same frame with the body's meshes left
+       out, and whatever differs IS the body -- no eye, no guess about which
+       pixels are the animal, and `innerEdges` is precisely the quantity item 51's
+       claim is about, how much of the model's own colour difference survives the
+       distance. The hand-picked reading said the turtle spends 13.4 levels of
+       value where the frog spends 60.2; this is the instrument that can ask the
+       same question of every pixel instead of seven. */
+    const human = read(null), frog = read('frogpear'), turtle = read('turtlemelon');
     /* the page and the body go back exactly as they were found: this step runs in
        the middle of a page that other steps then read */
     for (const k of ['x', 'y', 'z', 'vx', 'vy', 'vz', 'yaw', 'pitch', 'form', 'formT', 'formMax',
@@ -19652,7 +19685,7 @@ What was measured before any of this was fixed, over 180 frames of walking
     g.mode = was.mode; g.time = was.time; g.thirdPerson = was.tp;
     g.cam.d = was.camD; g.cam.fov = was.camFov; g.camReady = was.camReady;
     g._camFrame = was.frame; g._lens = was.lens;
-    return { frame: Wd + 'x' + Hd, lawShare: +N.CAM.share.toFixed(4), human, frog };
+    return { frame: Wd + 'x' + Hd, lawShare: +N.CAM.share.toFixed(4), human, frog, turtle };
   });
   check('the lens the game holds for a person is the shot every frame number in the docs is counted off',
     !film.human.error && film.human.fov === 84 && film.human.d > 5.4 && film.human.d < 5.7 &&
@@ -19667,6 +19700,23 @@ What was measured before any of this was fixed, over 180 frames of walking
     !film.human.drawn.nan && !film.frog.drawn.nan && film.frog.drawn.body >= 6 &&
     film.frog.drawn.out === film.frog.drawn.body && film.human.drawn.tris > 50000 &&
     film.frog.drawn.tris > 50000, film);
+  /* The turtle's reading is guarded and not bounded. What is guarded is that the
+     reading exists at all -- a mask over an empty frame reports a body of no
+     pixels and every figure below it is then arithmetic on nothing, which is the
+     failure this step already hit once and wrote up in its own comment (a patch
+     of R.drawMesh restored before the grab rather than across it, and the two
+     frames agreeing to the pixel for three runs). What is NOT guarded is any of
+     the three numbers the turtle brings back, and that is deliberate: its
+     `contrast` is -54.9 against the frog's -24.6 and the person's -25.8, and its
+     `innerPerK` is the lowest of the three at 156.1 against 202.6 and 265.6,
+     which is the shape item 51 measured by eye and item 14 leaves open as art
+     direction. A bound here would be deciding that for whoever picks the palette.
+     The pixel floor is 3000 against a reading of 38,968, an order of magnitude of
+     margin, because the point is existence and not quality. */
+  check('the third body is read out of a real frame too: the turtle owns pixels, its matrices are finite, and its meshes were really left out of the second render',
+    !film.turtle.error && film.turtle.bodyPx >= 3000 && film.turtle.tall >= 60 &&
+    film.turtle.drawn.body >= 6 && film.turtle.drawn.nan === 0 &&
+    film.turtle.drawn.out === film.turtle.drawn.body, film);
 
   /* A body has to hide what stands behind it. What the inside-out winding cost
      here was not a missing triangle: it was the depth of the surface. The near

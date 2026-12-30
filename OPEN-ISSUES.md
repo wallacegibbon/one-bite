@@ -494,13 +494,29 @@ notices a person and runs from one.
 
 The frame step `69bac02` added reports, beside the pixels it bounds, two numbers
 it does not bound: `readsPct`, the share of the body's own pixels whose luminance
-differs from what was behind them by twelve or more (bounded at 60, and the
-clearing answers 72.3 for a person and 78.0 for the animal), and `contrast`, the
-signed mean of that same difference -- **−13.6** and **−7.2** at that spot: the
-body is darker than its surroundings by less than eight levels of two hundred and
-fifty-five. Both pass every check. The second number is the one a player meets: a
-body the right size, holding its joints, inside a frame whose every pixel is the
-same colour family as the body.
+differs from what was behind them by twelve or more (bounded at 60), and `contrast`, the
+signed mean of that same difference. Both pass every check.
+
+**Those four figures were re-pinned this round, because what this entry quoted was not what the tree
+prints.** It read "the clearing answers 72.3 for a person and 78.0 for the animal" and "**−13.6** and
+**−7.2** at that spot: the body is darker than its surroundings by less than eight levels of two
+hundred and fifty-five". The step prints **89.3** for the person and **90.8** for the animal, and
+contrast **−25.8** and **−24.6** -- more than three times the separation claimed, on both bodies, and
+the bound is 60 so both clear it by a wide margin rather than by the two points the old figures left.
+Two runs of the step printed identical figures, so this is not run-to-run spread. **What moved those
+numbers is not established and is not claimed**: the step's clearing is chosen by a scan of the world
+for open ground, so a change anywhere in the valley can move the spot, and the spot moved here -- the
+clearing both bodies now stand in is `[122.5, 23, 82.5]`.
+
+**And the step now reads a third body, which is the half of this entry that was missing.** The turtle
+is filmed at the same clearing and answers `readsPct` **89.6** and `contrast` **−54.9**. Read against
+the two above, that says the turtle is NOT the body that fails to separate from its surroundings -- it
+is the one that separates best -- and the entry's sentence "a body the right size, holding its joints,
+inside a frame whose every pixel is the same colour family as the body" is a sentence about the frog and
+the person, not about the turtle. Item 51 has the full reading and what the turtle's real problem is.
+
+The second number is the one a player meets, and it is reported for all three and bounded for none,
+because a bound on it would be an art direction nobody has chosen yet.
 
 The same flatness is not only grass. At the default hour the first metres of
 Mirrorlake are a single blue gradient with no bed, no plants and no light in the
@@ -3347,7 +3363,7 @@ The instruments are `tools/signalscan-probe.js` (the sweep), `tools/movesnap-pro
 (the attribution), `tools/formspeed-probe.js` (the worn forms) and
 `tools/hoptilt-probe.js` (the hop), kept out of the tree by the rule in `.gitignore`.
 
-## 51. The eye works and was used: what the animals actually look like on the frame, and what it could not settle (closed -- the turtle has been looked at and the reason its read fails is now a number: 24 levels of value against 46 of contrast, which is item 14's art direction and not this one's)
+## 51. The eye works and was used: what the animals actually look like on the frame, and what it could not settle (closed -- all three bodies measured two ways now, and the turtle turns out to be the most conspicuous body in the valley and the one with least going on inside it: 89.6 of its pixels read against the world, 156.1 internal edges per thousand against 202.6 and 265.6, which is item 14's art direction and not this one's)
 
 Every round of this project has ended with the same honest gap: all the conclusions are
 read off matrices and angles, and none of them have been looked at. That is now half
@@ -3394,14 +3410,23 @@ on the ground. So neither "I could not confidently identify it as a sea turtle" 
 animal reads as a turtle on grass" (item 74) is the right sentence. **The shell reads and the limbs
 do not**, and that is a different claim from either.
 
-**And the reason is value, not carving -- measured.** Nine points sampled off that frame: the grass
-the animal stands on reads luminance **93.0**, and the nine points on the animal span **36.8** to
-**60.6**. So the animal is about HALF as dark as the ground under it, and everything carved on it --
-the dome, the plate seams, the pale leading edge at `#8e9a72`, the plastron -- lives inside a band
-about **24 levels** wide out of 255. The outline reads because it is a boundary against bright grass;
-nothing internal can read, because there is no value range for it to read in. That is what item 74
-recorded in words ("closer to a silhouette than to a lit animal") and what this entry had as an
-impression, and it is now a number.
+**And the reason is value, not carving -- measured.** Points sampled off that frame: the grass the
+animal stands on reads luminance **93.0**, and the points on the animal span **37.9** to **51.4** for a
+mean of **44.4**. So the animal sits **48.6 levels** below the ground under it -- a little over half as
+dark -- and everything carved on it, the dome, the plate seams, the pale leading edge at `#8e9a72`, the
+plastron, lives inside a band **13.4 levels** wide out of 255. The outline reads because it is a
+boundary against bright grass; nothing internal can read, because there is no value range for it to
+read in. That is what item 74 recorded in words ("closer to a silhouette than to a lit animal") and
+what this entry had as an impression, and it is now a number.
+
+**Those seven points are the ones that survived being marked, and the first nine did not.** This
+entry first read nine points spanning 36.8 to 60.6 and drew a band of 24 levels from them. Checking
+them meant drawing a cross at each coordinate on an unbrightened copy of the frame and looking at
+where the cross landed, and **two of the nine were not the turtle**: one was a patch of pale ground
+showing between its legs at luminance **95.1** -- BRIGHTER than the grass the animal is against, and
+alone enough to stretch the band from 13.4 to 24. The correction makes this entry's claim stronger
+rather than weaker, and the figures above are the marked ones. The habit this installs is the useful
+part: a point chosen by eye is a hypothesis until a cross has been drawn on it.
 
 **Which routes it, and routing it is the whole of what this round can honestly do.** Item 74 says the
 palette is "the palette a sea turtle's shell is given, the bodies it was authored for are in open
@@ -3411,7 +3436,7 @@ colour family as the body, and says a bound on it "would be an art direction nob
 **Both are right and neither is mine to decide**, so the measurement is recorded and the decision is
 left where it belongs. What is NEW here is that the gap is now priced: it is not "the model needs
 more detail" -- item 52 already gave the shell fifteen plan stations and a dome and it works -- it is
-that **24 levels of value cannot carry a shape that 46 levels of contrast are standing against**.
+that **13.4 levels of value cannot carry a shape that 48.6 levels of contrast are standing against**.
 
 **One measurement attempt that did not work, recorded so it is not retried blind.** The obvious
 instrument -- difference two adjacent frames of a strip, since the lens is fixed and the world is
@@ -3424,22 +3449,135 @@ reaches a luminance of 242 that nothing on the animal accounts for, so **its ext
 for anything above**. And it cannot measure a hopper at all: frames 6 and 7 of `frogflip` are two of
 its near-still pairs and **122** pixels moved between them, which is not an animal.
 
-**And the frame-difference instrument does not isolate the animal at all, which is why the question is
-still open for the other two bodies.** The obvious fix for the hopper's near-still frames is to pick the
-pair that moves most instead of a fixed one, and that was done: `frogflip` moves most between frames 38
-and 39 (**52,493** px), `humanflip` between 19 and 20 (**12,522**), `turtleflip` between 25 and 26
-(**41,340**). Restricted to the bounding box of what moved, all three boxes came out **1280 pixels wide
--- the full width of the frame**. So whatever changes between adjacent frames is not the animal; it
-reaches edge to edge, and the "ground" that comparison was made against was the whole frame rather than
-the ground the body stands on. The ratios it produces -- frog 0.885, human 0.889, turtle 0.861 against
-the frame -- are **not recorded as findings**, because they do not measure the thing this item is about.
+**And the frame-difference instrument does not isolate the animal at all -- which is a fact about that
+instrument, and NOT about masks in general, a distinction this entry got wrong for a round.** The
+obvious fix for the hopper's near-still frames is to pick the pair that moves most instead of a fixed
+one, and that was done: `frogflip` moves most between frames 38 and 39 (**52,493** px), `humanflip`
+between 19 and 20 (**12,522**), `turtleflip` between 25 and 26 (**41,340**). Restricted to the bounding
+box of what moved, all three boxes came out **1280 pixels wide -- the full width of the frame**. So
+whatever changes between adjacent frames is not the animal; it reaches edge to edge, and the "ground"
+that comparison was made against was the whole frame rather than the ground the body stands on. The
+ratios it produces -- frog 0.885, human 0.889, turtle 0.861 against the frame -- are **not recorded as
+findings**, because they do not measure the thing this item is about. Differencing two frames of a film
+asks what MOVED between them; the rig below asks what the body IS by taking it out of the picture. The
+first has no answer, the second is exact, and the second has been in `game/test/play.js` the whole time.
 
-**What still stands is the turtle's, and the difference in method is the whole reason.** That one was
-nine points chosen by eye from a frame that was cropped, brightened and looked at: grass **93.0**, the
-animal's parts spanning **36.8** to **60.6**. Looking located the points and the numbers came from the
-file. A mask cannot do the first half, and until something can say which pixels are the animal without
-a human eye on the frame, **the frog's and the person's readability are unmeasured** -- not measured and
-fine, not measured and bad. Unmeasured.
+**What stands from the eye work is the turtle's, and the difference in method is the whole reason.**
+Those were points chosen by eye from a frame that was cropped, brightened and looked at, and looking
+located them while the numbers came from the file.
+
+**All three bodies have now been measured that way, and the result splits the question in two.**
+
+  frog    `strip-frogflip-side-38`   body mean **83.7** over grass **99.8** -> **16.1%** darker, gap **16.0** levels; internal spread **60.2**
+  turtle  `strip-turtleflip-side-18` body mean **44.4** over grass **93.0** -> **52.3%** darker, gap **48.6** levels; internal spread **13.4**
+  person  `strip-humanflip-side-19`  body mean **68.3** over grass **93.0** -> **26.5%** darker, gap **24.7** levels; internal spread **72.4**
+
+So the frog and the person are within eight levels of each other on how far they sit below their
+ground, and the turtle sits **three times** as far below its own. And on the axis that decides whether
+anything internal can read -- the range of value the body itself uses -- the turtle spends **13.4**
+levels where the frog spends **60.2** and the person **72.4**: a fifth and a sixth of what the other
+two spend. **The turtle is the only animal here whose carving has nowhere to happen.**
+
+**But "sits furthest from its ground" is not the same as "hard to read", and the entry had been using
+the two as though they were.** A body 48 levels away from its ground is CONSPICUOUS, not hidden -- and
+the mask below measures exactly that with `readsPct`, where the turtle answers **89.6** against the
+frog's 90.8 and the person's 89.3. The turtle is the easiest of the three to notice and the hardest of
+the three to make out. Those are not in tension; the first is what makes the second matter, because a
+shape that jumps out of the ground and resolves into nothing is worse than one that does neither.
+
+**One comparison that is not apples to apples, stated rather than smoothed over.** The frog and the
+turtle were filmed on open grass; the person was filmed in the woods, where the body is against a tree
+trunk reading **47.5** rather than against grass. Measured against that trunk the person is **43.6%
+BRIGHTER**, a gap of **20.7** levels the other way -- which is most of why a person is easy to pick out
+in a wood and a turtle is not, and it means the person's grass figure is the fair one to compare on
+while the trunk figure is the fair one to explain the frame.
+
+**The method, and the three things it got wrong before it got right.** Crop, brighten, LOOK, choose
+the points by eye, take the numbers from the file -- and then **draw a cross at every chosen coordinate
+on an unbrightened copy and look again**, because the first pass put points on the wrong thing in all
+three frames: sky above the frog's back at **123.8** (rgb 104,128,140 -- blue-grey, which is how it
+gave itself away), a dark shape at the frog's left edge that is background and not body, and pale dirt
+showing between the turtle's legs at **95.1**, BRIGHTER than the grass the animal stands on. A point
+chosen by eye is a hypothesis until a cross has been drawn on it. Three automated attempts to replace
+the looking outright failed first: fixed frame pairs, most-moving frame pairs, and a HUD-excluded mask
+all came back with a bounding box the full width of the frame, because something changes edge to edge
+between adjacent frames. The likely cause is that the world clock advances between frames and the light
+moves with it, but **that was not established and is not claimed**.
+
+**And one hazard in the frames themselves that nothing above would have caught without luck.**
+`game/css/ui.css` draws `#crosshair` as an 18px ring with a 2px centre dot at `left:50%; top:50%`,
+composited OVER the world, and in all three strips the animal walks through frame centre -- the ring is
+visibly on the frog's back and on the person's torso in the frames above. An eye-chosen point near the
+middle of a frame can therefore be measuring the interface. The probe now rejects any point within 14px
+of centre rather than trusting it. It is worth being exact about what did and did not happen here: an
+earlier draft of this entry reported a "pale patch at 122.2" and it was suspected of being the
+crosshair, but the marked re-check puts **121.5** on the frog's lit foot, a real part of the animal --
+so the suspicion was wrong, the hazard was real, and only drawing the crosses told them apart.
+
+**The eye readings cannot be held by a check, and that is a fact about the tree rather than an excuse.**
+`.shots/` is in `.gitignore` and **zero frames are committed**, so the evidence those numbers cite does
+not exist in the repository and no run could reproduce them. The frames can be regenerated --
+`game/test/shots.js` is committed and boots the page -- but what they would have to be regenerated for
+is gone: no check can point at a committed PNG and sample it.
+
+**And the sentence that used to sit here, saying no instrument could say which pixels are the animal
+without an eye, was false -- the rig has been in the tree the whole time.** It is
+`theAnimalIsFilmedAtTheSizeTheBodyIs` in `game/test/play.js`: it renders the frame with the body, then
+renders the SAME frame again with the body's own meshes left out of `R.drawMesh`, and whatever differs
+between the two frames **is** the body. No eye, no guess, no threshold on colour, and it takes a form id
+so it reads any animal rather than the one the page happened to be wearing. It has been reporting
+`readsPct`, `contrast` and `innerEdges` all along and bounding the first two of those nowhere, because
+item 14 is right that a bound on them is art direction. What it had never done is read a third body, and
+what nobody had noticed is that `innerEdges` is not comparable across bodies of different sizes at all.
+
+**So the turtle has now been read by the mask, and the reading reverses half of what this entry said.**
+The step reads all three at one clearing, and two runs of it printed identical figures:
+
+  person  3,136 px of body   readsPct **89.3**   contrast **-25.8**   innerEdges 833    innerPerK **265.6**
+  frog    6,161 px of body   readsPct **90.8**   contrast **-24.6**   innerEdges 1,248  innerPerK **202.6**
+  turtle  38,968 px of body  readsPct **89.6**   contrast **-54.9**   innerEdges 6,082  innerPerK **156.1**
+
+**The turtle reads against the world exactly as well as the other two.** 89.6 against 90.8 and 89.3 --
+inside two points of each other, and the bound the step already holds is 60. So "the turtle is hard to
+read" is not true in the sense a player meets first: it is not hard to FIND, it stands out of its ground
+better than either of the others does. That is a real correction to how this entry and item 14 have been
+phrasing it, and it narrows the question to the one this entry was always about -- not separation from
+the world, but what survives inside the silhouette.
+
+**`contrast` -54.9 corroborates the eye measurement's 48.6 levels, and the two are not the same
+quantity so the agreement is directional rather than exact.** One is the mean difference over every
+pixel the mask owns, the other seven hand-picked points against four hand-picked patches of grass; they
+were taken at different places, on different frames, at different times of day, and they point the same
+way by a wide margin.
+
+**And `innerEdges` is a trap read raw, which is why `innerPerK` now exists.** The turtle owns 38,968
+pixels against the frog's 6,161 and the person's 3,136, so it collects five times the frog's internal
+edges purely by being five times the picture: raw, it looks like the body with the MOST carving in the
+valley at 6,082. Divided by the pixels it owns, the order reverses and lands at **156.1** against 202.6
+and 265.6 -- the least internal detail per pixel of the three, which is the direction the eye measurement
+found by a different route. **The two instruments are not measuring the same thing and are not claimed
+to be**: `innerPerK` counts how many adjacent pairs of a body's own pixels cross six levels, while the
+eye figure is the total range the body spans, and a 13-level range can still cross six levels several
+times if its steps are sharp. What they agree on is which body has least going on inside.
+
+**The guard, and the fault it was proved against.** The turtle's reading is guarded and not bounded: no
+bound on `contrast`, `readsPct` or `innerPerK`, for the reason above, and a floor of 3,000 pixels
+against a reading of 38,968 because the point is that a mask exists and not that it is good. The fault
+it was proved against is the one this step's own comment already records -- the second render not really
+leaving the body out, which made the two frames agree to the pixel -- planted by dropping one `return`:
+the run went to exit 1 with four checks red and the turtle among them, reporting `bodyPx: 0` and
+`innerEdges: 0`.
+
+**The eye coordinates, kept because the eye reading is still the only one that measures RANGE.**
+Full-frame pixels, `x y`, on the frame named above. Frog, animal: 620 357 / 602 376 / 695 345 / 695 365 /
+615 405 / 667 400 / 690 412; frog, grass: 433 513 / 500 540 / 560 500 / 727 450. Turtle, animal: 513 320 /
+513 350 / 563 377 / 503 377 / 480 427 / 430 433 / 613 460; turtle, grass: 250 600 / 400 620 / 1000 560 /
+1100 600. Person, animal: 640 298 / 634 316 / 640 336 / 620 356 / 644 388 / 620 414 / 656 410; person,
+trunk: 690 340 / 700 400; person, grass: 580 430 / 680 432. Luminance is Rec.709 weighted, `0.2126R +
+0.7152G + 0.0722B`. What is NOT claimed is that re-filming the same strip lands on the same scene:
+whether the strip's ground and light are pinned tightly enough for that was not established here, and a
+re-film that missed would need its points re-marked -- which is the step that caught the wrong ones
+anyway.
 
 **What is still not settled, and cannot be by a still.** Item 50's question -- whether
 0.5411 rad of wing in one frame reads as a flipper blurring or as a flipper working --
