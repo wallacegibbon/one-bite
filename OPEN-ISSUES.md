@@ -3424,6 +3424,23 @@ reaches a luminance of 242 that nothing on the animal accounts for, so **its ext
 for anything above**. And it cannot measure a hopper at all: frames 6 and 7 of `frogflip` are two of
 its near-still pairs and **122** pixels moved between them, which is not an animal.
 
+**And the frame-difference instrument does not isolate the animal at all, which is why the question is
+still open for the other two bodies.** The obvious fix for the hopper's near-still frames is to pick the
+pair that moves most instead of a fixed one, and that was done: `frogflip` moves most between frames 38
+and 39 (**52,493** px), `humanflip` between 19 and 20 (**12,522**), `turtleflip` between 25 and 26
+(**41,340**). Restricted to the bounding box of what moved, all three boxes came out **1280 pixels wide
+-- the full width of the frame**. So whatever changes between adjacent frames is not the animal; it
+reaches edge to edge, and the "ground" that comparison was made against was the whole frame rather than
+the ground the body stands on. The ratios it produces -- frog 0.885, human 0.889, turtle 0.861 against
+the frame -- are **not recorded as findings**, because they do not measure the thing this item is about.
+
+**What still stands is the turtle's, and the difference in method is the whole reason.** That one was
+nine points chosen by eye from a frame that was cropped, brightened and looked at: grass **93.0**, the
+animal's parts spanning **36.8** to **60.6**. Looking located the points and the numbers came from the
+file. A mask cannot do the first half, and until something can say which pixels are the animal without
+a human eye on the frame, **the frog's and the person's readability are unmeasured** -- not measured and
+fine, not measured and bad. Unmeasured.
+
 **What is still not settled, and cannot be by a still.** Item 50's question -- whether
 0.5411 rad of wing in one frame reads as a flipper blurring or as a flipper working --
 is a question about motion, and a still frame cannot answer it. What a sequence can do
