@@ -2083,7 +2083,11 @@ const { boot } = require('./harness');
       for (const hr of [17.5, 18, 18.5, 6]) dusk[v.name][hr] = look(v, hr, 4);
     }
     const amb = {};
-    for (const hr of [13, 16, 18, 20, 0]) {
+    /* 08 is here because docs/07 states the sky's light as "[0,0,0] from 08:00
+       through 16:00", and a sentence that names an hour no run samples is a
+       claim about a boundary nobody checked. The two ends of a stated range have
+       to be inside it, so both 8 and 16 are read and both are held. */
+    for (const hr of [8, 13, 16, 18, 20, 0]) {
       g.time = N.DAY_LEN * (hr / 24); g.updateEnv();
       amb[hr] = g.env.ambient.map(x => +x.toFixed(4));
     }
@@ -2098,7 +2102,8 @@ const { boot } = require('./harness');
       worstRatio: Math.min(...views.map(v => out[v.name].night.geoMin / out[v.name].night.skyMean)) };
   });
   check('the light of the sky on the ground is zero while the sun still lights the ground',
-    nightfall.amb[13].every(x => x === 0) && nightfall.amb[16].every(x => x === 0), nightfall.amb);
+    nightfall.amb[8].every(x => x === 0) && nightfall.amb[13].every(x => x === 0) &&
+    nightfall.amb[16].every(x => x === 0), nightfall.amb);
   check('and it is there at 18:00, the hour the clock calls night, in the dusk sky\'s own warm',
     nightfall.amb[18][0] > 0.1 && nightfall.amb[18][0] > nightfall.amb[18][2], nightfall.amb);
   check('and it is there once the sun is properly down, and it is the blue of the sky',
