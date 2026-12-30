@@ -3554,11 +3554,38 @@ way by a wide margin.
 pixels against the frog's 6,161 and the person's 3,136, so it collects five times the frog's internal
 edges purely by being five times the picture: raw, it looks like the body with the MOST carving in the
 valley at 6,082. Divided by the pixels it owns, the order reverses and lands at **156.1** against 202.6
-and 265.6 -- the least internal detail per pixel of the three, which is the direction the eye measurement
-found by a different route. **The two instruments are not measuring the same thing and are not claimed
-to be**: `innerPerK` counts how many adjacent pairs of a body's own pixels cross six levels, while the
-eye figure is the total range the body spans, and a 13-level range can still cross six levels several
-times if its steps are sharp. What they agree on is which body has least going on inside.
+and 265.6 -- the least internal detail per pixel of the three.
+
+**The step now also reports the range of value each body actually occupies on screen, which is the
+quantity this entry wanted all along, measured over every pixel instead of seven.** `bodyP10`/`bodyP90`
+are the tenth and ninetieth percentile luminance of the masked pixels -- percentiles and not extremes,
+because a body's outermost pixels are blends of body and ground and one of them would set the range on
+its own:
+
+  person  band **90.3** levels   (22.6 to 112.9)
+  frog    band **47.5** levels   (60.2 to 107.6)
+  turtle  band **34.9** levels   (30.9 to 65.9)
+
+**And this corrects the eye figure rather than merely agreeing with it.** Seven hand-picked points put
+the turtle's band at 13.4 levels; every one of its 38,968 pixels puts it at **34.9**. The eye sample
+UNDERSTATED the turtle by more than a factor of two, because seven points landed on the shell's dark
+flank and missed the lighter parts the body does carry -- the palette in `models.js` runs from `#1c1a12`
+(the eyes) to `#c8c39a` (the beak and horn), a spread of **167.3** levels in the author's hands, and
+the band the lens sees from the side on grass is **35.0** of those levels, **20.9%** of the spread the
+model was written with, sitting at its dark end. **The ordering is the part that survives every
+instrument**: turtle last on all four measures -- band 34.9 against 47.5 and 90.3, `innerPerK` 156.1
+against 202.6 and 265.6, the eye's 13.4 against 60.2 and 72.4, and `contrast` furthest from its ground
+at -54.9 against -24.6 and -25.8. Four ways of counting, one answer. **The magnitudes are not
+comparable across the four and are not claimed to be**: a percentile band, a per-thousand edge count, a
+seven-point range and a signed mean are four different quantities, and only the first two are computed
+over the whole body.
+
+**Which leaves the turtle's flatness as a fact about BEARING rather than about the palette, and that is
+a different problem with a different fix.** The colours exist; the camera does not see them from where
+the animal is filmed. Item 51's opening complaint -- that the shell reads and the limbs do not -- is
+now measurable as "the side view of a sea turtle on grass shows a fifth of a 167-level palette, and all
+of it dark", and whether the answer is more value separation inside that dark fifth, a lighter plastron
+edge that shows from the side, or a bearing the film never used, is item 14's to choose.
 
 **The guard, and the fault it was proved against.** The turtle's reading is guarded and not bounded: no
 bound on `contrast`, `readsPct` or `innerPerK`, for the reason above, and a floor of 3,000 pixels

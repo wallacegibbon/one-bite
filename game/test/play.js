@@ -19595,6 +19595,7 @@ What was measured before any of this was fixed, over 180 frames of walking
       const frameB = { draws: g.R.stats.draws, tris: g.R.stats.tris };
       g.R.drawMesh = base;
       let px = 0, rlo = 1e9, rhi = -1, sumBody = 0, sumBehind = 0, reads = 0;
+      const bodyLum = [];
       const mask = new Uint8Array(Wd * Hd);
       for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
         const i = (y * Wd + x) * 4;
@@ -19604,7 +19605,20 @@ What was measured before any of this was fixed, over 180 frames of walking
         const a = lum([withBody[i], withBody[i + 1], withBody[i + 2]]), b = lum([bare[i], bare[i + 1], bare[i + 2]]);
         sumBody += a; sumBehind += b;
         if (Math.abs(a - b) >= 12) reads++;
+        bodyLum.push(a);
       }
+      /* What range of value the body itself occupies ON SCREEN, which is the
+         quantity item 51 wanted and could only get by picking seven points off a
+         screenshot with the eye. The mask owns every pixel of the body, so this
+         is every pixel of it and not a sample: the tenth and ninetieth percentile
+         rather than the minimum and maximum, because the silhouette's outermost
+         pixels are blends of body and ground and a single one of them would set
+         the range on its own. `innerBand` is how much of the 255 the body is
+         actually using where the lens can see it, and it is the number that says
+         whether a model's carving has anywhere to happen. */
+      bodyLum.sort((p, q) => p - q);
+      const at = (f) => bodyLum[Math.min(bodyLum.length - 1, Math.floor(f * bodyLum.length))];
+      const p10 = at(0.10), p90 = at(0.90);
       /* the body's own internal edges: how much of the model's colour difference
          survives the distance. A joint a player cannot separate is not on screen. */
       let edges = 0, inner = 0;
@@ -19654,7 +19668,9 @@ What was measured before any of this was fixed, over 180 frames of walking
            six levels, while item 51's figure is the total range the body spans,
            and a 13-level range can still cross six levels several times if the
            steps in it are sharp. What they agree on is the direction. */
-        innerPerK: +(1000 * edges / Math.max(1, px)).toFixed(1) };
+        innerPerK: +(1000 * edges / Math.max(1, px)).toFixed(1),
+        bodyP10: +p10.toFixed(1), bodyP90: +p90.toFixed(1),
+        innerBand: +(p90 - p10).toFixed(1) };
     };
     /* The turtle is read here and NOT bounded, which is the same treatment
        `readsPct` and `contrast` already get two fields down: this step bounds
