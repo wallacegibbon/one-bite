@@ -3580,12 +3580,43 @@ comparable across the four and are not claimed to be**: a percentile band, a per
 seven-point range and a signed mean are four different quantities, and only the first two are computed
 over the whole body.
 
-**Which leaves the turtle's flatness as a fact about BEARING rather than about the palette, and that is
-a different problem with a different fix.** The colours exist; the camera does not see them from where
-the animal is filmed. Item 51's opening complaint -- that the shell reads and the limbs do not -- is
-now measurable as "the side view of a sea turtle on grass shows a fifth of a 167-level palette, and all
-of it dark", and whether the answer is more value separation inside that dark fifth, a lighter plastron
-edge that shows from the side, or a bearing the film never used, is item 14's to choose.
+**The bearing was swept, and "a bearing the film never used" is NOT one of the answers -- the flatness
+is the animal's.** The step's `read` was temporarily given a pitch and run over six of them, from a
+lens 1.03 m above the body to one below it, all six of which a player can reach because `shootCamera`
+puts the lens wherever `p.pitch` points:
+
+  pitch   -0.7   -0.45   -0.25      0    0.25    0.45     (lens above -> below)
+  band     34.9    34.9    34.9    34.9    34.9    34.9   unchanged at every bearing
+  perK      153   145.6   139.4   134.7   129.8   126.4   falls as the lens goes down
+  reads    91.3   92.2   92.8   92.9   93.1   93.3
+  con     -56.1        -57        -57.7       -57.9
+
+The band does not move at all, and the internal detail per thousand pixels gets WORSE looking up from
+below -- the best bearing for the turtle is the one it is already filmed from. So item 51's opening
+complaint narrows to "the side view of a sea turtle on grass shows a fifth of a 167-level palette, and
+all of it dark, from every angle a player can look at it from", and what is left for item 14 is more
+value separation inside that dark fifth or a lighter plastron edge that shows from the side. **The
+sweep was reverted rather than committed**: it answers a question whose answer changes nothing, and
+twelve extra renders per run is not a price worth paying for a negative result.
+
+**And the sweep turned up a caveat on the figures this entry had just published, which is the more
+useful thing it found.** The turtle read at pitch 0 inside the sweep gave `innerPerK` **134.7**; the
+same body at the same pitch, read once by the step as committed, gives **156.1**. Same run, same
+bearing, 14% apart -- because `read` advances the body's clock by four frames of `p.update` each time
+it is called, so every read after the first catches the gait at a different phase and the flippers are
+somewhere else. **`innerPerK`, `innerEdges`, `readsPct` and `contrast` for an animal are readings at a
+phase, not constants of the model.** They are deterministic across runs -- two full runs printed the
+turtle's figures identically -- but they are not PINNED, which is the rule items 72 and 73 were written
+about and this round did not follow. What limits the damage is that the one bound resting on any of
+them is the frog's `innerEdges >= 400`, and the frog reads 1,248 against it, three times the margin;
+the turtle's numbers are reported and bounded nowhere, so nothing can go red on a phase.
+
+**The instrument for the sweep, and why it was not a probe.** A standalone probe under the harness came
+back with a mask of **zero pixels** at every bearing, because the harness replaces `g.render` with a
+culling render -- a lens 10,000 m away with the world culled out -- and forces the real frame from
+inside `gl.readPixels`. Getting that right from outside the harness is not obvious from reading
+`shootCamera`, and the committed step already does it. **The symptom is recorded so the next attempt
+starts from the harness rather than from the probe.**
 
 **The guard, and the fault it was proved against.** The turtle's reading is guarded and not bounded: no
 bound on `contrast`, `readsPct` or `innerPerK`, for the reason above, and a floor of 3,000 pixels
