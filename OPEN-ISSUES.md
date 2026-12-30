@@ -3602,14 +3602,40 @@ twelve extra renders per run is not a price worth paying for a negative result.
 **And the sweep turned up a caveat on the figures this entry had just published, which is the more
 useful thing it found.** The turtle read at pitch 0 inside the sweep gave `innerPerK` **134.7**; the
 same body at the same pitch, read once by the step as committed, gives **156.1**. Same run, same
-bearing, 14% apart -- because `read` advances the body's clock by four frames of `p.update` each time
-it is called, so every read after the first catches the gait at a different phase and the flippers are
-somewhere else. **`innerPerK`, `innerEdges`, `readsPct` and `contrast` for an animal are readings at a
-phase, not constants of the model.** They are deterministic across runs -- two full runs printed the
-turtle's figures identically -- but they are not PINNED, which is the rule items 72 and 73 were written
-about and this round did not follow. What limits the damage is that the one bound resting on any of
-them is the frog's `innerEdges >= 400`, and the frog reads 1,248 against it, three times the margin;
-the turtle's numbers are reported and bounded nowhere, so nothing can go red on a phase.
+bearing, 14% apart. **`innerPerK`, `innerEdges`, `readsPct` and `contrast` for an animal are readings
+of one frame in one sequence, not constants of the model.**
+
+**The next round tried to pin them and found that pinning does not work, which is the better result.**
+The cause was chased rather than guessed: the pose state the draw builds was captured off `partMatrix`
+on two reads of the same body and diffed field by field, and **exactly two of the ten drift** -- `held`,
+the water's hold on the body, 0.1496 then 0.1003, and `turn`, the signed heading rate, 0.1410 then
+0.1045. Both are eased signals still arriving four frames after a read leaves them. Setting them, and
+the eight that were already still, to their stand-at-rest values made the captured state **identical
+across the two reads**.
+
+**And the pixels moved anyway.** With the pose identical and the lens identical to four decimals --
+`x 122.5, y 23.306, z 83.6266, d 1.1266, fov 103, yaw 0, pitch 0` on both -- the body read 44,984
+pixels and then 42,064, **6.5% apart**, with the top of its silhouette three pixels lower on the second
+read. So the frame a body is read out of is not a function of the body's pose and the camera alone, and
+**the pin was not committed**: it would have added a dozen assignments to the rig without buying the
+one property it is for. A pin that does not produce its property is noise in the file.
+
+**Settling longer was tried too, and it narrows the drift without closing it.** The same body read
+three times at the committed four frames gave 40,615 / 39,712 / 38,968 pixels; at forty frames, 38,525
+then 38,582; at a hundred and twenty, 38,570 then 38,571 -- the silhouette converging to within a
+single pixel while `innerPerK` still crept from 126.2 to 128. The frog, by contrast, came out
+**bit-identical** at forty frames, twice. So the turtle is the body that will not sit still, and it is
+the body the model gives no legs to and which docs/03 says hauls the shell along the sand.
+
+**What actually makes the published figures reproducible is the fixed order, and that is worth stating
+plainly rather than leaving as luck.** The step reads person, then frog, then turtle, once each, in that
+order, every run; the state each read starts from is therefore the same every run, and **five runs have
+now printed the turtle's five figures identically** -- 38,968 pixels, 89.6, -54.9, 156.1 and a band of
+34.9. What is NOT true is that they are pinned: read the turtle twice in one run and they move. Nothing
+in the suite compares two reads of one body, so nothing can go red on it, and the one bound resting on
+any of these is the frog's `innerEdges >= 400` against a reading of 1,248. **The honest description is
+"deterministic in a fixed sequence", and the paragraph above this one called it "not pinned" without
+having established that pinning would have helped. It would not have.**
 
 **The instrument for the sweep, and why it was not a probe.** A standalone probe under the harness came
 back with a mask of **zero pixels** at every bearing, because the harness replaces `g.render` with a
