@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **48 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **49 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -5318,3 +5318,48 @@ same shape as item 73: a probe that restored the real `Math.random` before build
 the same turtle at 3.8 m and 14.4 m of thirty seconds on consecutive runs, and a probe that
 spawned a body a metre in the air measured a climb that was a fall followed by a landing. A
 probe has to own its random stream and it has to put the body where the question is.
+
+
+## 82. One part in the whole game still does the thing the foot lift exists to prevent, and it is the turtle's trailing rudder (CLOSED as a measurement -- 4.2 mm, about two pixels at the distance the animal is filmed, and every available fix moves a tuned constant)
+
+`tools/sink-scan.js` walks every part of every body through a full stride and reports the lowest
+point each one's box corners reach. The person is all clear, the frog is all clear, and the turtle
+reports **SINKING: rearR** at **-0.0042 m**, with its mirror `rearL` at **+0.0014**. That is the
+only sink left in the game, and nothing in this file had it.
+
+**Why the lift does not reach it, which is not an oversight but the rule's own terms.** The FOOT
+block gives a part `corners` -- and with them a lift equal to how far its own turn drives those
+corners below where they rest -- only when the part turns in the land gait AND the lowest box in its
+limb chain sits within `FOOT` (0.06) of the ground line. The rear flippers turn in the land gait
+(`anim: 'walk'`, `stride: 0.25`), but their lowest box rests at **0.12**, above the threshold, so
+they are excluded and carry no corners. Their own comment says why they are not standing limbs: "a
+rudder at the tail, set at an angle behind the animal, never a leg under it", and "they carry
+nothing: no `stands`, and no stroke of their own".
+
+**And they still cross the line, because they are long behind their hinge.** The hinge is at
+`[-1.25, 0.5, -1.4]`; the boxes run from **-1.35 behind it to 0.55 in front**, and their lowest
+corner sits **0.38 below the hinge**. A part that turns about its own axis and reaches more than
+twice as far behind the hinge as in front of it swings its tail through an arc the hinge never
+lifts. The dip is 0.0168 in the model's own units, 0.0042 m once the animal's 0.25 scale is applied.
+
+**The asymmetry is deliberate and is the reason only one side is flagged.** `partAngles` puts a limb
+half a stride behind its pair unless the part says `syncPair`, and the rear flippers do not say it
+-- `rearL` carries `sign: 1`, `rearR` `sign: -1` -- so at any one frame the two are at different
+points of the cycle and one is at the bottom of its swing while the other is not. The stride scan
+shows the two parts on different frames anyway: 67 and 186.
+
+**Why it is left, on the numbers rather than on a shrug.** At the distance the gait films are taken
+at -- the turtle owns 209 pixels of height for a body 0.45 m tall, so about 464 pixels to the metre
+-- 4.2 mm is **very nearly two pixels**, at the bottom of the swing of a part that trails behind the
+animal and is not a leg. Both fixes available cost more than that is worth: lowering `FOOT` to catch
+them moves a constant tuned for every other limb in the game, and handing the rear flippers `corners`
+would lift a part whose whole design is to trail at an angle behind the shell. The shell itself was
+given a clamp at the ground line for exactly this reason and reads 0.0000, so the animal's body does
+not plunge; what is left is the tail of a rudder, two pixels, on a body that only ever walks when a
+person is wearing it -- no turtle in this valley comes ashore.
+
+**Worth recording for whoever reopens it: the shell's clamp and this are not the same mechanism.**
+The clamp acts on a vertical RIDE (`dy = Math.max(dy, -p.restLow)`) and the shell has no legs to
+carry it; the flippers' dip comes from ROTATION about a hinge 1.35 units of tail behind it, which a
+ride clamp cannot reach. The tool that does reach it is the FOOT lift, and the reason it does not
+apply is a threshold, not a gap in the machinery.
