@@ -3743,6 +3743,18 @@ whether the strip's ground and light are pinned tightly enough for that was not 
 re-film that missed would need its points re-marked -- which is the step that caught the wrong ones
 anyway.
 
+**The frames those points were taken on are current, and that is worth establishing rather than
+assuming, because they look stale.** `.shots/` is gitignored and the three strips read
+`strip-frogflip-side-38`, `strip-turtleflip-side-18` and `strip-humanflip-side-19`, all timestamped
+Dec 28 at 09:05 and 09:06 -- while `game/src/models.js` has a commit dated Dec 31, three days later.
+A reader who checks only those two dates concludes the measurements describe a turtle that no longer
+exists. They do not. The Dec 31 commit is one hunk at line 770, inside the `noCrease` comment block,
+and the last change that touched GEOMETRY was `679d2e6` at Dec 28 **07:48** -- an hour and seventeen
+minutes before the frames were taken. So the frames postdate the last geometry change, and the eye
+readings above are of the bodies this tree draws. **What would invalidate them is the next geometry
+change to any of the three models, and the check for that is the timestamps against
+`git log -- game/src/models.js`, not the age of the file.**
+
 **What is still not settled, and cannot be by a still.** Item 50's question -- whether
 0.5411 rad of wing in one frame reads as a flipper blurring or as a flipper working --
 is a question about motion, and a still frame cannot answer it. What a sequence can do
