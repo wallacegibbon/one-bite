@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **49 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **50 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -5363,3 +5363,51 @@ The clamp acts on a vertical RIDE (`dy = Math.max(dy, -p.restLow)`) and the shel
 carry it; the flippers' dip comes from ROTATION about a hinge 1.35 units of tail behind it, which a
 ride clamp cannot reach. The tool that does reach it is the FOOT lift, and the reason it does not
 apply is a threshold, not a gap in the machinery.
+
+
+## 83. Four scratch instruments printed findings this round and not one of them survived being read (CLOSED as a verification -- no change to the tree, and the point is that the alarming output was not real)
+
+The queue was empty of reachable defects, so this round ran the instruments that had not been run
+recently and read what each one actually said before acting on any of it. **All four produced
+findings that look like defects and are not.** Recorded together because the shape repeats and the
+next session would otherwise spend a round on each.
+
+**`stepscan-probe` flags a step in the turtle's swim signal: 0.1204 m of angle in one frame at
+v = 0.508, the next frame moving 0.0020, ratio 60.9, marked `<<< STEP`.** The step is the probe's
+own. Its `swim` signal is built as `{ swim: v, held: v > 0.5 ? 1 : 0 }` -- a HARD SWITCH on the hold,
+injected by the probe -- and the game never switches it: `entities.js` ramps both, `this.held =
+waterSignal(this.held, heldWant, dt)` and `this.stroking = waterSignal(this.stroking, strokeWant, dt)`.
+The proof is in the probe's own output: its `swimHold` signal ramps `held` the way the game does and
+reports **0.0059**, unflagged, against the switched signal's 0.1204. The 0.1145 difference is the
+switch and nothing else.
+
+**`doc-name-scan` reports eight names the chapters use that are "not a constant in the code", and one
+numeric mismatch: `FRAME_SHARE` chapter says 0.2193, code holds 2.** All eight false. Every name is
+present -- `IDENTITY`, `FLAP`, `STROKE`, `PACE_MIN`, `PACE_MAX`, `CULL_FACE`, `WASD` -- and `CULL_FACE`
+is `gl.CULL_FACE`, a WebGL enum, so there is no `const` for it to find and the chapter is not claiming
+one. The numeric one is a parse: the code is `const FRAME_SHARE = 2 * Math.atan(0.9 / 5.55) / (84 *
+Math.PI / 180)`, which computes to **0.21932**, and the scan took the leading `2` as the value. Two
+more spot-checked by hand rather than assumed: `FLAP_RATE` is 15.0 and the chapter says 15 rad/s.
+
+**`exportscan-probe` reports eight exports read by no other file -- `AIR_EASE_IN`, `AIR_EASE_OUT`,
+`ARC_REFINE`, `ARC_REFINE_TOL`, `BANK_MAX`, `LAND_RATE`, `RUDDER`, `WATER_EASE` -- while
+`deadexport-scan` reports none.** Both are right, about different questions, and there is no dead code:
+every one of the eight is used inside the file that defines it (`BANK_MAX` at the lean clamp,
+`LAND_RATE` in `landSquash`, `RUDDER` in the flipper sweep, `WATER_EASE` in the water ease), so what
+is unconsumed is the `N.name = name` line and not the constant. `deadexport-scan` counts a line as a
+read wherever the name appears except the declaration and a bare export, so an internal use reads as a
+read; `exportscan-probe` asks whether another FILE reads it. Publishing a tuning constant is also how
+a future check reaches it, so removing the eight lines would make those constants unpin-able from the
+suite, which is the wrong direction.
+
+**And `doc-fig-scan` reports "CURRENT figures no run prints (a defect): 0" across 2377 bold figures,
+which does NOT contradict `figurescan`'s 155 unprinted -- the two ask different questions.**
+`doc-fig-scan` builds its set of printed numbers from every number in every `.js` under `game/test`
+and `game/tools`, **comments included**, so a figure quoted in a test's prose counts as printed;
+`figurescan` reads the ten logs the suite actually wrote and asks whether a run emitted it. Neither
+alone answers "is there a stale current figure": one is too lenient and the other does not classify.
+A clean answer needs both, and the 105 it does classify as the old reading are the ones both would
+excuse.
+
+**What the round leaves: nothing to fix, and a reason not to re-run these four expecting a defect.**
+The tree is unchanged, and the queue's open list is unchanged at six.
