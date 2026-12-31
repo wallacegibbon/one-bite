@@ -2679,32 +2679,43 @@ contrived one: a wild frog driven along one of Mirrorlake's 138 one-block-deep c
 240 frames** past the gate with the hold at 0. `踩水律` in `test/node-smoke.js` holds it -- a body in
 unheld water was spreading 91.8% of a tread and spreads 5.7% now.
 
-**What is left, measured, and the reason not to touch it.** The same scan still reports a large step
-for two bodies: the sea turtle's wing and the person's forearm, against a stroke frame of 0.0175 and
-0.0092. Both are real arithmetic -- the turtle's wings carry `stride: 1` so they swing a whole stride
-on land and the gate replaces that with the stroke, and the person's hips carry `anim: 'bob'` so the
-gate replaces the stride ride with the swim heave -- and neither is reachable. Driven through the same
-one-block-deep column, both are **grounded on 100% of frames** and their stroke signal never leaves 0:
-`stroking` needs `inWater && !grounded`, and a body that big in a column that shallow is standing on
-its bottom. `held` is 0 there and `swim` is 0 too, so the gate is never crossed at all and the step is
-never taken.
+**What is left, measured, and the reason not to touch it.** `tools/gate-scan.js` still reports a large
+step for two bodies at the row where the hold is zero: the sea turtle's wing **0.3235 m** and the
+person's forearm **0.2028 m**, against a stroke frame of 0.0175 and 0.0092. Both reproduce to the
+digit, and the row that produces them is named here because it matters below -- `held 0`, at `wingL`
+on gait 0 for the turtle and at `foreL` on gait 0.92 for the person, and every other row of both
+bodies reads 0.0005 or less. Both steps are real arithmetic -- the turtle's wings carry `stride: 1` so
+they swing a whole stride on land and the gate replaces that with the stroke, and the person's hips
+carry `anim: 'bob'` so the gate replaces the stride ride with the swim heave -- and neither is
+reachable. Driven through the same one-block-deep column, both are **grounded on 100% of frames** and
+their stroke signal never leaves 0: `stroking` needs `inWater && !grounded`, and a body that big in a
+column that shallow is standing on its bottom. `held` is 0 there and `swim` is 0 too, so the gate is
+never crossed at all and the step is never taken.
 
-**Re-run as this item invites, and one of the two figures did not survive it.** The scan is
-deterministic -- three runs of it printed the same three lines -- and it reads the turtle's wing at
-**0.3239 m** against the 0.3235 recorded here, which reproduces to within four ten-thousandths of a
-metre. The other one does not: the person's worst entry step is **0.0693 m**, at `foreR corner 0` on
-step 1, against the **0.2028** written above. Less than a third. The recorded figure is corrected to
-what the instrument reads, and the cause is **not established and not claimed** -- the one candidate
-tried was the version the scan's own comment calls wrong, ramping `move` alongside the water signals,
-and that gives 0.0709 rather than 0.2028 as well, so it is not that either.
+**Two scratch scans measure this and they do not agree, which is the finding of this round -- and the
+paragraph above was briefly "corrected" against the wrong one.** This item used to say "the same scan
+still reports", implying one instrument produced both figures. It did: `gate-scan.js` walks `held`
+across the gate and prints a row per hold, and the turtle's 0.3235 and the person's 0.2028 are its
+`held 0` row. But `tools/snap-scan.js` is a different instrument -- it ramps `swim` and `held`
+together over sixty steps and reports the worst single-step corner movement anywhere in that walk --
+and it reads the turtle at **0.3239** and the person at **0.0693**, at `foreR` on step 1 rather than
+`foreL` on gait 0.92. A round this session took snap-scan's 0.0693, set it against the 0.2028 this
+item records, concluded the recorded figure "did not survive" and was less than a third of what the
+tree produces, and wrote that into the file. **The recorded figure was right the whole time.** The
+error was not in the number but in the attribution: the sentence said "the same scan", so the next
+reader -- and this one -- reached for whichever scan was to hand.
 
-**The refusal does not rest on the magnitude, which is why correcting it changes nothing here.** The
-argument is that neither step is reachable: in the shallow column both bodies are grounded on every
-frame and the gate never opens. That holds whether the step is 0.2028 or 0.0693, and it holds more
-comfortably at the smaller number. What the correction does change is the value of re-running this
-scan later as the instrument to beat: the turtle's 0.3235 was a fair target and the person's 0.2028
-was not, and a future round comparing against it would have been chasing a figure the tree does not
-produce.
+**What is corrected is therefore the sentence, not the figures.** Both are restored to 0.3235 and
+0.2028 with the instrument and the row named, and the two scans are now stated side by side with what
+each ramps, so a future re-run knows which one it is beating. The refusal is untouched: it rests on
+the step being unreachable, on both bodies being grounded on every frame of the shallow column so the
+gate never opens, and that does not depend on which of the two instruments measured it.
+
+**And the general rule this adds, because the shape is not new here.** A figure recorded beside the
+name of an instrument is only as good as the claim that the instrument is the one that produced it.
+Two scratch tools answering the same question with different ramps is a standing trap in this file --
+`tools/snap-scan.js` and `tools/gate-scan.js` are both named at the foot of this item, twenty lines
+below the sentence that said "the same scan", and the names were never the problem; the sentence was.
 
 So the only way to close those two is to blend the land cycle into the water pose across the gate,
 which means rewriting the branch that every swim figure in the chapters is measured through, in order
