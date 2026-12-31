@@ -531,6 +531,35 @@ art direction nobody has chosen yet. What would belong here next is not a repain
 but the same rig naming a ground the gait films are worth reading against, and
 putting that ground where the strips film.
 
+**And the turtle's flatness now has a named cause, which changes what this item is
+deciding.** `game/src/models.js` carries exactly **one** part in the whole game with
+`noCrease` on -- line 385, the turtle's body, the carapace -- and the flag's own
+comment says what it costs: the shell went from **52 tones to 18**, and from **63.6%
+creased faces to 21.8%**, because a carapace is a stack of steps and the solver was
+faithfully marking every step as a joint. That was the right fix for the complaint
+it was made against -- the turtle looking like a stack of slabs, which is the user's
+own words -- and it is the reason the body measures flat: **the one body four
+independent measures found flattest is the one body in the valley whose shading was
+deliberately switched off.** Item 51 has those four measures; the shell's band is
+34.9 levels against the frog's 47.5 and the person's 90.3, and it spends 20.9% of
+its own 167-level palette.
+
+So this is not "pick a palette". The flag removes the per-corner grid and nothing
+else -- the comment is explicit that the shading a face gets from which way it
+points is untouched -- and a carapace seen from the side is a run of near-parallel
+steps, so what is left is little variation. **The two things the flag was traded
+against need separating**: the dark grid across the back, which is a defect, and
+the internal value structure of the shell, which is what the animal reads by. A
+change that gives one without the other is a modelling question, and it is not
+mine to make.
+
+**One caveat on the figures above, stated because no run holds them.** The 52, 18,
+63.6% and 21.8% are the flag's own comment, and nothing in the suite prints any of
+them -- `node-smoke` reads `boxAO` for triangle winding and stops there, and with
+the flag on the part carries no `boxAO` at all, so the count it would have to make
+is a renderer-level one this tree does not take. They are recorded here as the
+measurement the comment says was made, not as a figure this tree can reproduce.
+
 ## 15. A body worn from a frog hops through a roof the frog itself walks under (found while closing 12; closed -- the wind-up is held to the same answer as the launch, and the item says **Closed.** in its own first line)
 
 **Closed. The sky over an arc is read once, and the rig that asks the question
