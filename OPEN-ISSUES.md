@@ -544,21 +544,44 @@ deliberately switched off.** Item 51 has those four measures; the shell's band i
 34.9 levels against the frog's 47.5 and the person's 90.3, and it spends 20.9% of
 its own 167-level palette.
 
-So this is not "pick a palette". The flag removes the per-corner grid and nothing
-else -- the comment is explicit that the shading a face gets from which way it
-points is untouched -- and a carapace seen from the side is a run of near-parallel
-steps, so what is left is little variation. **The two things the flag was traded
-against need separating**: the dark grid across the back, which is a defect, and
-the internal value structure of the shell, which is what the animal reads by. A
-change that gives one without the other is a modelling question, and it is not
-mine to make.
+**This paragraph first said the flag had thrown away the shell's carving along with
+the grid, and that the two needed separating. That was wrong, and measuring it is
+what showed it.** The shell has no internal joints -- its 50 boxes are one continuous
+carapace, and the flippers and head are separate parts -- so every crease the solver
+found inside it was spurious, and there was no carving hiding underneath the grid to
+recover. The 52 tones WERE the artefact.
 
-**One caveat on the figures above, stated because no run holds them.** The 52, 18,
-63.6% and 21.8% are the flag's own comment, and nothing in the suite prints any of
-them -- `node-smoke` reads `boxAO` for triangle winding and stops there, and with
+**What the flag does do that its comment says it does not, measured.** Line 745
+builds the occluder set with `if (!p.emis && !p.noCrease)`, so the shell's boxes are
+kept out of it -- and the comment says the animal's real joints, "where the flippers
+meet the trunk ... are separate parts with their own creases, which this does not
+touch". It touches them. Counting darkened corners per part, as shipped the turtle's
+head carries **42** of 120, each front flipper **24** of 144 and each rear **3** of
+72; letting the shell occlude the others while still taking no AO of its own gives
+**48**, **33** and **12** -- **42 creased corners at the animal's only joints, which
+the flag removes.** Diffing the values box by box shows the change is purely
+additive: not one already-creased corner moves, and every new one takes the model's
+standard crease depth of 0.7667.
+
+**And it was tried, measured, and reverted, because it does not fix the flatness.**
+With those 42 corners restored the turtle reads `innerPerK` **155.6** against the
+**156.1** it reads as shipped -- three tenths of one percent, and the wrong way --
+with `innerBand` unchanged at 34.9 and `bodyPx` unchanged at 38,968. So the missing
+joint creases are not what makes the turtle flat, and a change that darkens where
+the flippers meet the body also pushes in the direction the user complained about:
+more separate blocks, not fewer. **Recorded as a discrepancy between a comment and
+the code, with the fix that resolves it and the measurement that says the fix is not
+worth its visual cost.** Whether those creases read from a bearing the film never
+used was not measured.
+
+**One caveat on the tone figures above, stated because no run holds them.** The 52,
+18, 63.6% and 21.8% are the flag's own comment, and nothing in the suite prints any
+of them -- `node-smoke` reads `boxAO` for triangle winding and stops there, and with
 the flag on the part carries no `boxAO` at all, so the count it would have to make
-is a renderer-level one this tree does not take. They are recorded here as the
-measurement the comment says was made, not as a figure this tree can reproduce.
+is a renderer-level one this tree does not take. The corner counts above ARE
+reproducible, by dumping each part's `boxAO` rows; note that a row is 24 corners per
+box, so a first attempt that flattened them with `+row` reported NaN for every part
+of every model in the game, which was the probe's arithmetic and not the models'.
 
 ## 15. A body worn from a frog hops through a roof the frog itself walks under (found while closing 12; closed -- the wind-up is held to the same answer as the launch, and the item says **Closed.** in its own first line)
 

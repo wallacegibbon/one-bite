@@ -770,7 +770,27 @@
          reads **72 creased faces of 330** (21.8%, from 63.6%) and **18 tones** (from
          52) -- below the frog's 84 and 29 on both -- and the shell reads as one mass
          instead of a stack of slabs. It keeps its form: the shading a box face gets from
-         which way it points is untouched, and only the per-corner grid goes. */
+         which way it points is untouched, and only the per-corner grid goes.
+
+         ONE THING THIS COMMENT USED TO CLAIM AND IS NOT TRUE. It said the animal's real
+         joints -- where the flippers meet the trunk -- "are separate parts with their
+         own creases, which this does not touch". The flag does touch them, one line
+         further up: `modelCreases` builds its occluder set with `!p.noCrease` on it, so
+         the shell is kept out of the set that every OTHER part is creased against, and
+         the joints lose their shading with the grid. Measured per part as darkened
+         corners of the whole: the head carries 42 of 120, each front flipper 24 of 144
+         and each rear 3 of 72 as shipped; letting the shell occlude the others while
+         still taking no AO of its own gives 48, 33 and 12 -- 42 corners at the only
+         joints this animal has. The change is purely additive, box by box: not one
+         already-creased corner moves and every new one takes the standard 0.7667.
+
+         IT WAS BUILT, MEASURED AND REVERTED, and the reason is worth keeping. Restoring
+         those 42 corners moves the turtle's on-screen reading from innerPerK 156.1 to
+         155.6 -- three tenths of one percent, the wrong way -- with the band and the
+         pixel count unchanged. So the missing joint creases are not what makes this body
+         flat, and darkening where the flippers meet the shell pushes toward more
+         separate blocks rather than fewer, which is the complaint this flag was added to
+         answer. The discrepancy is recorded rather than patched. */
       if (p.noCrease) continue;
       p.boxAO = p.boxes.map(b => boxAO(b, all, R));
     }
