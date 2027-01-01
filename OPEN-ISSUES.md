@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **50 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **51 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -5423,3 +5423,51 @@ excuse.
 
 **What the round leaves: nothing to fix, and a reason not to re-run these four expecting a defect.**
 The tree is unchanged, and the queue's open list is unchanged at six.
+
+
+## 84. The turtle is not flat: it has a carapace pattern, it reads well, and the game's own lens sits below it (found by looking; CLOSED as a measurement -- and it reframes item 14's question)
+
+Item 51 measured the turtle as the body with least internal detail in the valley and item 14 read
+that as a palette question. **Both were measuring one bearing.** This round rendered the animal from
+above and looked, and the shell is not plain at all.
+
+`game/src/models.js` carves the carapace's seam as pale plates along the crown -- four boxes in
+`#7d8b61` and `#77855c` -- and its own comment says what they are for: "the seam of a carapace is
+the one pattern on a turtle that is not painted on, and it runs fore and aft". Sampled off the
+rendered frame, the four bands read luminance **127.1, 133.0, 105.8 and 82.1**, which are the model's
+own `#77855c` (127.0), `#7d8b61` (133.0) and `#4a5739` (82.0) coming through unaltered. Against a
+flank whose 10th-to-90th percentile band is 30.9 to 65.9, that is a **51-level** spread sitting on
+the one surface the pattern was carved on. From above the animal reads as a turtle: domed shell, four
+distinct flippers, a rim that reads as an edge, and four pale bands running fore and aft.
+
+**And the game's default lens cannot see any of it.** The dome's top is at 1.572 model units, 0.393 m
+at the animal's own 0.25 scale, and `shootCamera` puts the third-person lens at `p.y + h * 0.68` --
+**0.306 m** above a body 0.45 m tall. The lens is **0.087 m below the top of the shell**, so what a
+player walking behind a turtle is shown is the flank, and the flank is the one surface with no pattern
+on it. That is the whole of the "flat" finding: not a palette that is too tight but a pattern on a
+surface the default view does not look at.
+
+**This changes what item 14 is deciding, and it does not decide it.** The question is no longer "should
+the sea turtle's dark be lighter or its plates more separated" -- it is whether a player is ever meant
+to see the crown. Looking down does show it: `p.pitch` moves the lens, and at a steep enough angle the
+bands are plainly there. Whether the animal should also carry something on its flank, or whether the
+answer is that a turtle is a low animal you look down at, is the art direction, and it stays the
+user's.
+
+**One tension recorded rather than smoothed over.** The pitch sweep in item 51 walked the lens from
+1.03 m above the body to below it and found the band unchanged at every angle -- 34.9, with the 90th
+percentile pinned at 65.9 -- which is BELOW the darkest plate value of 82.1. If the crown were in
+frame at the steep end of that sweep, the 90th percentile could not have stayed at 65.9. The two
+readings do not agree and **the reason is not established**: the sweep's steep end looks down 40
+degrees from 1.13 m while this render looks down 66 degrees from 0.877 m, so they are not the same
+bearing, and the sweep's mask may simply have kept the flank dominant at 40 degrees. What is claimed
+here is only what the image shows; what the sweep shows is recorded in item 51 and not overwritten.
+
+**How the render was made, because two attempts at it were wrong in ways worth not repeating.** The
+first two runs produced three identical images of a hazy horizon and no turtle. The cause is the
+harness: it replaces `g.render` with a CULLING render -- a lens 10,000 m away with the world culled
+out -- and forces the real frame from inside `gl.readPixels`, so a bare `g.render()` followed by
+`page.screenshot` captures the cull frame. Reading a throwaway buffer fixes that. And the page's own
+loop has to be stopped as `game/test/shots.js` stops it -- `window.requestAnimationFrame = () => 0` --
+because the loop redraws from its own state between the render and the screenshot. **Both are the same
+two traps item 51's instrument note describes, arriving from the other side.**
