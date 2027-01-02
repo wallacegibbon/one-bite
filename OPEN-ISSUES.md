@@ -3660,10 +3660,10 @@ comparable across the four and are not claimed to be**: a percentile band, a per
 seven-point range and a signed mean are four different quantities, and only the first two are computed
 over the whole body.
 
-**The bearing was swept, and "a bearing the film never used" is NOT one of the answers -- the flatness
-is the animal's.** The step's `read` was temporarily given a pitch and run over six of them, from a
-lens 1.03 m above the body to one below it, all six of which a player can reach because `shootCamera`
-puts the lens wherever `p.pitch` points:
+**The bearing was swept, and the sentence drawn from it has been RETRACTED -- see below.** The step's
+`read` was temporarily given a pitch and run over six of them, from a lens 1.03 m above the body to
+one below it, all six of which a player can reach because `shootCamera` puts the lens wherever
+`p.pitch` points:
 
   pitch   -0.7   -0.45   -0.25      0    0.25    0.45     (lens above -> below)
   band     34.9    34.9    34.9    34.9    34.9    34.9   unchanged at every bearing
@@ -3671,13 +3671,28 @@ puts the lens wherever `p.pitch` points:
   reads    91.3   92.2   92.8   92.9   93.1   93.3
   con     -56.1        -57        -57.7       -57.9
 
-The band does not move at all, and the internal detail per thousand pixels gets WORSE looking up from
-below -- the best bearing for the turtle is the one it is already filmed from. So item 51's opening
-complaint narrows to "the side view of a sea turtle on grass shows a fifth of a 167-level palette, and
-all of it dark, from every angle a player can look at it from", and what is left for item 14 is more
-value separation inside that dark fifth or a lighter plastron edge that shows from the side. **The
-sweep was reverted rather than committed**: it answers a question whose answer changes nothing, and
-twelve extra renders per run is not a price worth paying for a negative result.
+**That table's middle row is not trustworthy and the claim built on it is withdrawn.** The row that
+drawn from it said "the band does not move at all, so the flatness is the animal's and not the
+camera's", and item 84 now has a measurement that says otherwise: a probe reproducing this sweep's own
+clearing, distance and lens height reads the 90th percentile at **74.7, 98.4 and 127.1** across three
+lens heights, with **6.4%, 14.9% and 23.5%** of the body's pixels at or above the darkest crown plate
+value of 82.1. If that is right the band moves a great deal and the best bearing is the steep one.
+
+**Neither reading verifies against the other, so the claim is retracted rather than replaced.** The
+sweep's own table is internally odd -- its pixel count moves across the six angles (38,724 down to
+38,447) while its 10th and 90th percentiles are bit-identical at all six, which is not what two
+different cameras produce -- and the probe that contradicts it does not reproduce the committed step
+at pitch 0 either: **66,910 pixels against the step's 38,968**, at the same clearing, the same
+distance and the same lens height. Removing the probe's pose pinning did not close the gap (66,910
+against 66,922 pinned), so the pinning is not the difference and the cause is **not established**.
+What is claimed here is only that the flat row was never evidence, and that "from every angle a
+player can look at it from" is therefore not a sentence this tree supports.
+
+**What the sweep did establish, and still stands, is the two rows that move.** `innerPerK` falls as
+the lens goes down, 153 at the steep end to 126.4 below it, and `readsPct` and `contrast` barely move
+across the whole range -- the turtle reads against its ground at every angle, which is item 51's
+headline and does not depend on the retracted row. **The sweep was reverted rather than committed**:
+twelve extra renders per run is not a price worth paying for a reading that cannot be reconciled.
 
 **And the sweep turned up a caveat on the figures this entry had just published, which is the more
 useful thing it found.** The turtle read at pitch 0 inside the sweep gave `innerPerK` **134.7**; the
@@ -5454,14 +5469,19 @@ bands are plainly there. Whether the animal should also carry something on its f
 answer is that a turtle is a low animal you look down at, is the art direction, and it stays the
 user's.
 
-**One tension recorded rather than smoothed over.** The pitch sweep in item 51 walked the lens from
-1.03 m above the body to below it and found the band unchanged at every angle -- 34.9, with the 90th
-percentile pinned at 65.9 -- which is BELOW the darkest plate value of 82.1. If the crown were in
-frame at the steep end of that sweep, the 90th percentile could not have stayed at 65.9. The two
-readings do not agree and **the reason is not established**: the sweep's steep end looks down 40
-degrees from 1.13 m while this render looks down 66 degrees from 0.877 m, so they are not the same
-bearing, and the sweep's mask may simply have kept the flank dominant at 40 degrees. What is claimed
-here is only what the image shows; what the sweep shows is recorded in item 51 and not overwritten.
+**One tension recorded rather than smoothed over, and it ran the other way from what this entry
+expected.** Item 51's pitch sweep walked the lens from 1.03 m above the body to below it and reported
+the band unchanged at every angle, the 90th percentile pinned at 65.9 -- below the darkest plate value
+of 82.1. A probe reproducing that sweep's own clearing, distance and lens height does NOT reproduce
+it: it reads the 90th percentile at 74.7, 98.4 and 127.1 across three lens heights, with 6.4%, 14.9%
+and 23.5% of the body's pixels at or above 82.1. So the sweep's flat row was never evidence, and
+item 51's claim that the turtle is flat "from every angle a player can look at it from" has been
+retracted there. **Neither reading verifies against the other** -- the probe does not reproduce the
+committed step at pitch 0 either, 66,910 pixels against 38,968 at the same clearing, distance and lens
+height, and removing its pose pinning did not close the gap -- so this entry claims only what the
+image shows: the crown carries a 51-level pattern, and the default lens sits below the shell. Whether
+a player looking down at 40 degrees sees it is **not settled**, and the instrument that would settle
+it needs reconciling with the frame step first.
 
 **How the render was made, because two attempts at it were wrong in ways worth not repeating.** The
 first two runs produced three identical images of a hazy horizon and no turtle. The cause is the
