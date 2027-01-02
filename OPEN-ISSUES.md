@@ -5493,7 +5493,7 @@ because the loop redraws from its own state between the render and the screensho
 two traps item 51's instrument note describes, arriving from the other side.**
 
 
-## 85. The scan for bugs and refactors, and what it found: the source is clean, and the two things it did not do are the interesting part (CLOSED as a scan -- nothing in the tree needed fixing, and one instrument left planted drift in the tree when it was interrupted)
+## 85. The scan for bugs and refactors, and what it found: the source is clean, and the two things it did not do are the interesting part (CLOSED as a scan -- nothing in the tree needed fixing, and one thing that looked like a robustness bug turned out not to be)
 
 Asked for a pass over the whole project for bugs, refactors and anything that would make it simpler,
 more efficient or easier to maintain. **Nothing in the tree needed fixing.** What is recorded is what
@@ -5541,13 +5541,19 @@ nothing reads them, but publishing a tuning constant is how a check reaches it f
 is a project whose whole discipline is checks pinning constants. Deleting the eight would remove
 available test surface to save eight lines.
 
-**One real robustness bug, found by hitting it rather than by looking for it.** `game/test/docs-drift.js`
-plants known errors into copies of the chapters and then restores them, and a command chaining it with
-a commit was **canceled mid-run**: the tree came back with a planted drift still in
-`docs/03-characters-and-creatures.md` -- a table row reading `max nameMax 20 characters` where the
-chapter and the code both say 16. `git status` showed it, `git checkout --` restored it and
-`docs-sync` agreed again. **The lesson is about the command, not the test**: `docs-drift` rewrites the
-tree while it runs, so it must not be chained behind a commit in a way that can be interrupted
-between the planting and the restore. Run it on its own, confirm `git status` is clean, and only then
-commit. Everything before that point in the chain had already passed, which is what made the stranded
-edit easy to miss.
+**One thing that looked like a robustness bug and is not, and the correction matters more than the
+incident.** `game/test/docs-drift.js` plants known errors into the chapters and copies them back, and
+a command chaining it with a commit was **canceled mid-run**: the tree came back with a planted drift
+still in `docs/03-characters-and-creatures.md` -- a table row reading `max nameMax 20 characters`
+where the chapter and the code both say 16. `git status` showed it, `git checkout --` restored it and
+`docs-sync` agreed again.
+
+**The script is not at fault and this entry first said it was.** `docs-drift` already registers the
+put-back against `SIGINT`, `SIGTERM` and `SIGHUP`, against an uncaught throw, and against `exit`; it
+keeps a copy in `.docs-backup`, and its shards run inside temp copies precisely so that "a shard that
+is killed cannot leave planted drift in the tree". What stranded the edit was a cancel that bypasses
+every handler an ordinary interrupt runs. **And the tree was never actually at risk, because the
+chapters are committed**: `git checkout -- docs/` recovers them whatever state the script is in, which
+is a stronger guarantee than any handler can give. So the lesson is narrow and is about ordering, not
+about the test: run `docs-drift` on its own, confirm `git status` is clean, and only then commit --
+because everything earlier in a chain has already passed by the time the plant is still out.
