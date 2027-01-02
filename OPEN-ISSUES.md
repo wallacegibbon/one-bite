@@ -5670,3 +5670,51 @@ it.
 
 **Reverted, and the tree is back to the bytes it was**: `git status` clean, `play.js` exit 0 with no
 check red, and the frames this entry cites are from the probe left in `tools/`, not from the change.
+
+**The user said to do this round, so it was done, and it produced a number rather than a fix.** The
+shader's reflectance was measured against the equations it stands in for, and the gap is the whole of
+the user's objection in figures.
+
+`F = 0.02 + 0.98 * pow(1.0 - cn, 5.0)` is the Schlick approximation. It is a good approximation for
+air into water and a poor one for water into air near the critical angle, which is the case a lens
+under the surface is made of. Against Fresnel-Snell at index 1.333, critical 48.61 deg:
+
+    incidence    0     20     30     40     45     47     48    48.4   48.55   48.6    past
+    in the code  .020  .020   .020   .021   .022   .023   .024   .024    .024    .024    1.000
+    the law      .020  .021   .026   .056   .140   .261   .433   .610    .771    .914    1.000
+    transmission .980  .979   .975   .944   .861   .739   .567   .390    .229    .086    0
+
+**So the code holds 2.4% reflectance right up to 48.6 degrees and then steps to 100% in one jump,
+with nothing between -- and the step is not the Fresnel term, it is a second clause bolted beside it,
+`if (vPan.y > 0.5 && cn < tir) F = 1.0`.** The law's transmission falls 0.98, 0.94, 0.86, 0.57, 0.086,
+0 across the same arc. **That smooth fall is what the reference means by "the brightness of this image
+falls off to nothing at the circumference"**, and a term that sits at 2% until it jumps cannot produce
+a fall -- it produces a hard rim. Which is what was looked at and called wrong.
+
+**Two attempts, both reverted, both for a reason worth keeping.**
+
+The first split the wave into its two jobs -- displacing vertices, which is what lets one ray cross the
+interface twice, and tilting them, which is what bends the rim -- and gave a submerged lens the tilt
+alone. **It worked on the picture**: the rim went from a perfect disc to one that wavers, and no vertex
+moved so the multiple crossings could not occur. It took seven checks red, and the check that explains
+the rest compares a lens's bed under the real face against the same bed asked of a PLANE and holds the
+tilt moves the bed's red by more than two; giving the tilt to a submerged lens makes those two cases
+the same case. Six measured claims rest on a submerged lens being shown a flat interface.
+
+The second replaced Schlick with the equations. **It erased the window outright** -- the frame at 28.6
+deg up came back with no star field in it at all -- and the reason is the part that was not known going
+in: **the same `F` serves a lens above the water and one below it, and the two are opposite
+directions.** Air into water has no total internal reflection and no critical angle to approach; water
+into air has both, and the equations are not symmetric in n1 and n2. Writing them with n1 = uIor and
+n2 = 1 is right for the pass a submerged lens is shown and wrong for every other water face in the
+frame. **A fix has to branch on which way the light is travelling, and nothing in the current term
+records that** -- `cn` is the cosine of incidence either way, and `uIor` alone does not say which side
+the lens is on. `vPan.y` carries `uInWater`, which does, so the information is in the shader already;
+what is missing is that `F` never reads it.
+
+**So the round's product is the table above and the two failure modes**, and the tree is back to the
+bytes it was: `git status` clean, both files at their committed state, and the frames cited are from
+`tools/uwnight-probe.js` rather than from either change. **The next attempt starts from the direction,
+not from the formula** -- and the six checks listed above are still the ones that have to be re-derived
+after it, because a smooth falloff will move the window's brightness profile whether or not the
+profile is what the check's numbers say it should be.
