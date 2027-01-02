@@ -22,3 +22,10 @@ TODO.md.*
 # zeros. Written freely, never committed.
 tools/*probe*.js
 tools/*-scan.js
+
+# ...and the one that is kept anyway, named so its tracked status is not a puzzle.
+# figurescan.js audits the chapters for figures no run prints, which is the rule
+# docs-sync holds a registry against; it reads /tmp/frutaria-*.log and EXITS WITH
+# AN ERROR when those are absent rather than reporting zeros, so the reason this
+# rule exists -- an instrument that keeps rotting quietly -- does not apply to it.
+!tools/figurescan.js
