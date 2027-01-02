@@ -488,27 +488,27 @@
        gradient, and the water's own pattern of ripples is in none of it.
        Asked its tilt, the same view breaks into the cells the surface is
        actually made of, and they move with it.
-       Schlick, air to water: 2% straight down, running to everything as the
-       view grazes the surface. This is the term that makes a lake a mirror
-       from the bank and a window from a boat, and it is what keeps a grazing
-       view of a shallow shelf from showing the sand through the far side of
-       the lake: at a flat angle the surface gives back the sky instead.
+       Seen from above, that reflectance is what makes a lake a mirror from the
+       bank and a window from a boat, and it is what keeps a grazing view of a
+       shallow shelf from showing the sand through the far side of the lake: at
+       a flat angle the surface gives back the sky instead.
        Seen from under the water the surface has no sky to reflect: a ray turned
        back at that face goes down into the water, and what it meets is the
        bottom. That is drawn as the bottom, at the end of the doubled road the
        angle sets -- see the mirror clause below -- and not as one flat colour
        standing in for a picture it cannot reach.
-       And Schlick is the air-to-glass number, which only fades towards 1 as
-       the view grazes the surface and never gets there. From inside the water
-       that is wrong by a whole fan of the view: light climbing out is turned
-       back into it past asin(1/ior) from the vertical -- 48.6 degrees at
+       And the amount the face hands back is a law of its own, asked below of
+       both media the ray crosses. It is not the same equation on the two sides
+       of this boundary with its numbers swapped: light climbing out is turned
+       back into the water past asin(1/ior) from the vertical -- 48.6 degrees at
        1.333 -- and outside that cone the face returns everything and passes
-       nothing at all. The test is written on a cosine because cn is one:
-       sqrt(1 - 1/(ior*ior)) is the cosine of the same angle, and asked of the
-       face the ray actually meets it lands the edge of that fan where the
-       water's own index and that face's own slope put it -- for a lens inside
-       the liquid, which is shown a flat interface, 41 degrees above the eye
-       line.
+       nothing at all, while a ray coming down from the air has no such edge and
+       only climbs towards total reflection as it grazes. The clause under the
+       law is written on a cosine because cn is one: sqrt(1 - 1/(ior*ior)) is
+       the cosine of the same angle, and it is asked of the faces the law is not
+       -- the four that stand round a column's edge, where cn is a proxy and not
+       an angle -- and on a top face it closes on the same rays the law's own
+       square root does.
        What lies inside that fan is bent, and that is a second law and not a
        decoration on the first. n_water sin(theta_water) = n_air
        sin(theta_air): a ray climbing out at 20 degrees from the vertical
@@ -517,8 +517,11 @@
        direction above the water lands inside 48.6 degrees of the vertical:
        the whole sky, horizon to zenith, stands inside a cone of that half
        angle for a lens under the surface, and what it is folded into is the
-       window -- a disc whose rim is the horizon, so the rim is its brightest
-       ring, and whose middle is the sky over the lens's own head. Asked
+       window -- a disc whose rim is the horizon, and whose middle is the sky
+       over the lens's own head. That rim is not its brightest ring: the fan
+       closes at the horizon and the face is handing back more of the ray the
+       closer it gets to closing, so the picture goes out towards the edge and
+       the band past the edge is the reflection the face owes instead. Asked
        without this, a lens under a lake was shown the sky along the straight
        line instead: the fan's rim answered with the sky 41 degrees up, and
        the horizon, the sun when it is low, and the whole of the world's edge
@@ -544,9 +547,48 @@
        it carries (0,1,0) and every term here is bit for bit what it was. */
     float dn = dot(v, vPanN);
     float cn = mix(sqrt(max(0.0, 1.0 - v.y * v.y)), abs(dn), vPan.x);
+    /* How much of this ray the face throws back, asked of the two media the ray
+       is crossing and of which side of the face the lens stands on. The two
+       sides are not one equation with its numbers swapped: a lens over the
+       water crosses air into liquid, where no angle turns everything back and
+       the reflectance only climbs towards 1 as the view grazes; a lens inside
+       crosses liquid into air, where past asin(1/ior) from the vertical the
+       sines have nowhere left to go and the face returns all of it. One
+       equation covers both, with n1 the medium the ray came from, and the total
+       reflection is not a test standing beside it but the square root below
+       having nothing left to take.
+       What this replaces is the approximation fitted to the far side of that
+       boundary -- 2% straight down, running to everything as the view grazes,
+       and never arriving -- and from inside the liquid it is the wrong number
+       by a whole fan of the view. It holds the face at two per cent right up to
+       the fan's own edge and then steps to everything, and the step is the arc
+       a lens under water was shown overhead: a hard ring drawn round a picture
+       that should be going out as it reaches the rim, because a ray climbing
+       out at 45 degrees from the vertical is already 14% turned back there, at
+       48 degrees 43%, and at the critical angle itself 91%. What is left of the
+       sky at the rim is what the eye under a lake sees at the rim, and the band
+       past it is the reflection the face owes instead. */
     float F = 0.02 + 0.98 * pow(1.0 - cn, 5.0);
+    if (uIor > 1.0 && vPan.x > 0.5) {
+      float n1 = vPan.y > 0.5 ? uIor : 1.0;
+      float n2 = vPan.y > 0.5 ? 1.0 : uIor;
+      float s2 = n1 * n1 * (1.0 - cn * cn) / (n2 * n2);
+      if (s2 >= 1.0) F = 1.0;
+      else {
+        float ct = sqrt(1.0 - s2);
+        float rs = (n1 * cn - n2 * ct) / (n1 * cn + n2 * ct);
+        float rp = (n1 * ct - n2 * cn) / (n1 * ct + n2 * cn);
+        F = 0.5 * (rs * rs + rp * rp);
+      }
+    }
     /* uIor arrives as 1 when there is no liquid in the frame at all, and then
-       this edge is 0 and the clause cannot fire. */
+       this edge is 0 and the clause cannot fire. It is asked of the faces the
+       law above is not: on one of the four that stand round a column's edge the
+       horizontal part of the view is all that is known about the angle, and it
+       is not the angle, so cn there is a proxy and a law written on it would be
+       a law about the wrong thing. On a top face the clause and the square root
+       above close on the same set of rays -- cn below this edge is exactly the
+       ray whose sine has nowhere to go -- so the two agree where both run. */
     float tir = uIor > 1.0 ? sqrt(max(0.0, 1.0 - 1.0 / (uIor * uIor))) : 0.0;
     if (vPan.y > 0.5 && cn < tir) F = 1.0;
     vec3 surv = exp(-uLiqK * vPan.z);

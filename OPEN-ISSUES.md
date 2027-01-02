@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **86** the surface seen from below is deliberately flat, so Snell's window is a clean disc on a flat colour instead of a rippling one in a mirror, and the user has looked at it and said so; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **52 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **86** the surface seen from below is deliberately flat, so Snell's window is a clean disc on a flat colour instead of a rippling one in a mirror -- its reflectance is the law now and its rim goes out as the reference says, and what is left is the flatness; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **52 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -5569,7 +5569,7 @@ about the test: run `docs-drift` on its own, confirm `git status` is clean, and 
 because everything earlier in a chain has already passed by the time the plant is still out.
 
 
-## 86. The underwater window is geometrically right and physically unfinished: the surface is deliberately flat, so the window is a clean disc on flat water (OPEN -- the user has looked at it and said so; the root cause is one line of renderer state)
+## 86. The underwater window's reflectance is now the law and its rim goes out as the reference says; what is left is that the surface seen from below is deliberately flat, so the window is a clean disc on flat water (OPEN -- half of it fixed and measured; the root cause of the half left is one line of renderer state)
 
 The user played it, looked up from under Mirrorlake at night, and said the arc overhead is strange
 and does not match what the eye sees in water -- and then, when I started defending the existing
@@ -5589,10 +5589,17 @@ which will cause local distortions or complete disintegration of the image."
 **What the tree gets right, measured rather than assumed.** The cone is the right size: the rim of a
 48.5 deg half-angle around the zenith lands 41.5 deg above the eye line, which at a lens 28.6 deg up
 with a 76 deg vertical field is 12.9 deg above the view axis -- predicted at row 185 of 560, and the
-rendered frame puts the boundary at **195**. The rim does fade: the sky is added as
-`bent * surv * (1.0 - F) * skyAt(outd)` and `F` runs to 1 at grazing incidence, so the window's edge
-is not a bright ring. And at a steep enough pitch the zenith enters the frame and the star field
-fills it, which is what the compression should look like.
+rendered frame puts the boundary at **195**. And at a steep enough pitch the zenith enters the frame
+and the star field fills it, which is what the compression should look like.
+
+**What this entry first got wrong, and it is the whole of the user's objection.** It said the rim
+fades, because the sky is added as `bent * surv * (1.0 - F) * skyAt(outd)` and `F` "runs to 1 at
+grazing incidence". It does not. `F` was the air-to-glass approximation, which holds the face at two
+per cent all the way to the fan's edge and then steps to everything, and read bin by bin the picture
+was **brighter at its rim than at its middle** -- 75.7 against 99.5. That is a hard ring drawn round
+the window, not a fade, and it is the arc that was looked at and called wrong. The reference's
+"falls off to nothing at the circumference" and the tree's rim-brighter-than-middle profile are not
+two descriptions of one thing; the second is the bug.
 
 **What is wrong, and it is not the geometry.** Every reference photograph shows the surface ITSELF --
 ripples, texture, the way the window breaks up across it -- and shows the region outside the window as
@@ -5718,3 +5725,59 @@ bytes it was: `git status` clean, both files at their committed state, and the f
 not from the formula** -- and the six checks listed above are still the ones that have to be re-derived
 after it, because a smooth falloff will move the window's brightness profile whether or not the
 profile is what the check's numbers say it should be.
+
+**The direction branch was then built, and it is the fix.** `F` reads `vPan.y`, which carries
+`uInWater`, and takes `n1` from the medium the ray came from and `n2` from the one it is going into:
+the water and the air for a lens standing under the surface, the air and the water for a lens over it.
+One equation, both directions, and total internal reflection is no longer a clause bolted beside it --
+it is `n1^2 (1 - cn^2) / n2^2` reaching 1, the square root having nothing left to take, and it can only
+fire where `n1 > n2`. The previous attempt erased the window because it wrote `n1 = uIor, n2 = 1` for
+*every* face in the frame, including the passes a lens above the water is shown; branching on `vPan.y`
+is what was missing, and the entry above names that missing branch as the place to start.
+
+**The picture is the picture the reference describes, and it was looked at rather than counted.** A
+frame shot at a lens 0.6 m under an 11 m deep column, by day and by night at three pitches, against
+the same lens on the committed bytes: the rim goes from a hard edge to a gradient, and an amplified
+difference between the two frames is a band that traces the window's own circumference and nothing
+else -- the middle of the window is bit for bit what it was. Counting bright pixels was tried first
+and is not the measurement: a step-sampled `L > 85` threshold reported 24 to 52 "window" pixels on a
+frame that plainly held a star field, because stars are small and dim. `tools/uwwindow-probe.js`
+shoots the frames and prints the bin profile; it also records the two ways its first two runs were
+wrong, both of which are why the order in it is what it is -- `updateEnv()` reads `this._lens` and
+`shootCamera()` is what writes it, so asking the environment before the lens exists reports `inWater`
+0 for a lens that is under the surface, and the deepest `liquidSurfaceAt` column in the valley is not
+a deep column.
+
+**Three checks went red and all three were re-derived; the six the wave would have broken did not.**
+The wave was not touched, so the flat-interface invariant and the four claims that rest on it are
+untouched and green. What moved is the reflectance:
+
+    the sun is seen at the angle the bend states ... 95 pixels of it over 245, brightest 248
+    the window is a picture that goes out at its rim, not a ring that hardens into one:
+      75.7 at its middle, 94.1 at 39 degrees off the vertical, 89.4 at the rim and 58.3 in the last
+      bin before the fan closes, and nothing above 54 from 51 degrees out
+    a lens over the water is asked none of this: the index moves 760 pixels of 504,000 and not one of
+      them above the eye line, 79 bright pixels up there either way
+
+The window's profile is the one that was named above as sitting closest to the objection, and it has
+inverted: the picture is brightest 39 degrees off the vertical, where the sky it is folded from is
+brightest and the face is still handing 94 per cent of the ray through, and it goes out from there --
+89.4 at the rim, 58.3 in the last bin before the fan closes at 48.6. The sun's image dimmed for the
+same reason and by the same amount: it stands at 40.7 degrees off the vertical, out where the face
+turns 6 per cent of a climbing ray back where the approximation had it at 2.
+
+**The air side moved too, and that is the law rather than a regression.** Asking Fresnel-Snell of the
+top faces in both directions changes the sheen a lens over the water sees as well, so the two-lens
+figures above in `docs/07-art-audio-technical.md` were re-measured rather than left standing: the
+grazing frame's mean luminance **106.3** became **104** and its blue **131.5** became **128.7**, the
+steep frame's **76.3** and **95.3** became **76.5** and **96**, and the dry bed under the same two
+lenses did not move at all (**169.1**, **169**, blue **125.4** and **122.6**), which is the check that
+separates a surface from a floor. Against the law the approximation was out by no more than **0.059**
+of the reflectance on that side, and only in the last ten degrees before the view grazes the surface.
+
+**What is still open, and it is the half this entry was originally about.** The interface a submerged
+lens is shown is still flat, so the window is still a smooth disc on flat water rather than one that
+breaks up across a rippled surface, and the region outside it is still the floor's attenuated light
+rather than a mirror with content in it. The tilt-without-displacement fix for that is built, works on
+the picture, and takes seven checks red; the round it would need is re-deriving the six claims listed
+above, not writing the four lines of shader.

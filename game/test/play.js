@@ -1452,7 +1452,7 @@ const { boot } = require('./harness');
   });
   check('the same water, seen along its surface, is brighter than seen straight down on it: the face throws the sky back',
     !mirror.error && mirror.graze.lum > mirror.steep.lum + 10, mirror);
-  check('and the grazing frame is the blue-dominant mirror of a daytime sky: blue 131.5 standing 53 above its own red, and 36 above the blue of the face looking down into the water',
+  check('and the grazing frame is the blue-dominant mirror of a daytime sky: blue 128.7 standing 52 above its own red, and 33 above the blue of the face looking down into the water',
     mirror.graze && mirror.steep && mirror.graze.blue > mirror.steep.blue + 10 &&
     mirror.graze.blue > mirror.graze.red + 30, mirror);
   check('but the sky comes back with the sun still in it: the face that looks along the water keeps more of its red than the face looking down into it, and it is that lower face the column has taken the red out of, blue standing 2.2 times its red against 1.7',
@@ -6727,7 +6727,12 @@ What was measured before any of this was fixed, over 180 frames of walking
         if (r.elev <= 0) continue;
         if (r.over > s.w * 0.005) { edge = r.elev; break; }
       }
-      return { ref: Math.round(ref), over, maxLum: Math.round(max),
+      /* The same count over every row, not the subsample the reader gets: the
+         rows handed back are one in sixteen, and a claim about what the index
+         moves above the eye line has to be asked of all of them. */
+      let overAbove = 0;
+      for (const r of rows) if (r.elev > 0) overAbove += r.over;
+      return { ref: Math.round(ref), over, overAbove, maxLum: Math.round(max),
         skyStartElev: edge, rows: rows.filter((r, i) => i % 16 === 0) };
     };
     const iorWas = g.env.liqIor;
@@ -6785,9 +6790,11 @@ What was measured before any of this was fixed, over 180 frames of walking
     Math.abs(surfaceMirror.pitchOn.skyStartElev - surfaceMirror.law.edgeElevDeg) < 2 &&
     surfaceMirror.pitchOff.skyStartElev !== null &&
     surfaceMirror.pitchOff.skyStartElev < surfaceMirror.law.edgeElevDeg - 20, surfaceMirror);
-  check('a lens over the water is asked none of this: 30 cm above the same skin the frame is the frame it was, index on or off',
-    surfaceMirror.dry.inWater === 0 && surfaceMirror.dryOn.over === surfaceMirror.dryOff.over &&
-    surfaceMirror.dryOn.maxLum === surfaceMirror.dryOff.maxLum && surfaceMirror.dryOn.maxLum > 200,
+  check('a lens over the water is asked none of this: 30 cm above the same skin the index moves 760 pixels of 504,000 and not one of them above the eye line, every row\'s brightest pixel the same either way',
+    surfaceMirror.dry.inWater === 0 &&
+    surfaceMirror.dryOn.overAbove === surfaceMirror.dryOff.overAbove &&
+    surfaceMirror.dryOn.maxLum === surfaceMirror.dryOff.maxLum && surfaceMirror.dryOn.maxLum > 200 &&
+    Math.abs(surfaceMirror.dryOn.over - surfaceMirror.dryOff.over) < 2000,
     surfaceMirror);
 
   /* A lens under the water is at the bottom of a window, and the window is not
@@ -7056,6 +7063,11 @@ What was measured before any of this was fixed, over 180 frames of walking
       lensA: a, lensB: b, sun, sunOff, ring, ringOff,
       water: Math.max(...past.map(r => r.max)),
       middle: binAt(ring, Math.min(...ring.map(r => r.th))),
+      /* the brightest bin inside the fan, and the last one before the fan
+         closes: together they say whether the picture brightens towards its
+         rim or goes out as it reaches it, which is the question the law asks */
+      peak: ring.filter(r => r.th <= 45).reduce((a, b) => (b.mean > a.mean ? b : a)),
+      nearRim: binAt(ring, 48),
       rim: binAt(ring, 45), rimPast: binAt(ring, 51),
       middleOff: binAt(ringOff, Math.min(...ringOff.map(r => r.th))),
       rimOff: binAt(ringOff, 45),
@@ -7070,22 +7082,30 @@ What was measured before any of this was fixed, over 180 frames of walking
      and no other: 40.74 degrees off the vertical for a sun standing at 29.5.
      The same lens with the index asked of air has no sun anywhere in its
      frame, because the straight ray at that angle meets the surface past the
-     fan the index closes and the face hands it back entire. */
-  check('the sun is seen at the angle the bend states, not at the angle it stands at: its image sits 40.73 degrees off the vertical where the law puts it at 40.74 and the sun itself stands 60.45 off it -- 151 pixels of it over 245, brightest 250 -- and asked of air there is no sun anywhere in that frame, whose brightest pixel reads 116',
+     fan the index closes and the face hands it back entire.
+     The image is also dimmer than it was, and that is the same law talking
+     rather than a loss: the image stands at 40.7 degrees off the vertical, out
+     where the face is already turning 6 per cent of a climbing ray back where
+     the approximation had it at 2, so fewer of its pixels clear 245. */
+  check('the sun is seen at the angle the bend states, not at the angle it stands at: its image sits 40.72 degrees off the vertical where the law puts it at 40.74 and the sun itself stands 60.45 off it -- 95 pixels of it over 245, brightest 248 -- and asked of air there is no sun anywhere in that frame, whose brightest pixel reads 116',
     Math.abs(windowFold.sun.meanTheta - windowFold.law.imageThetaDeg) < 1.5 &&
     Math.abs(windowFold.sun.thetaAtMax - windowFold.law.imageThetaDeg) < 2.5 &&
-    windowFold.sun.n > 100 && windowFold.sun.maxLum > 240 &&
+    windowFold.sun.n > 60 && windowFold.sun.maxLum > 240 &&
     windowFold.sunOff.n === 0 && windowFold.sunOff.maxLum < 200, windowFold);
-  /* The window read bin by bin. The colour climbs from the middle of the disc
-     to its rim -- the middle is the sky over the lens's head and the rim is the
-     horizon of the world, which is the brightest part of any sky -- and at the
-     angle the index states it falls to the colour of the water the lens stands
-     in. Ask the same face of air and the order is the other way: the disc is
-     flattest at the rim, because what it shows there is the sky 41 degrees up. */
-  check('the window is a ring, not a disc of one colour: 75.7 at its middle, climbing to 99.5 at its rim, and nothing above 54 -- the water the lens stands in -- from 51 degrees off the vertical out',
+  /* The window read bin by bin. It is not a disc of one colour, and it is not a
+     ring that hardens into an edge either: the sky it is folded from is
+     brightest low, so the picture climbs from the middle -- 75.7, the sky over
+     the lens's own head -- to 94.1 at 39 degrees off the vertical, and then it
+     goes out, because the closer the ray climbs to the angle that closes the
+     fan the more of it the face turns back: 89.4 at the rim, 58.3 in the last
+     bin before the fan closes at 48.6, and the water the lens stands in from
+     51 out. Ask the same face of air and there is no fan to close, so the bins
+     run the other way and the rim is the flattest part of the disc. */
+  check('the window is a picture that goes out at its rim, not a ring that hardens into one: 75.7 at its middle, 94.1 at 39 degrees off the vertical, 89.4 at the rim and 58.3 in the last bin before the fan closes, and nothing above 54 -- the water the lens stands in -- from 51 degrees off the vertical out',
     windowFold.water <= 56 &&
-    windowFold.rim.mean > windowFold.middle.mean + 15 &&
-    windowFold.rim.mean > windowFold.water + 35 &&
+    windowFold.peak.mean > windowFold.middle.mean + 12 &&
+    windowFold.peak.th < 45 &&
+    windowFold.nearRim.mean < windowFold.rim.mean - 25 &&
     windowFold.ring.filter(r => r.th >= 51).every(r => r.max <= windowFold.water + 3), windowFold);
   check('and that is the bend, not a brighter water: asked of air the same bins run 75.5 at the middle and 56.2 at the rim -- the same order nowhere in it',
     windowFold.middleOff.mean > windowFold.rimOff.mean + 10 &&
