@@ -5631,3 +5631,42 @@ this entry. **Nothing in the renderer was changed to find any of this** -- the f
 and the first two runs of that probe were wrong in ways recorded there: it parked the BODY 1.2 m down,
 which puts a first-person lens 1.55 m higher in the AIR, and then reported the eye's height by adding
 `p.y` to `eyePos()`, which already adds it.
+
+**The fix above was built, run, and reverted, and the reason it failed is worth more than the attempt.**
+The vertex stage does both things in one `if`: `wp.y += sin(wa)*0.055 + sin(wb)*0.03` moves the
+surface, and `panN = normalize(...)` tilts it. Splitting them is a four-line change -- a second
+uniform `uWaveN`, the displacement guarded by `uWave` alone, and `game.js` passing the tilt to a
+submerged lens -- and it WORKS on the picture. The frame at a steep pitch goes from a geometrically
+perfect disc to a rim that wavers and breaks up, which is the local distortion the reference names,
+and no vertex moves so the multiple crossings cannot occur.
+
+**It took seven checks in `play.js` red with it.** They are not incidental:
+
+    the band past the window's edge is that floor, ray by ray: over every sampled ray the frame and
+      the road (H + D)/v.y agree to a byte
+    the window is a ring, not a disc of one colour: 75.7 at its middle, climbing to 99.5 at its rim
+    they are the same stars, turned: 190 of the window's 343 are found in the straight frame
+    asked a plane the lake is a foil: every row that meets only the surface is one number
+    that lens looks through a face the wave tilts, and it is asked that tilt: asked a plane instead
+      the bed keeps 25.5 and 33.8 of red, 4 and 5 less
+
+**The last one is the one that explains the rest.** It compares a lens's bed under the real tilted
+face against the same bed asked of a PLANE, and holds that the tilt moves the bed's red by more than
+two in both bands. That check only means anything while "wave off" means flat -- and giving a
+submerged lens the tilt makes the two cases the same case, so the difference it measures goes to
+zero and the check goes red for the right reason. The same collapse is behind the others: a band
+checked ray by ray against `(H + D)/v.y`, a window's brightness profile, and a star field matched
+against the straight frame all assume the interface a submerged lens sees is the plane.
+
+**So the honest statement is that the invariant is load-bearing, not that the fix is wrong.** Six
+measured claims rest on a submerged lens being shown a flat interface, and changing that means
+re-deriving all six rather than adjusting six numbers -- and one of them, the window's profile, is
+the check whose numbers (75.7 at the middle climbing to 99.5 at the rim) sit closest to the thing
+the user objected to. **That is the round to start from if this is picked up again**: not the shader,
+which is four lines, but those six checks, and in particular whether the rim-brighter-than-middle
+profile is what the Fresnel term should give or what the reference's "falls off to nothing at the
+circumference" says it should give. The two do not obviously agree and nothing in this entry settles
+it.
+
+**Reverted, and the tree is back to the bytes it was**: `git status` clean, `play.js` exit 0 with no
+check red, and the frames this entry cites are from the probe left in `tools/`, not from the change.
