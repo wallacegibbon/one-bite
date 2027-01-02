@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **52 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **7 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **86** the surface seen from below is deliberately flat, so Snell's window is a clean disc on a flat colour instead of a rippling one in a mirror, and the user has looked at it and said so; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **52 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -5469,19 +5469,29 @@ bands are plainly there. Whether the animal should also carry something on its f
 answer is that a turtle is a low animal you look down at, is the art direction, and it stays the
 user's.
 
-**One tension recorded rather than smoothed over, and it ran the other way from what this entry
-expected.** Item 51's pitch sweep walked the lens from 1.03 m above the body to below it and reported
-the band unchanged at every angle, the 90th percentile pinned at 65.9 -- below the darkest plate value
-of 82.1. A probe reproducing that sweep's own clearing, distance and lens height does NOT reproduce
-it: it reads the 90th percentile at 74.7, 98.4 and 127.1 across three lens heights, with 6.4%, 14.9%
-and 23.5% of the body's pixels at or above 82.1. So the sweep's flat row was never evidence, and
-item 51's claim that the turtle is flat "from every angle a player can look at it from" has been
-retracted there. **Neither reading verifies against the other** -- the probe does not reproduce the
-committed step at pitch 0 either, 66,910 pixels against 38,968 at the same clearing, distance and lens
-height, and removing its pose pinning did not close the gap -- so this entry claims only what the
-image shows: the crown carries a 51-level pattern, and the default lens sits below the shell. Whether
-a player looking down at 40 degrees sees it is **not settled**, and the instrument that would settle
-it needs reconciling with the frame step first.
+**The tension is settled, and it settled against the sweep: the crown IS in frame at 40 degrees, and
+this entry first said it was not settled.** The frame at the sweep's own steep end -- same clearing,
+same distance 1.127, same lens height 1.032, `p.pitch` -0.7 -- was rendered and LOOKED at. The four
+pale bands run plainly fore and aft across the shell, with the head, the flippers and the dome all
+reading. The probe counts **14.8%** of the body's pixels at or above the darkest plate value of 82.1
+at that angle, against 6.1% at pitch 0 and 23.4% at the steepest. So item 51's retraction stands and
+now has its evidence: the band does move, the 90th percentile reads 74.7, 98.0 and 127.1 across the
+three lens heights, and "flat from every angle a player can look at it from" was never true.
+
+**What is still not explained, and is stated rather than buried: the absolute counts.** The probe
+reads 66,812 body pixels at pitch 0 where the committed step reads 38,968, at the same clearing, the
+same distance and the same lens height, and removing its pose pinning did not close the gap. Its
+counters are also doubled by the harness forcing a full render inside `readPixels` -- it sees 12 body
+meshes where the step sees 6 -- so the probe's arithmetic is not comparable to the step's even when
+its geometry is the same. **The qualitative answer above rests on the image, not on the count**, and
+the count is left unresolved: reconciling the two would mean changing how the frame step reads, which
+is not a thing to do for a question the picture already answers.
+
+**And this is the finding that matters for the open decision.** A player does not have to be stuck
+looking at the flank. At pitch 0 the lens sits below the top of the shell and the turtle shows the one
+surface with no pattern on it; tilt the view down and the carapace seam is there, plainly, at an angle
+a player reaches by looking. So the question item 14 holds is narrower than "the turtle is featureless"
+and narrower than "repaint it": **the feature exists and the default view simply does not show it.**
 
 **How the render was made, because two attempts at it were wrong in ways worth not repeating.** The
 first two runs produced three identical images of a hazy horizon and no turtle. The cause is the
@@ -5557,3 +5567,67 @@ chapters are committed**: `git checkout -- docs/` recovers them whatever state t
 is a stronger guarantee than any handler can give. So the lesson is narrow and is about ordering, not
 about the test: run `docs-drift` on its own, confirm `git status` is clean, and only then commit --
 because everything earlier in a chain has already passed by the time the plant is still out.
+
+
+## 86. The underwater window is geometrically right and physically unfinished: the surface is deliberately flat, so the window is a clean disc on flat water (OPEN -- the user has looked at it and said so; the root cause is one line of renderer state)
+
+The user played it, looked up from under Mirrorlake at night, and said the arc overhead is strange
+and does not match what the eye sees in water -- and then, when I started defending the existing
+implementation, said not to be misled by it and that a redesign is acceptable if that is what it takes.
+So this is recorded from the outside in, against a reference rather than against the code.
+
+**What the reference says, taken from the article rather than from memory.** Snell's window is the
+cone through which an underwater viewer sees the whole above-water hemisphere: a **180 deg** view
+above compressed to about **97 deg** below, "similar to the effect of a fisheye lens", a **perfectly
+circular** image under ideal conditions. **Outside it the surface is a mirror**: "completely dark or
+show a reflection of underwater objects by total internal reflection". And -- the part that matters
+here -- "**the brightness of this image falls off to nothing at the circumference/horizon** because
+more of the incident light at low grazing angles is reflected rather than refracted". Plus: "Refraction
+is very sensitive to any irregularities in the flatness of the surface (such as ripples or waves),
+which will cause local distortions or complete disintegration of the image."
+
+**What the tree gets right, measured rather than assumed.** The cone is the right size: the rim of a
+48.5 deg half-angle around the zenith lands 41.5 deg above the eye line, which at a lens 28.6 deg up
+with a 76 deg vertical field is 12.9 deg above the view axis -- predicted at row 185 of 560, and the
+rendered frame puts the boundary at **195**. The rim does fade: the sky is added as
+`bent * surv * (1.0 - F) * skyAt(outd)` and `F` runs to 1 at grazing incidence, so the window's edge
+is not a bright ring. And at a steep enough pitch the zenith enters the frame and the star field
+fills it, which is what the compression should look like.
+
+**What is wrong, and it is not the geometry.** Every reference photograph shows the surface ITSELF --
+ripples, texture, the way the window breaks up across it -- and shows the region outside the window as
+a mirror WITH CONTENT: the bottom, a diver, structure. The tree shows neither. Its interface from
+below is **flat**, so the window is a geometrically perfect disc laid on a flat colour, and it reads
+as a shader effect rather than as water. That is the "strange" the user saw, and the reference names
+why a perfect circle is the rare case: it needs ideal flatness, and no real surface has it.
+
+**The root cause is one line of renderer state, and it is deliberate.** `drawMesh` in engine.js gives
+the pane `gl.depthMask(false)` and two blend modes -- `DST_COLOR, ZERO` to multiply the frame by what
+the water leaves of it, then `ONE, ONE` to add what the water put in and what the surface threw back.
+Depth is TESTED but never WRITTEN by the pane. The consequence is written out at length in game.js: a
+lens under the surface can meet the same interface twice and a third time along one ray, because a ray
+near the eye line climbs 3 cm per metre while the wave moves the surface 8 cm over 9 m of it; and
+since the pane writes no depth, "every crossing it is handed lays the water's colour over the last".
+Measured at a lens on the sea floor with the wave on: **hundreds of pixels along its eye line** over
+the water's own colour where the flat face has none, and its brightest tens above the flat frame's --
+"a dotted line, twice the colour of the sea, at the height of its own eye". So the wave is withheld
+from a submerged lens entirely, displacement and normal together, and the interface is flat.
+
+**Which is why the fix is not "turn the wave on".** Enabling the displacement is what produces the
+dotted line. The tractable version separates the two things the wave currently does at once: it
+DISPLACES vertices, which is what lets one ray cross the surface several times, and it writes a NORMAL,
+which is what bends the window's edge. **A gently rippled surface can have its normal perturbed with
+no vertex moved, and then no ray can cross the interface twice** -- the multiple-crossing artefact is
+a property of displaced geometry, not of a normal. That would put ripples into the window's rim and
+into the Fresnel falloff without touching the case the existing guard measures.
+
+**What is NOT claimed.** That this is the whole of it. The region outside the window is still the
+floor's attenuated light rather than a mirror of the underwater world, and game.js says plainly why
+that cannot be more: "the scene is drawn once, from the straight lens, and there is no second lens to
+ask". So even a perfect window would sit in a mirror that shows only a colour. Whether that is enough
+to stop the frame reading as a graphic effect is a question for the next pair of eyes on it, not for
+this entry. **Nothing in the renderer was changed to find any of this** -- the frames are from
+`tools/uwnight-probe.js`, which puts the lens under Mirrorlake at 22:00 and shoots it at three pitches,
+and the first two runs of that probe were wrong in ways recorded there: it parked the BODY 1.2 m down,
+which puts a first-person lens 1.55 m higher in the AIR, and then reported the eye's height by adding
+`p.y` to `eyePos()`, which already adds it.
