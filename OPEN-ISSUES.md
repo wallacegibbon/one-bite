@@ -7,7 +7,7 @@ live in `docs/` (the single English set, with the bilingual index beside it);
 round-by-round history lives in the commit log. Update this file the moment a
 problem is found or closed, and commit it.
 
-Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **51 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
+Queue status -- **6 open**: **14** what lies behind a body in a frame, content and palette rather than a broken mechanism, left open on purpose; **23** the reach is one number for every body, and a per-body reach is a decision about every body in the valley; **26** the practice of not using names has no cause now, deliberately unanswered; **34** the share a lens is sized by is not the share a frame can show, and moving `shotFor` onto the tangent figure is named there as a decision rather than an oversight; **40** a body in water does not hop, which is the user's own ask and costs the shore the arc is the only way up; **44** the swim gate is a step and not a blend, open only as a warning against a refactor that would buy nothing; **5 partly closed**: **2, 25, 28, 36, 45**. **1 record**: **53**. **52 closed.** This line is the one place the queue is stated as a set -- the prose below describes it and does not restate it -- and `game/test/docs-sync.js` holds it: the open list here has to be the set the item headings below mark, and every numbered heading has to carry a status.
 
 
 **This paragraph was false until this round, and the correction is the finding rather than a footnote to it.** It read: "the queue below is empty -- no item is marked open", and it went on to explain why an empty queue is a good sign. The file's own headings said otherwise. Four carried the word `open` as their status (39, 40, 44, 45); three said `Open`, `Status: open` or `Open question` in their own words with nothing in the heading at all (14 in its first line, 23 in its last, 26 in its first), and a fourth asked `What is left open` in its body (34); four were `partly closed` or `partly shipped` in their heading (25, 51, 54, 74) and three carried it only in their bodies (2, 28 and 36). Eleven of the sixty headings carried no status word at all, which is why the claim was undecidable from the file rather than merely wrong.
@@ -5491,3 +5491,63 @@ out -- and forces the real frame from inside `gl.readPixels`, so a bare `g.rende
 loop has to be stopped as `game/test/shots.js` stops it -- `window.requestAnimationFrame = () => 0` --
 because the loop redraws from its own state between the render and the screenshot. **Both are the same
 two traps item 51's instrument note describes, arriving from the other side.**
+
+
+## 85. The scan for bugs and refactors, and what it found: the source is clean, and the two things it did not do are the interesting part (CLOSED as a scan -- nothing in the tree needed fixing, and one instrument left planted drift in the tree when it was interrupted)
+
+Asked for a pass over the whole project for bugs, refactors and anything that would make it simpler,
+more efficient or easier to maintain. **Nothing in the tree needed fixing.** What is recorded is what
+was measured, because the negative results are the ones a later session would otherwise spend a round
+re-finding -- and the two refactors that were considered and NOT done, with the reason.
+
+**What came back clean, each by measurement rather than by reading.** No dead code: 122 names
+published by `game/src`, and the strict question -- is the constant used anywhere at all -- leaves
+none unused; the looser one, is the `N.name = name` line read by another FILE, leaves eight
+(`AIR_EASE_IN`, `AIR_EASE_OUT`, `ARC_REFINE`, `ARC_REFINE_TOL`, `BANK_MAX`, `LAND_RATE`, `RUDDER`,
+`WATER_EASE`), and every one of those eight is used inside the file that defines it, so what is
+unconsumed is the publish and not the law. No duplicated constants: the six names declared in more
+than one source file are all local variables -- `IDENT`, `L`, `M4`, `R`, `T`, `W`. No duplicated
+methods between the two bodies: `Player` and `Creature` share exactly two names, `constructor` and
+`update`. Save and load are guarded throughout -- every `localStorage` touch in a `try`, and the
+loaded record passed through `plain()`, `num()` and `list()` before a field is read off it. No
+`TODO`, `FIXME`, `XXX` or `HACK` anywhere under `game/src` or `game/data`. And the complexity shape is
+healthy: every source file runs 22% to 72% prose and the longest unbroken code run in any of them is
+88 lines.
+
+**The render's allocation churn, measured rather than assumed.** `M4.create` is `new Float32Array`,
+and `game.js` calls it inside its per-body and per-part loops, with `localOf` in models.js adding a
+matrix and two small objects per part that has a parent. Counting the calls the game really makes over
+30 forced frames with eight creatures in the valley: **148 matrix allocations and 44 part-matrix
+calls a frame**. That is trivial for a generation that handles millions of short-lived objects a
+second, so **nothing was changed** -- and the first run of the probe said one allocation a frame and
+no part matrices at all, because a bare `g.render()` in this harness draws the culling frame. The
+number only meant anything once `readPixels` forced real frames, which is the third time that trap has
+produced a plausible wrong answer in this project.
+
+**The refactor that was considered and not done, and why not.** `Player.update` is **982 lines** and
+`Creature.update` is **1,702**, together 2,684 of that file's 3,193 -- by a wide margin the largest
+maintainability problem in the source. The obvious move is to lift the closure blocks out of
+`Creature.update`: `readDeep` and `crowded`, which decide which other bodies this one may walk into
+and how deep. They capture `this`, `game` and a `deep` map, so lifting them means moving `this`
+binding and closure state through the creature's collision and movement logic. **That is the
+highest-risk region in the game and it is the user's stated first priority -- how the animals move.**
+The suite pins a great deal, but not everything: item 51 established that the frame step's animal
+readings are not pinned to a gait phase, so a subtle change in how a body moves could pass every check
+and still be wrong. A maintainability win is not worth that trade made blind, so it is recorded as
+assessed and declined rather than attempted.
+
+**The same reasoning left the eight publish lines alone.** Removing them is safe in the sense that
+nothing reads them, but publishing a tuning constant is how a check reaches it from outside, and this
+is a project whose whole discipline is checks pinning constants. Deleting the eight would remove
+available test surface to save eight lines.
+
+**One real robustness bug, found by hitting it rather than by looking for it.** `game/test/docs-drift.js`
+plants known errors into copies of the chapters and then restores them, and a command chaining it with
+a commit was **canceled mid-run**: the tree came back with a planted drift still in
+`docs/03-characters-and-creatures.md` -- a table row reading `max nameMax 20 characters` where the
+chapter and the code both say 16. `git status` showed it, `git checkout --` restored it and
+`docs-sync` agreed again. **The lesson is about the command, not the test**: `docs-drift` rewrites the
+tree while it runs, so it must not be chained behind a commit in a way that can be interrupted
+between the planting and the restore. Run it on its own, confirm `git status` is clean, and only then
+commit. Everything before that point in the chain had already passed, which is what made the stranded
+edit easy to miss.
